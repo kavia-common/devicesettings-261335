@@ -623,6 +623,16 @@ void HdmiInput::getSupportedGameFeatures (std::vector<std::string> &featureList)
     }
 }
 
+
+void HdmiInput::getAVLatency (int *audio_output_delay,int *video_latency) {
+    dsError_t ret = dsGetAVLatency (audio_output_delay,video_latency);
+    printf ("HdmiInput::getHdmiDAL_ - VideoLatency: %d , Audio Latency:  %d \r\n",video_latency,audio_output_delay);
+    if (ret != dsERR_NONE)
+    {
+        throw Exception(ret);
+    }
+}
+
 }
 
 

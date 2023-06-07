@@ -432,5 +432,29 @@ dsError_t dsGetSupportedGameFeaturesList (dsSupportedGameFeatureList_t *feature)
     printf("%s:%d - dsERR_GENERAL\n", __FUNCTION__,__LINE__);
     return dsERR_GENERAL;
 }
+
+dsError_t dsGetAVLatency (int *audio_latency, int *video_latency)
+{
+    _DEBUG_ENTER();
+
+    dsTVAudioVideoLatencyParam_t param;
+    //param.audio_output_delay = audio_latency;
+   // param.video_latency = video_latency;
+    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
+    rpcRet = IARM_Bus_Call (IARM_BUS_DSMGR_NAME,
+                            (char *)IARM_BUS_DSMGR_API_dsGetAVLatency,
+                            (void *)&param,
+                            sizeof(param));
+
+    if (IARM_RESULT_SUCCESS == rpcRet)
+    {
+        *video_latency =  param.video_latency;
+        *audio_latency =  param.audio_output_delay;
+              printf("AVLatency: cli code video latency: %d\n", param.video_latency );
+        return param.result;
+    }
+    printf("%s:%d - dsERR_GENERAL\n", __FUNCTION__,__LINE__);
+    return dsERR_GENERAL;
+}
 /** @} */
 /** @} */

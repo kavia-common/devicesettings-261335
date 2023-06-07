@@ -71,13 +71,15 @@
 #include "iarmUtil.h"
 #include "libIARM.h"
 #include "libIBus.h"
-
+#include "rfcapi.h"
 #include "safec_lib.h"
 
 #define direct_list_top(list) ((list))
 #define IARM_BUS_Lock(lock) pthread_mutex_lock(&fpLock)
 #define IARM_BUS_Unlock(lock) pthread_mutex_unlock(&fpLock)
+#define TVSETTINGS_DALS_RFC_PARAM "Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.TvSettings.DynamicAutoLatency"
 
+static bool isDalsEnabled = false;
 static int m_isInitialized = 0;
 static int m_isPlatInitialized=0;
 static pthread_mutex_t fpLock = PTHREAD_MUTEX_INITIALIZER;
@@ -105,6 +107,7 @@ IARM_Result_t _dsSetEdidVersion (void *arg);
 IARM_Result_t _dsGetEdidVersion (void *arg);
 IARM_Result_t _dsGetAllmStatus (void *arg);
 IARM_Result_t _dsGetSupportedGameFeaturesList (void *arg);
+IARM_Result_t _dsGetAVLatency (void *arg);
 
 void _dsHdmiInConnectCB(dsHdmiInPort_t port, bool isPortConnected);
 void _dsHdmiInSignalChangeCB(dsHdmiInPort_t port, dsHdmiInSignalStatus_t sigStatus);
@@ -112,6 +115,7 @@ void _dsHdmiInStatusChangeCB(dsHdmiInStatus_t inputStatus);
 void _dsHdmiInVideoModeUpdateCB(dsHdmiInPort_t port, dsVideoPortResolution_t videoResolution);
 void _dsHdmiInAllmChangeCB(dsHdmiInPort_t port, bool allm_mode);
 void _dsHdmiInAviContentTypeChangeCB(dsHdmiInPort_t port, dsAviContentType_t content_type);
+void _dsHdmiInAVLatencyChangeCB(int audio_latency, int video_latency);
 
 static dsHdmiInCap_t hdmiInCap_gs;
 
@@ -122,6 +126,19 @@ static dsHdmiInCap_t hdmiInCap_gs;
 
 using namespace std;
 
+void getDynamicAutoLatencyConfig()
+{
+     RFC_ParamData_t param = {0};
+     WDMP_STATUS status = getRFCParameter((char*)"dssrv", TVSETTINGS_DALS_RFC_PARAM, &param);
+     printf("DALS Feature Enable = [ %s ] \n", param.value);
+     if(WDMP_SUCCESS == status && (strncasecmp(param.value,"true",4) == 0)) {
+         isDalsEnabled = true;
+         printf("Value of isDalsEnabled = [ %d ] \n", isDalsEnabled);
+     }
+     else {
+         printf("Fetching RFC for DALS failed or DALS is disabled\n");
+     }
+}
 
 static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
     dsError_t eRet = dsERR_GENERAL; 
@@ -363,12 +380,43 @@ static dsError_t getSupportedGameFeaturesList (dsSupportedGameFeatureList_t *fLi
     return eRet;
 }
 
+static dsError_t getAVLatency_hal (int *audio_latency, int *video_latency)
+{
+   dsError_t eRet = dsERR_GENERAL;
+    typedef dsError_t (*dsGetAVLatency_t)(int *audio_latency, int *video_latency);
+    static dsGetAVLatency_t dsGetAVLatencyFunc = 0;
+    if (dsGetAVLatencyFunc == 0) {
+       void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
+       if (dllib) {
+            dsGetAVLatencyFunc = (dsGetAVLatency_t) dlsym(dllib, "dsGetAVLatency");
+            if(dsGetAVLatencyFunc == 0) {
+                printf("%s:%d dsGetAVLatency (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+            }
+            else {
+                printf("%s:%d dsGetAVLatencyFunc loaded\r\n", __FUNCTION__, __LINE__);
+            }
+            dlclose(dllib);
+        }
+        else {
+            printf("%s:%d dsGetAVLatency  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+                   __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
+        }
+    }
+    if (0 != dsGetAVLatencyFunc) {
+        eRet = dsGetAVLatencyFunc (audio_latency, video_latency);
+        printf("[srv] %s: dsGetAVLatencyFunc eRet: %d \r\n", __FUNCTION__, eRet);
+    }
+    else {
+        printf("%s:  dsGetAVLatencyFunc = %p\n", __FUNCTION__, dsGetAVLatencyFunc);
+               }
+       return eRet;
+}
+
 IARM_Result_t dsHdmiInMgr_init()
 {
     _dsHdmiInInit(NULL);
 
     IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInInit, _dsHdmiInInit);
-
     return IARM_RESULT_SUCCESS;
 }
 
@@ -384,7 +432,7 @@ IARM_Result_t _dsHdmiInInit(void *arg)
                    __PRETTY_FUNCTION__,__LINE__, m_isInitialized, m_isPlatInitialized);
 
     IARM_BUS_Lock(lock);
-
+    getDynamicAutoLatencyConfig();
 #ifdef HAS_HDMI_IN_SUPPORT
     if (!m_isPlatInitialized)
     {
@@ -497,6 +545,27 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         if(contentTypeChangeCBFunc) {
             contentTypeChangeCBFunc(_dsHdmiInAviContentTypeChangeCB);
         }
+
+	typedef dsError_t (*dsHdmiInRegisterAVLatencyChangeCB_t)(dsAVLatencyChangeCB_t CBFunc);
+        static dsHdmiInRegisterAVLatencyChangeCB_t AVLatencyCBFunc = 0;
+        if (AVLatencyCBFunc == 0) {
+            void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
+            if (dllib) {
+                AVLatencyCBFunc = (dsHdmiInRegisterAVLatencyChangeCB_t) dlsym(dllib, "dsHdmiInRegisterAVLatencyChangeCB");
+                if(AVLatencyCBFunc == 0) {
+                    printf("dsRegisterAVLatencyChangeCB(dsAVLatencyChangeCB_t) is not defined\r\n");
+                }
+                dlclose(dllib);
+            }
+            else {
+                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            }
+        }
+
+        if(AVLatencyCBFunc && isDalsEnabled) {
+            AVLatencyCBFunc(_dsHdmiInAVLatencyChangeCB);
+       }
+
 #endif
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInTerm,                  _dsHdmiInTerm);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInGetNumberOfInputs,     _dsHdmiInGetNumberOfInputs);
@@ -513,6 +582,7 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetEdidVersion,              _dsGetEdidVersion);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetAllmStatus,               _dsGetAllmStatus);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetSupportedGameFeaturesList,_dsGetSupportedGameFeaturesList);
+	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetAVLatency,  _dsGetAVLatency);
 
         int itr = 0;
         bool isARCCapable = false;
@@ -821,6 +891,21 @@ void _dsHdmiInAviContentTypeChangeCB(dsHdmiInPort_t port, dsAviContentType_t avi
                                 (void *)&hdmi_in_contentType_eventData,
                                 sizeof(hdmi_in_contentType_eventData));
 }
+
+void _dsHdmiInAVLatencyChangeCB(int audio_latency, int video_latency)
+{
+    IARM_Bus_DSMgr_EventData_t hdmi_in_av_latency_eventData;
+    __TIMESTAMP();
+    hdmi_in_av_latency_eventData.data.hdmi_in_av_latency.audio_output_delay = audio_latency;
+    hdmi_in_av_latency_eventData.data.hdmi_in_av_latency.video_latency = video_latency;
+ printf("%s:%d - HDMI In AV Latency update!!!!!! audio_latency: %d, video latency: %d\r\n", __FUNCTION__,__LINE__,audio_latency,video_latency);
+    IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
+                                (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_HDMI_IN_AV_LATENCY,
+                                (void *)&hdmi_in_av_latency_eventData,
+                                sizeof(hdmi_in_av_latency_eventData));
+
+}
+
 IARM_Result_t _dsGetEDIDBytesInfo (void *arg) 
 {
     errno_t rc = -1;
@@ -925,6 +1010,22 @@ IARM_Result_t _dsGetSupportedGameFeaturesList (void *arg)
     printf("%s: Total number of supported game features: %d\n",__FUNCTION__, fList.gameFeatureCount);
     printf("%s: Supported Game Features List: %s\n",__FUNCTION__, fList.gameFeatureList);
 
+    IARM_BUS_Unlock(lock);
+    return IARM_RESULT_SUCCESS;
+}
+
+IARM_Result_t _dsGetAVLatency (void *arg)
+{
+    _DEBUG_ENTER();
+    int audio_latency;
+    int video_latency;
+    dsTVAudioVideoLatencyParam_t *param = (dsTVAudioVideoLatencyParam_t *) arg;
+    IARM_BUS_Lock(lock);
+
+    param->result = getAVLatency_hal(&audio_latency,&video_latency);
+    param->video_latency = video_latency;
+    param->audio_output_delay = audio_latency;
+    printf("[srv] %s: _dsGetAVLatency AVLatency_params: %d : %d\r\n", __FUNCTION__, param->video_latency, param->audio_output_delay);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }

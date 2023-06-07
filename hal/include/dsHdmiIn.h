@@ -280,6 +280,17 @@ typedef void (*dsHdmiInVideoModeUpdateCB_t)(dsHdmiInPort_t port, dsVideoPortReso
  */
 typedef void (*dsHdmiInAllmChangeCB_t)(dsHdmiInPort_t port, bool allm_mode);
 /**
+ * @brief Callback function used to notify applications of HDMI Input AV Latency
+ *
+ * HAL Implementation should call this method to deliver HDMI Input AV Latency
+ * to the application (e.g. port, allm_mode(true/false) etc. for HDMI In ports).
+ *
+ * @param dsAudioVideoLatency      dsAudioVideoLatency of the TV
+ *
+ * @return None.
+ */
+typedef void (*dsAVLatencyChangeCB_t)(int audio_latency, int video_latency);
+/**
  * @brief Callback function used to notify applications of HDMI Input Content Type change
  *
  * HAL Implementation should call this method to deliver HDMI Input Content Type change 
@@ -312,6 +323,17 @@ dsError_t dsHdmiInRegisterConnectCB (dsHdmiInConnectCB_t CBFunc);
  * @retval    ::dsError_t
  */
 dsError_t dsHdmiInRegisterSignalChangeCB (dsHdmiInSignalChangeCB_t CBFunc);
+
+/**
+ * @brief Register for the HDMI In Latency Change event.
+ *
+ * This function is used to register for the AV Latency Change event.
+ *
+ * @param[in] CBFunc HDMI Input AV Latency change callback function.
+ * @return Device Settings error code
+ * @retval    ::dsError_t
+ */
+dsError_t dsHdmiInRegisterAVLatencyChangeCB (dsAVLatencyChangeCB_t CBFunc);
 
 /**
  * @brief Register for the HDMI Input Status Change event.
@@ -365,6 +387,7 @@ dsError_t dsSetEdidVersion (int iHdmiPort, int iEdidVersion);
 dsError_t dsGetEdidVersion (int iHdmiPort, int *iEdidVersion);
 dsError_t dsGetAllmStatus (int iHdmiPort, bool *allmStatus);
 dsError_t dsGetSupportedGameFeaturesList (dsSupportedGameFeatureList_t* features);
+dsError_t dsGetAVLatency(int *audio_latency, int *video_latency);
 /* End of DSHAL_HdmiIn_API doxygen group */
 /**
  * @}

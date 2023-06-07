@@ -30,6 +30,7 @@
 #ifndef _IARM_RPDS_H_
 #define _IARM_RPDS_H_
 
+
 #include "dsTypes.h"
 #include "dsError.h"
 
@@ -236,6 +237,7 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetEdidVersion             "dsGetEdidVersion"
 #define IARM_BUS_DSMGR_API_dsGetAllmStatus              "dsGetAllmStatus"
 #define IARM_BUS_DSMGR_API_dsGetSupportedGameFeaturesList              "dsGetSupportedGameFeaturesList"
+#define IARM_BUS_DSMGR_API_dsGetAVLatency   		"dsGetAVLatency"
 
 /*
  * Declare RPC COMPOSITE INPUT API names
@@ -992,6 +994,13 @@ typedef struct _dsSupportedGameFeatureListParam_t
     dsError_t                       result;
     dsSupportedGameFeatureList_t    featureList;
 }dsSupportedGameFeatureListParam_t;
+
+typedef struct _dsTVAudioVideoLatencyParam_t
+{
+      dsError_t  result;
+      int32_t audio_output_delay;
+      int32_t video_latency;
+}dsTVAudioVideoLatencyParam_t;
 
 #ifdef __cplusplus
 }

@@ -92,6 +92,7 @@ public:
     void getEdidVersion (int iHdmiPort, int *iEdidVersion);
     void getHdmiALLMStatus (int iHdmiPort, bool *allmStatus);
     void getSupportedGameFeatures (std::vector<std::string> &featureList);
+    void getAVLatency(int *audio_latency,int *video_latency);
 
 private:
     HdmiInput ();           /* default constructor */
