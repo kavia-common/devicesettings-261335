@@ -67,10 +67,17 @@ static int m_isDuckingInProgress = false;
 static pthread_mutex_t dsLock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t audioLevelMutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t      audioLevelTimerCV = PTHREAD_COND_INITIALIZER;
+#ifdef IGNORE_EDID_LOGIC
+int _srv_AudioAuto  = 1;
+dsAudioStereoMode_t _srv_HDMI_Audiomode = dsAUDIO_STEREO_SURROUND;
+dsAudioStereoMode_t _srv_SPDIF_Audiomode = dsAUDIO_STEREO_SURROUND;
+dsAudioStereoMode_t _srv_HDMI_ARC_Audiomode = dsAUDIO_STEREO_SURROUND;
+#else
 int _srv_AudioAuto  = 0;
 dsAudioStereoMode_t _srv_HDMI_Audiomode = dsAUDIO_STEREO_STEREO;
 dsAudioStereoMode_t _srv_SPDIF_Audiomode = dsAUDIO_STEREO_STEREO;
 dsAudioStereoMode_t _srv_HDMI_ARC_Audiomode = dsAUDIO_STEREO_STEREO;
+#endif
 
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
 static std::atomic<bool> persist_audioLevel_timer_threadIsAlive = ATOMIC_VAR_INIT(false);
@@ -2150,9 +2157,12 @@ IARM_Result_t dsAudioMgr_init()
                 }
                 else
                 {
-			_srv_HDMI_Audiomode = dsAUDIO_STEREO_STEREO;
+#ifdef IGNORE_EDID_LOGIC
+                  _srv_HDMI_Audiomode = dsAUDIO_STEREO_SURROUND;
+#else
+                  _srv_HDMI_Audiomode = dsAUDIO_STEREO_STEREO;
+#endif
                 }
-
 		/* Get the AutoModesettings FOR HDMI from Persistence */
                 /* If HDMI persistence is surround, Auto defaults to true */
             std::string _AudioModeAuto("FALSE");
@@ -2173,7 +2183,11 @@ IARM_Result_t dsAudioMgr_init()
 		_AudioModeAuto = device::HostPersistence::getInstance().getProperty("HDMI0.AudioMode.AUTO",_AudioModeAuto);
 	    }
 	    catch(...) {
+#ifdef IGNORE_EDID_LOGIC
+	        _AudioModeAuto = true;
+#else
 	        _AudioModeAuto = false;
+#endif
 	    }
            std::string _ARCAudioModeAuto("FALSE");
 	   std::string _SPDIFAudioModeAuto("FALSE");
@@ -2203,14 +2217,17 @@ IARM_Result_t dsAudioMgr_init()
                    _SPDIFAudioModeAuto = "FALSE";
                }
            }
-
            if ((_AudioModeAuto.compare("TRUE") == 0) || (_ARCAudioModeAuto.compare("TRUE") == 0) || (_SPDIFAudioModeAuto.compare("TRUE") == 0))
 	    {
 	        _srv_AudioAuto = 1;
 	    }
         else
         {
-			_srv_AudioAuto = 0;
+#ifdef IGNORE_EDID_LOGIC
+          _srv_AudioAuto = 1;
+#else
+          _srv_AudioAuto = 0;
+#endif
         }
         INT_DEBUG("The HDMI Audio Auto Setting on startup  is %s \r\n",_AudioModeAuto.c_str());
         INT_DEBUG("The HDMI ARC Audio Auto Setting on startup  is %s \r\n",_ARCAudioModeAuto.c_str());
