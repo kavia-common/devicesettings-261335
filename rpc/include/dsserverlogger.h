@@ -34,17 +34,62 @@
 
 int ds_server_log(int priority,const char *format, ...);
 
-#define INFO_LEVEL   0
-#define WARN_LEVEL   1
-#define ERROR_LEVEL  2
-#define DEBUG_LEVEL  3
+#if (defined(DSMGR_LOGGER_ENABLED))
+#include "rdk_debug.h"
+
+void dsServer_Rdklogger_Init();
+
+#define INT_ERROR(FORMAT, ...)       LOG_ERROR(PREFIX(FORMAT), __LINE__, __FUNCTION__, ##__VA_ARGS__)
+#define INT_WARNING(FORMAT,  ...)       LOG_WARNING(PREFIX(FORMAT),  __LINE__, __FUNCTION__, ##__VA_ARGS__)
+#define INT_INFO(FORMAT,  ...)       LOG_INFO(PREFIX(FORMAT),  __LINE__, __FUNCTION__, ##__VA_ARGS__)
+#define INT_DEBUG(FORMAT, ...)       LOG_DEBUG(PREFIX(FORMAT), __LINE__, __FUNCTION__, ##__VA_ARGS__)
+#define INT_TRACE(FORMAT, ...)       LOG_TRACE(PREFIX(FORMAT), __LINE__, __FUNCTION__, ##__VA_ARGS__)
+
+#define PREFIX(FORMAT)  "%d\t: %s - " FORMAT
+
+extern int b_rdk_logger_enabled;
 
 
+#define LOG_DEBUG(FORMAT, ...);       if(b_rdk_logger_enabled) {\
+RDK_LOG(RDK_LOG_DEBUG, "LOG.RDK.DSMGR", FORMAT , __VA_ARGS__);\
+}\
+else\
+{\
+printf(FORMAT, __VA_ARGS__);\
+}
 
-#define INT_INFO(FORMAT, ...)           ds_server_log(INFO_LEVEL ,FORMAT, ##__VA_ARGS__ )
-#define INT_WARN(FORMAT, ...)           ds_server_log(WARN_LEVEL ,FORMAT, ##__VA_ARGS__ )
-#define INT_ERROR(FORMAT, ...)      ds_server_log(ERROR_LEVEL ,FORMAT, ##__VA_ARGS__ )
-#define INT_DEBUG(FORMAT, ...)      ds_server_log(DEBUG_LEVEL ,FORMAT, ##__VA_ARGS__ )
+#define LOG_ERROR(FORMAT, ...);       if(b_rdk_logger_enabled) {\
+RDK_LOG(RDK_LOG_ERROR, "LOG.RDK.DSMGR", FORMAT , __VA_ARGS__);\
+}\
+else\
+{\
+printf(FORMAT, __VA_ARGS__);\
+}
+
+#define LOG_INFO(FORMAT, ...);        if(b_rdk_logger_enabled) {\
+RDK_LOG(RDK_LOG_INFO, "LOG.RDK.DSMGR", FORMAT , __VA_ARGS__);\
+}\
+else\
+{\
+printf(FORMAT, __VA_ARGS__);\
+}
+
+#define LOG_WARNING(FORMAT, ...);     if(b_rdk_logger_enabled) {\
+RDK_LOG(RDK_LOG_WARN, "LOG.RDK.DSMGR", FORMAT , __VA_ARGS__);\
+}\
+else\
+{\
+printf(FORMAT, __VA_ARGS__);\
+}
+
+#else
+
+#define INT_DEBUG(FORMAT, ...);        printf(FORMAT, ##__VA_ARGS__)
+#define INT_ERROR(FORMAT, ...);        printf(FORMAT, ##__VA_ARGS__)
+#define INT_INFO(FORMAT, ...);         printf(FORMAT, ##__VA_ARGS__)
+#define INT_WARNING(FORMAT, ...);      printf(FORMAT, ##__VA_ARGS__)
+
+#endif
 
 #endif
 

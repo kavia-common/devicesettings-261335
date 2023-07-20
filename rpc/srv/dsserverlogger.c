@@ -28,8 +28,15 @@
 
 #include "dsserverlogger.h"
 #include <stdarg.h>
+#include <unistd.h>
 
 #define MAX_LOG_BUFF 500
+
+#ifdef DSMGR_LOGGER_ENABLED
+
+int b_rdk_logger_enabled = 0;
+
+#endif
 
 DSServer_LogCb logCb = NULL;
 
@@ -37,6 +44,27 @@ void DSServer_RegisterForLog(DSServer_LogCb cb)
 {
     logCb = cb;
 }
+
+#ifdef DSMGR_LOGGER_ENABLED
+void dsServer_Rdklogger_Init()
+{
+    const char* PdebugConfigFile = NULL;
+    const char* DSMGR_DEBUG_ACTUAL_PATH    = "/etc/debug.ini";
+    const char* DSMGR_DEBUG_OVERRIDE_PATH  = "/opt/debug.ini";
+
+        /* Init the logger */
+    if (access(DSMGR_DEBUG_OVERRIDE_PATH, F_OK) != -1 ) {
+        PdebugConfigFile = DSMGR_DEBUG_OVERRIDE_PATH;
+    }
+    else {
+        PdebugConfigFile = DSMGR_DEBUG_ACTUAL_PATH;
+    }
+
+    if (rdk_logger_init(PdebugConfigFile) == 0) {
+       b_rdk_logger_enabled = 1;
+    }
+}
+#endif
 
 int ds_server_log(int priority,const char *format, ...)
 {

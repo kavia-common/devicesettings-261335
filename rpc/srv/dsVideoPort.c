@@ -147,7 +147,7 @@ void VideoConfigInit()
 	if (dsERR_NONE == eRet) {
 		resetColorDepthOnHdmiReset(handle);
 	}else {
-		__TIMESTAMP();printf("HDMI get port handle failed %d \r\n", eRet);
+		INT_INFO("HDMI get port handle failed %d \r\n", eRet);
 	}
 }
 
@@ -165,7 +165,7 @@ IARM_Result_t dsVideoPortMgr_init()
 			* Component and Composite. TBD - Remove HAS_ONLY_COMPOSITE
 		*/
 		_dsHDMIResolution = device::HostPersistence::getInstance().getProperty("HDMI0.resolution",_Resolution);
-		__TIMESTAMP();printf("The Persistent HDMI resolution read is %s \r\n",_dsHDMIResolution.c_str());
+		INT_INFO("The Persistent HDMI resolution read is %s \r\n",_dsHDMIResolution.c_str());
 		#ifdef HAS_ONLY_COMPOSITE
            _Resolution = DEFAULT_RESOLUTION;
 			_dsCompResolution = device::HostPersistence::getInstance().getProperty("Baseband0.resolution",_Resolution);
@@ -173,11 +173,11 @@ IARM_Result_t dsVideoPortMgr_init()
            _Resolution = DEFAULT_RESOLUTION;
 			_dsCompResolution = device::HostPersistence::getInstance().getProperty("COMPONENT0.resolution",_Resolution);
 		#endif
-		__TIMESTAMP();printf("The Persistent Component/Composite resolution read is %s \r\n",_dsCompResolution.c_str());
+		INT_INFO("The Persistent Component/Composite resolution read is %s \r\n",_dsCompResolution.c_str());
                  _dsRFResolution = device::HostPersistence::getInstance().getProperty("RF0.resolution",_Resolution);
-                __TIMESTAMP();printf("The Persistent RF resolution read is %s \r\n",_dsRFResolution.c_str());
+                INT_INFO("The Persistent RF resolution read is %s \r\n",_dsRFResolution.c_str());
                 _dsBBResolution = device::HostPersistence::getInstance().getProperty("Baseband0.resolution",_Resolution);
-                __TIMESTAMP();printf("The Persistent BB resolution read is %s \r\n",_dsBBResolution.c_str());
+                INT_INFO("The Persistent BB resolution read is %s \r\n",_dsBBResolution.c_str());
 					
 		if (!m_isPlatInitialized) 
 		{
@@ -190,7 +190,7 @@ IARM_Result_t dsVideoPortMgr_init()
 	}
 	catch(...) 
 	{
-		printf("Error in Getting the Video Resolution on Startup..... \r\n");
+		INT_INFO("Error in Getting the Video Resolution on Startup..... \r\n");
 	}
 	try
 	{
@@ -199,7 +199,7 @@ IARM_Result_t dsVideoPortMgr_init()
 		if (_4K_setting.compare("true") == 0)
 		{
 			force_disable_4K = true;
-			printf("4K support in disabled configuration.\n");
+			INT_INFO("4K support in disabled configuration.\n");
                 }
 		else
 		{
@@ -208,7 +208,7 @@ IARM_Result_t dsVideoPortMgr_init()
 	}
 	catch(...) 
 	{
-		printf("Exception in getting force-disable-4K setting at start up.\r\n");
+		INT_INFO("Exception in getting force-disable-4K setting at start up.\r\n");
 	}
 	IARM_BUS_Unlock(lock);  //CID:136282 - Data race condition
 	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsVideoPortInit, _dsVideoPortInit);
@@ -270,7 +270,7 @@ IARM_Result_t _dsVideoPortInit(void *arg)
 	
         dsError_t eRet = _dsVideoFormatUpdateRegisterCB (_dsVideoFormatUpdateCB) ;
         if (dsERR_NONE != eRet) {
-            printf ("%s: _dsVideoFormatUpdateRegisterCB eRet:%04x", __FUNCTION__, eRet);
+            INT_DEBUG("%s: _dsVideoFormatUpdateRegisterCB eRet:%04x", __FUNCTION__, eRet);
         }
         m_isInitialized = 1;
     }
@@ -360,15 +360,15 @@ IARM_Result_t _dsGetVideoEOTF(void* arg)
         if (dllib) {
             func = (dsGetVideoEOTF_t) dlsym(dllib, "dsGetVideoEOTF");
             if (func) {
-                printf("dsGetVideoEOTF_t(int, dsHDRStandard_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetVideoEOTF_t(int, dsHDRStandard_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetVideoEOTF_t(int, dsHDRStandard_t*) is not defined\r\n");
+                INT_INFO("dsGetVideoEOTF_t(int, dsHDRStandard_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -402,15 +402,15 @@ IARM_Result_t _dsGetMatrixCoefficients(void* arg)
         if (dllib) {
             func = (dsGetMatrixCoefficients_t) dlsym(dllib, "dsGetMatrixCoefficients");
             if (func) {
-                printf("dsGetMatrixCoefficients_t(int, dsDisplayMatrixCoefficients_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetMatrixCoefficients_t(int, dsDisplayMatrixCoefficients_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMatrixCoefficients_t(int, dsDisplayMatrixCoefficients_t*) is not defined\r\n");
+                INT_INFO("dsGetMatrixCoefficients_t(int, dsDisplayMatrixCoefficients_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -444,15 +444,15 @@ IARM_Result_t _dsGetColorDepth(void* arg)
         if (dllib) {
             func = (dsGetColorDepth_t) dlsym(dllib, "dsGetColorDepth");
             if (func) {
-                printf("dsGetColorDepth_t(int, unsigned int*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetColorDepth_t(int, unsigned int*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetColorDepth_t(int, unsigned int*) is not defined\r\n");
+                INT_INFO("dsGetColorDepth_t(int, unsigned int*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -486,15 +486,15 @@ IARM_Result_t _dsGetColorSpace(void* arg)
         if (dllib) {
             func = (dsGetColorSpace_t) dlsym(dllib, "dsGetColorSpace");
             if (func) {
-                printf("dsGetColorSpace_t(int, dsDisplayColorSpace_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetColorSpace_t(int, dsDisplayColorSpace_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetColorSpace_t(int, dsDisplayColorSpace_t*) is not defined\r\n");
+                INT_INFO("dsGetColorSpace_t(int, dsDisplayColorSpace_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -528,15 +528,15 @@ IARM_Result_t _dsGetQuantizationRange(void* arg)
         if (dllib) {
             func = (dsGetQuantizationRange_t) dlsym(dllib, "dsGetQuantizationRange");
             if (func) {
-                printf("dsGetQuantizationRange_t(int, dsDisplayQuantizationRange_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetQuantizationRange_t(int, dsDisplayQuantizationRange_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetQuantizationRange_t(int, dsDisplayQuantizationRange_t*) is not defined\r\n");
+                INT_INFO("dsGetQuantizationRange_t(int, dsDisplayQuantizationRange_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -570,15 +570,15 @@ IARM_Result_t _dsGetCurrentOutputSettings(void* arg)
         if (dllib) {
             func = (dsGetCurrentOutputSettings_t) dlsym(dllib, "dsGetCurrentOutputSettings");
             if (func) {
-                printf("dsGetCurrentOutputSettings_t(int, dsHDRStandard_t*, dsDisplayMatrixCoefficients_t*, dsDisplayColorSpace_t*, unsigned int*, dsDisplayQuantizationRange_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetCurrentOutputSettings_t(int, dsHDRStandard_t*, dsDisplayMatrixCoefficients_t*, dsDisplayColorSpace_t*, unsigned int*, dsDisplayQuantizationRange_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetCurrentOutputSettings_t(int, dsHDRStandard_t*, dsDisplayMatrixCoefficients_t*, dsDisplayColorSpace_t*, unsigned int*, dsDisplayQuantizationRange_t*) is not defined\r\n");
+                INT_INFO("dsGetCurrentOutputSettings_t(int, dsHDRStandard_t*, dsDisplayMatrixCoefficients_t*, dsDisplayColorSpace_t*, unsigned int*, dsDisplayQuantizationRange_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -610,10 +610,10 @@ IARM_Result_t _dsIsHDCPEnabled(void *arg)
 
 #if 0
     if(param->enabled){
-    	__TIMESTAMP();printf("isHDCP =true !!!!!!..\r\n");
+    	INT_DEBUG("isHDCP =true !!!!!!..\r\n");
 	}
     else{
-    	__TIMESTAMP();printf("isHDCP =false !!!!!!..\r\n");
+    	INT_DEBUG("isHDCP =false !!!!!!..\r\n");
     }
 #endif
 
@@ -646,7 +646,7 @@ IARM_Result_t _dsIsDisplaySurround(void *arg)
 
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsIsDisplaySurround \r\n");
+    INT_DEBUG("dsSRV::_dsIsDisplaySurround \r\n");
 
     typedef dsError_t (*dsIsDisplaySurround_t)(intptr_t handle, bool *surround);
     static dsIsDisplaySurround_t func = 0;
@@ -655,15 +655,15 @@ IARM_Result_t _dsIsDisplaySurround(void *arg)
         if (dllib) {
             func = (dsIsDisplaySurround_t) dlsym(dllib, "dsIsDisplaySurround");
             if (func) {
-                printf("dsIsDisplaySurround_t(int, bool*) is defined and loaded\r\n");
+                INT_DEBUG("dsIsDisplaySurround_t(int, bool*) is defined and loaded\r\n");
             }   
             else {
-                printf("dsIsDisplaySurround_t(int, bool*) is not defined\r\n");
+                INT_INFO("dsIsDisplaySurround_t(int, bool*) is not defined\r\n");
             }   
             dlclose(dllib);
         }   
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }   
     }   
 
@@ -671,7 +671,7 @@ IARM_Result_t _dsIsDisplaySurround(void *arg)
 
     if (func != 0) {
         dsError_t ret = func(param->handle, &param->surround);
-        printf("dsSRV ::isDisplaySurround() returns %d %d\r\n", ret, param->surround);
+        INT_INFO("dsSRV ::isDisplaySurround() returns %d %d\r\n", ret, param->surround);
     }
     else {
         param->surround = false;
@@ -693,7 +693,7 @@ IARM_Result_t _dsGetSurroundMode(void *arg)
 
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsGetSurroundMode \r\n");
+    INT_DEBUG("dsSRV::_dsGetSurroundMode \r\n");
 
     typedef dsError_t (*dsGetSurroundMode_t)(intptr_t handle, int *surround);
     static dsGetSurroundMode_t func = 0;
@@ -702,15 +702,15 @@ IARM_Result_t _dsGetSurroundMode(void *arg)
         if (dllib) {
             func = (dsGetSurroundMode_t) dlsym(dllib, "dsGetSurroundMode");
             if (func) {
-                printf("dsGetSurroundMode_t(int, int*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetSurroundMode_t(int, int*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSurroundMode_t(int, int*) is not defined\r\n");
+                INT_INFO("dsGetSurroundMode_t(int, int*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -718,7 +718,7 @@ IARM_Result_t _dsGetSurroundMode(void *arg)
 
     if (func != 0) {
         dsError_t ret = func(param->handle, &param->surround);
-        printf("dsSRV ::_dsGetSurroundMode() returns %d %d\r\n", ret, param->surround);
+        INT_INFO("dsSRV ::_dsGetSurroundMode() returns %d %d\r\n", ret, param->surround);
     }
     else {
         param->surround = dsSURROUNDMODE_NONE;
@@ -761,13 +761,13 @@ IARM_Result_t _dsGetResolution(void *arg)
 		if(param->toPersist)
 		{
 			_Resolution = device::HostPersistence::getInstance().getProperty("HDMI0.resolution",_Resolution);
-			__TIMESTAMP();printf("Reading HDMI  persistent resolution %s\r\n",_Resolution.c_str());
+			INT_INFO("Reading HDMI  persistent resolution %s\r\n",_Resolution.c_str());
 		}
 		else{
 			dsError_t error = dsGetResolution(param->handle,resolution);
 			if(error == dsERR_NONE) {
 				_Resolution = resolution->name;
-				__TIMESTAMP();printf("ResOverride platform reported resolution is: %s. Cached resolution is: %s\r\n",_Resolution.c_str(), _dsHDMIResolution.c_str());
+				INT_DEBUG("ResOverride platform reported resolution is: %s. Cached resolution is: %s\r\n",_Resolution.c_str(), _dsHDMIResolution.c_str());
 			}
 			else {
 				_Resolution = _dsHDMIResolution;
@@ -782,7 +782,7 @@ IARM_Result_t _dsGetResolution(void *arg)
 			#else
 				_Resolution = device::HostPersistence::getInstance().getProperty("COMPONENT0.resolution",_Resolution);
 			#endif
-			__TIMESTAMP();printf("Reading Component persistent resolution %s\r\n",_Resolution.c_str());
+			INT_DEBUG("Reading Component persistent resolution %s\r\n",_Resolution.c_str());
 		}
 		else{
 			_Resolution = _dsCompResolution; 
@@ -792,7 +792,7 @@ IARM_Result_t _dsGetResolution(void *arg)
         {
                 if(param->toPersist){
                         _Resolution = device::HostPersistence::getInstance().getProperty("Baseband0.resolution",_Resolution);
-                        __TIMESTAMP();printf("Reading BB persistent resolution %s\r\n",_Resolution.c_str());
+                        INT_DEBUG("Reading BB persistent resolution %s\r\n",_Resolution.c_str());
                 }
                 else{
                         _Resolution = _dsBBResolution;
@@ -802,7 +802,7 @@ IARM_Result_t _dsGetResolution(void *arg)
         {
                 if(param->toPersist){
                         _Resolution = device::HostPersistence::getInstance().getProperty("RF0.resolution",_Resolution);
-                        __TIMESTAMP();printf("Reading RF persistent resolution %s\r\n",_Resolution.c_str());
+                        INT_DEBUG("Reading RF persistent resolution %s\r\n",_Resolution.c_str());
                 }
                 else{
                         _Resolution = _dsRFResolution;
@@ -813,7 +813,7 @@ IARM_Result_t _dsGetResolution(void *arg)
         {
                 ERR_CHK(rc);
         }
-     	printf("%s _VPortType:%d  resolution::%s \n",__FUNCTION__,_VPortType,resolution->name);
+     	INT_INFO("%s _VPortType:%d  resolution::%s \n",__FUNCTION__,_VPortType,resolution->name);
 	IARM_BUS_Unlock(lock);
 	
 	return IARM_RESULT_SUCCESS;
@@ -835,7 +835,7 @@ IARM_Result_t _dsSetResolution(void *arg)
 		dsIsDisplayConnected(param->handle,&isConnected);
 		if(!isConnected)
 		{
-		    printf("Port _VPortType:%d  not connected..Ignoring Resolution Request------\r\n",_VPortType);
+		    INT_INFO("Port _VPortType:%d  not connected..Ignoring Resolution Request------\r\n",_VPortType);
 		    ret = dsERR_OPERATION_NOT_SUPPORTED;
 		    param->result = ret;
 		    IARM_BUS_Unlock(lock);
@@ -844,7 +844,7 @@ IARM_Result_t _dsSetResolution(void *arg)
 	
 		dsVideoPortResolution_t resolution = param->resolution;
 		std::string resolutionName(resolution.name);
-                __TIMESTAMP();printf("Resolution Requested ..%s \r\n",resolution.name);
+                INT_DEBUG("Resolution Requested ..%s \r\n",resolution.name);
 
 		if(force_disable_4K)
 		{
@@ -852,7 +852,7 @@ IARM_Result_t _dsSetResolution(void *arg)
 			if(std::string::npos != location)
 			{
 				//Trying to set 4K resolution when it's disabled. This cannot be allowed.
-				printf("Error! Cannot set 4K resolution. Support for 4K is disabled.\n");
+				INT_INFO("Error! Cannot set 4K resolution. Support for 4K is disabled.\n");
                                 ret = dsERR_OPERATION_NOT_SUPPORTED;
                                 param->result = ret;
 				IARM_BUS_Unlock(lock);
@@ -870,17 +870,17 @@ IARM_Result_t _dsSetResolution(void *arg)
                 _dsGetIgnoreEDIDStatus(&ignoreEdidParam);
 		bool IsIgnoreEdid = ignoreEdidParam.ignoreEDID;
 		IARM_BUS_Lock(lock);
-		__TIMESTAMP();printf("ResOverride _dsSetResolution IsIgnoreEdid:%d\n", IsIgnoreEdid);
+		INT_DEBUG("ResOverride _dsSetResolution IsIgnoreEdid:%d\n", IsIgnoreEdid);
 		//IsIgnoreEdid is true platform will take care of current resolution cache.
 		if (!IsIgnoreEdid) {
 			dsVideoPortResolution_t platresolution;
 			memset(platresolution.name,'\0',sizeof(platresolution.name));
 			dsGetResolution(param->handle,&platresolution);
-			__TIMESTAMP();printf("Resolution Requested ..%s Platform Resolution - %s\r\n",resolution.name,platresolution.name);
+			INT_INFO("Resolution Requested ..%s Platform Resolution - %s\r\n",resolution.name,platresolution.name);
 			if ((strcmp(resolution.name,platresolution.name) == 0 ))
 			{
 			
-				printf("Same Resolution ..Ignoring Resolution Request------\r\n");
+				INT_INFO("Same Resolution ..Ignoring Resolution Request------\r\n");
 				_dsHDMIResolution = platresolution.name;
 				/*!< Persist Resolution Settings */
 				persistResolution(param);
@@ -920,9 +920,9 @@ dsDisplayColorDepth_t getPersistentColorDepth ()
        _colorDepth = (dsDisplayColorDepth_t)stoi (strColorDept);
     }
     catch (...) {
-        __TIMESTAMP();printf("Reading HDMI  persistent color dept %s conversion failed\r\n", strColorDept.c_str());
+        INT_INFO("Reading HDMI  persistent color dept %s conversion failed\r\n", strColorDept.c_str());
     }
-    __TIMESTAMP();printf("Reading HDMI  persistent color dept %d\r\n", _colorDepth);
+    INT_INFO("Reading HDMI  persistent color dept %d\r\n", _colorDepth);
     return _colorDepth;
 }
 
@@ -941,15 +941,15 @@ dsError_t handleDsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t 
         if (dllib) {
             func = (dsGetPreferredColorDepth_t) dlsym(dllib, "dsGetPreferredColorDepth");
             if (func) {
-                printf("dsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist ) is defined and loaded\r\n");
+                INT_DEBUG("dsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist ) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist ) is not defined\r\n");
+                INT_INFO("dsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -958,7 +958,7 @@ dsError_t handleDsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t 
         ret = func(handle, colorDepth, persist);
     }
     else {
-        printf("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
         ret = dsERR_GENERAL;
     }
     return ret;
@@ -986,7 +986,7 @@ IARM_Result_t _dsGetPreferredColorDepth(void *arg)
             //Get actual color depth here.
             dsError_t error = handleDsGetPreferredColorDepth (param->handle, &_colorDepth, false);
             if(error == dsERR_NONE) {
-                __TIMESTAMP();printf("ColorDepthOverride platform reported color dept is: 0x%x. Cached color dept is: 0x%x\r\n", _colorDepth, hdmiColorDept);
+                INT_DEBUG("ColorDepthOverride platform reported color dept is: 0x%x. Cached color dept is: 0x%x\r\n", _colorDepth, hdmiColorDept);
             }
             else {
                 _colorDepth = hdmiColorDept;
@@ -994,10 +994,10 @@ IARM_Result_t _dsGetPreferredColorDepth(void *arg)
         }
     }
     else {
-        __TIMESTAMP();printf("%s:%d not supported for video port: %d\r\n",__FUNCTION__, __LINE__, _VPortType);
+        INT_INFO("%s:%d not supported for video port: %d\r\n",__FUNCTION__, __LINE__, _VPortType);
     }
     *pcolorDepth =  _colorDepth;
-    printf("%s _VPortType:%d  color dept::0x%x \n",__FUNCTION__,_VPortType, *pcolorDepth);
+    INT_INFO("%s _VPortType:%d  color dept::0x%x \n",__FUNCTION__,_VPortType, *pcolorDepth);
     param->result = dsERR_NONE;
     IARM_BUS_Unlock(lock);
 
@@ -1010,7 +1010,7 @@ dsDisplayColorDepth_t getBestSupportedColorDepth (intptr_t handle, dsDisplayColo
     unsigned int colorDepthCapability = 0;
     //Get sink color depth capabilities.
     int ret = handleDsColorDepthCapabilities (handle,&(colorDepthCapability));
-    __TIMESTAMP();printf("dsColorDepthCapabilities returned: %d  colorDepthCapability: 0x%x\r\n",
+    INT_INFO("dsColorDepthCapabilities returned: %d  colorDepthCapability: 0x%x\r\n",
 		    ret, colorDepthCapability);
 
     if ((colorDepthCapability & inColorDepth) &&
@@ -1019,7 +1019,7 @@ dsDisplayColorDepth_t getBestSupportedColorDepth (intptr_t handle, dsDisplayColo
     } else {
         //This condition happens if inColorDepth not supported by edid
 	//Or it is in auto mode.
-        __TIMESTAMP();printf("getBestSupportedColorDepth inColorDepth:0x%x not supported by edid searching in auto mode.\r\n", inColorDepth);
+        INT_INFO("getBestSupportedColorDepth inColorDepth:0x%x not supported by edid searching in auto mode.\r\n", inColorDepth);
         if ((colorDepthCapability & dsDISPLAY_COLORDEPTH_12BIT)){
              return dsDISPLAY_COLORDEPTH_12BIT;
         } else if ((colorDepthCapability & dsDISPLAY_COLORDEPTH_10BIT)){
@@ -1050,15 +1050,15 @@ dsError_t handleDsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t c
         if (dllib) {
             func = (dsSetPreferredColorDepth_t) dlsym(dllib, "dsSetPreferredColorDepth");
             if (func) {
-                printf("dsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t colorDepth, bool persist) is defined and loaded\r\n");
+                INT_DEBUG("dsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t colorDepth, bool persist) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t colorDepth, bool persist) is not defined\r\n");
+                INT_INFO("dsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t colorDepth, bool persist) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1067,7 +1067,7 @@ dsError_t handleDsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t c
         ret = func(handle, colorDepth, persist);
     }
     else {
-        printf("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
         ret = dsERR_GENERAL;
     }
     return ret;
@@ -1087,7 +1087,7 @@ IARM_Result_t setPreferredColorDepth(void *arg)
         dsIsDisplayConnected(param->handle,&isConnected);
         if(!isConnected)
         {
-            printf("Port _VPortType:%d  not connected..Ignoring Set color dept Request------\r\n",_VPortType);
+            INT_INFO("Port _VPortType:%d  not connected..Ignoring Set color dept Request------\r\n",_VPortType);
             ret = dsERR_OPERATION_NOT_SUPPORTED;
             param->result = ret;
             return IARM_RESULT_SUCCESS;
@@ -1099,10 +1099,10 @@ IARM_Result_t setPreferredColorDepth(void *arg)
 
 	//Get actual color depth
         handleDsGetPreferredColorDepth (param->handle,&platColorDept, false);
-        __TIMESTAMP();printf("Color dept Requested ..0x%x Platform color dept - 0x%x\r\n",colorDepth,platColorDept);
+        INT_DEBUG("Color dept Requested ..0x%x Platform color dept - 0x%x\r\n",colorDepth,platColorDept);
         if (colorDepth == platColorDept)
         {
-            printf("Same color dept ..Ignoring color dept Request------\r\n");
+            INT_INFO("Same color dept ..Ignoring color dept Request------\r\n");
             hdmiColorDept = platColorDept;
             /*!< Persist Resolution Settings */
             if(param->toPersist){
@@ -1160,15 +1160,15 @@ dsError_t handleDsColorDepthCapabilities(intptr_t handle, unsigned int *colorDep
         if (dllib) {
             func = (dsColorDepthCapabilities_t) dlsym(dllib, "dsColorDepthCapabilities");
             if (func) {
-                printf("dsColorDepthCapabilities(intptr_t handle, unsigned int *colorDepthCapability ) is defined and loaded\r\n");
+                INT_DEBUG("dsColorDepthCapabilities(intptr_t handle, unsigned int *colorDepthCapability ) is defined and loaded\r\n");
             }
             else {
-                printf("dsColorDepthCapabilities(intptr_t handle, unsigned int *colorDepthCapability ) is not defined\r\n");
+                INT_INFO("dsColorDepthCapabilities(intptr_t handle, unsigned int *colorDepthCapability ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1177,7 +1177,7 @@ dsError_t handleDsColorDepthCapabilities(intptr_t handle, unsigned int *colorDep
         ret = func(handle, colorDepthCapability);
     }
     else {
-        printf("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
         ret = dsERR_GENERAL;
     }
     return ret;
@@ -1190,7 +1190,7 @@ IARM_Result_t _dsColorDepthCapabilities(void *arg)
     IARM_BUS_Lock(lock);
     dsColorDepthCapabilitiesParam_t *param = (dsColorDepthCapabilitiesParam_t *)arg;
     ret = handleDsColorDepthCapabilities (param->handle,&(param->colorDepthCapability));
-    __TIMESTAMP();printf("dsColorDepthCapabilities returned:%d  colorDepthCapability: 0x%x\r\n",
+    INT_INFO("dsColorDepthCapabilities returned:%d  colorDepthCapability: 0x%x\r\n",
 		    ret, param->colorDepthCapability);
     //Add auto by default
     param->colorDepthCapability = (param->colorDepthCapability|dsDISPLAY_COLORDEPTH_AUTO);
@@ -1206,7 +1206,7 @@ void resetColorDepthOnHdmiReset(intptr_t handle)
 {
     //get color from persist location. then set the value
     dsDisplayColorDepth_t colorDepth = getPersistentColorDepth ();
-    __TIMESTAMP();printf("resetColorDepthOnHdmiReset: resetting colordepth:0x%x \r\n", colorDepth);
+    INT_INFO("resetColorDepthOnHdmiReset: resetting colordepth:0x%x \r\n", colorDepth);
 
     dsPreferredColorDepthParam_t colorDepthParam;
     colorDepthParam.handle = handle;
@@ -1242,7 +1242,7 @@ IARM_Result_t _dsEnableHDCP(void *arg)
    
     dsError_t ret = dsERR_NONE;
 
-    __TIMESTAMP();printf("Enable HDCP in Platform !! \r\n");
+    INT_INFO("Enable HDCP in Platform !! \r\n");
 
     dsEnableHDCPParam_t *param = (dsEnableHDCPParam_t *)arg;
     ret = dsEnableHDCP(param->handle, param->contentProtect, param->hdcpKey, param->keySize);
@@ -1368,18 +1368,18 @@ void _dsHdcpCallback (intptr_t handle, dsHdcpStatus_t status)
 
 	if (handle == NULL_HANDLE)
 	{
-		printf("Err:HDMI Hot plug back has NULL Handle... !!!!!!..\r\n");
+		INT_INFO("Err:HDMI Hot plug back has NULL Handle... !!!!!!..\r\n");
 	}
 	switch(status)
 	{
 		case dsHDCP_STATUS_AUTHENTICATED:
-			__TIMESTAMP();printf("DS HDCP Authenticated Event!!!!!!..\r\n");
+			INT_INFO("DS HDCP Authenticated Event!!!!!!..\r\n");
 			hdcp_eventData.data.hdmi_hdcp.hdcpStatus =  dsHDCP_STATUS_AUTHENTICATED;
 			_hdcpStatus = status;
 			break;
 
 		case dsHDCP_STATUS_AUTHENTICATIONFAILURE:
-			__TIMESTAMP();printf("DS HDCP Failure Event!!!!!!..\r\n");
+			INT_INFO("DS HDCP Failure Event!!!!!!..\r\n");
 			 hdcp_eventData.data.hdmi_hdcp.hdcpStatus =  dsHDCP_STATUS_AUTHENTICATIONFAILURE;
 			_hdcpStatus = status;
 			break;
@@ -1388,7 +1388,7 @@ void _dsHdcpCallback (intptr_t handle, dsHdcpStatus_t status)
 		case dsHDCP_STATUS_UNPOWERED:
 		case dsHDCP_STATUS_UNAUTHENTICATED:
 		default:
-			__TIMESTAMP();printf("HDCP Event Status from HAL is ...%d\n",status);
+			INT_INFO("HDCP Event Status from HAL is ...%d\n",status);
 			hdcp_eventData.data.hdmi_hdcp.hdcpStatus = _hdcpStatus = status;
 			break;
 	}
@@ -1429,15 +1429,15 @@ IARM_Result_t _dsGetHDCPProtocol (void *arg)
         if (dllib) {
             func = (dsGetHDCPProtocol_t) dlsym(dllib, "dsGetHDCPProtocol");
             if (func) {
-                printf("dsGetHDCPProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetHDCPProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetHDCPProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
+                INT_INFO("dsGetHDCPProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1472,15 +1472,15 @@ IARM_Result_t _dsGetHDCPReceiverProtocol (void *arg)
         if (dllib) {
             func = (dsGetHDCPReceiverProtocol_t) dlsym(dllib, "dsGetHDCPReceiverProtocol");
             if (func) {
-                printf("dsGetHDCPReceiverProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetHDCPReceiverProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetHDCPReceiverProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
+                INT_INFO("dsGetHDCPReceiverProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1515,15 +1515,15 @@ IARM_Result_t _dsGetHDCPCurrentProtocol (void *arg)
         if (dllib) {
             func = (dsGetHDCPCurrentProtocol_t) dlsym(dllib, "dsGetHDCPCurrentProtocol");
             if (func) {
-                printf("dsGetHDCPCurrentProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetHDCPCurrentProtocol_t(int, dsHdcpProtocolVersion_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetHDCPCurrentProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
+                INT_INFO("dsGetHDCPCurrentProtocol_t(int, dsHdcpProtocolVersion_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1554,15 +1554,15 @@ IARM_Result_t _dsGetTVHDRCapabilities(void *arg)
         if (dllib) {
             func = (dsGetTVHDRCapabilitiesFunc_t)dlsym(dllib, "dsGetTVHDRCapabilities");
             if (func) {
-                printf("dsGetTVHDRCapabilities() is defined and loaded\r\n");
+                INT_DEBUG("dsGetTVHDRCapabilities() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetTVHDRCapabilities() is not defined\r\n");
+                INT_INFO("dsGetTVHDRCapabilities() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsGetHDRCapabilitiesParam_t *param = (dsGetHDRCapabilitiesParam_t *)arg;
@@ -1571,7 +1571,7 @@ IARM_Result_t _dsGetTVHDRCapabilities(void *arg)
         if((param->capabilities & dsHDRSTANDARD_DolbyVision) && (enableHDRDVStatus == false))
         {
             param->capabilities &= ~dsHDRSTANDARD_DolbyVision;
-            printf("_dsGetTVHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
+            INT_INFO("_dsGetTVHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
         }
     }
     else {
@@ -1595,15 +1595,15 @@ IARM_Result_t _dsSupportedTvResolutions(void *arg)
         if (dllib) {
             func = (dsSupportedTvResolutionsFunc_t)dlsym(dllib, "dsSupportedTvResolutions");
             if (func) {
-                printf("dsSupportedTvResolutions() is defined and loaded\r\n");
+                INT_DEBUG("dsSupportedTvResolutions() is defined and loaded\r\n");
             }
             else {
-                printf("dsSupportedTvResolutions() is not defined\r\n");
+                INT_INFO("dsSupportedTvResolutions() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsSupportedResolutionParam_t *param = (dsSupportedResolutionParam_t *)arg;
@@ -1633,7 +1633,7 @@ static dsVideoPortType_t _GetVideoPortType(intptr_t handle)
 			return kPorts[i].id.type;
 		}
 	}
-	printf("Error: The Requested Video Port is not part of Platform Port Configuration \r\n");
+	INT_ERROR("Error: The Requested Video Port is not part of Platform Port Configuration \r\n");
 	return dsVIDEOPORT_TYPE_MAX;
 }
 
@@ -1653,14 +1653,14 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
 				device::HostPersistence::getInstance().persistHostProperty("HDMI0.resolution",resolutionName);
 			}
 			
-			__TIMESTAMP();printf("Set Resolution on HDMI Port!!!!!!..\r\n");
+			INT_INFO("Set Resolution on HDMI Port!!!!!!..\r\n");
 			_dsHDMIResolution = resolutionName;
 
 			if (false == IsCompatibleResolution(resolution.pixelResolution,getPixelResolution(_dsCompResolution)))
 			{
-				__TIMESTAMP();printf("HDMI Resolution is not Compatible with Analog ports..\r\n");
+				INT_INFO("HDMI Resolution is not Compatible with Analog ports..\r\n");
 				_dsCompResolution = getCompatibleResolution(&resolution);
-				__TIMESTAMP();printf("New Compatible resolution is %s  \r\n",_dsCompResolution.c_str());
+				INT_INFO("New Compatible resolution is %s  \r\n",_dsCompResolution.c_str());
 				
 				if(param->forceCompatible)
 				{
@@ -1673,7 +1673,7 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
 			}
 			else
 			{
-				__TIMESTAMP();printf("HDMI and Analog Ports Resolutions are  Compatible \r\n");
+				INT_INFO("HDMI and Analog Ports Resolutions are  Compatible \r\n");
 			}
 
 		}
@@ -1688,17 +1688,17 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
 				#endif	
 			}
 
-			__TIMESTAMP();printf("Set Resolution on Component/Composite Ports!!!!!!..\r\n");
+			INT_DEBUG("Set Resolution on Component/Composite Ports!!!!!!..\r\n");
 			_dsCompResolution = resolutionName;
 			if (false == IsCompatibleResolution(resolution.pixelResolution,getPixelResolution(_dsHDMIResolution)))
 			{
-				__TIMESTAMP();printf("HDMI Resolution is not Compatible with Analog ports..\r\n");
+				INT_INFO("HDMI Resolution is not Compatible with Analog ports..\r\n");
 				
 				_dsHDMIResolution = getCompatibleResolution(&resolution);
 				if (_dsHDMIResolution.compare("480i") == 0)
 					_dsHDMIResolution = "480p";
 
-				__TIMESTAMP();printf("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
+				INT_INFO("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
 				if(param->forceCompatible)
 				{
 					device::HostPersistence::getInstance().persistHostProperty("HDMI0.resolution",_dsHDMIResolution);
@@ -1706,7 +1706,7 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
 			}
 			else
 			{
-				__TIMESTAMP();printf("HDMI and Analog Ports Resolutions are  Compatible \r\n");
+				INT_DEBUG("HDMI and Analog Ports Resolutions are  Compatible \r\n");
 			}
 		}
                 else if (_VPortType == dsVIDEOPORT_TYPE_BB)
@@ -1716,21 +1716,21 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
                                device::HostPersistence::getInstance().persistHostProperty("Baseband0.resolution",resolutionName);
                         }
 
-                        __TIMESTAMP();printf("Set Resolution on Composite Ports!!!!!!..\r\n");
+                        INT_DEBUG("Set Resolution on Composite Ports!!!!!!..\r\n");
                         _dsBBResolution = resolutionName;
                         if (false == IsCompatibleResolution(resolution.pixelResolution,getPixelResolution(_dsHDMIResolution)))
                         {
-                                __TIMESTAMP();printf("HDMI Resolution is not Compatible with Analog ports..\r\n");
+                                INT_INFO("HDMI Resolution is not Compatible with Analog ports..\r\n");
 
                                 _dsHDMIResolution = getCompatibleResolution(&resolution);
                                 if (_dsHDMIResolution.compare("480i") == 0)
                                         _dsHDMIResolution = "480p";
 
-                                __TIMESTAMP();printf("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
+                                INT_INFO("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
                         }
                         else
                         {
-                                __TIMESTAMP();printf("HDMI and Analog Ports Resolutions are  Compatible \r\n");
+                                INT_DEBUG("HDMI and Analog Ports Resolutions are  Compatible \r\n");
                         }
                 }
                 else if (_VPortType == dsVIDEOPORT_TYPE_RF)
@@ -1740,27 +1740,27 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
                                device::HostPersistence::getInstance().persistHostProperty("RF0.resolution",resolutionName);
                         }
 
-                        __TIMESTAMP();printf("Set Resolution on RF Ports!!!!!!..\r\n");
+                        INT_DEBUG("Set Resolution on RF Ports!!!!!!..\r\n");
                         _dsRFResolution = resolutionName;
                         if (false == IsCompatibleResolution(resolution.pixelResolution,getPixelResolution(_dsHDMIResolution)))
                         {
-                                __TIMESTAMP();printf("HDMI Resolution is not Compatible with Analog ports..\r\n");
+                                INT_INFO("HDMI Resolution is not Compatible with Analog ports..\r\n");
 
                                 _dsHDMIResolution = getCompatibleResolution(&resolution);
                                 if (_dsHDMIResolution.compare("480i") == 0)
                                         _dsHDMIResolution = "480p";
 
-                                __TIMESTAMP();printf("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
+                                INT_INFO("New Compatible resolution is %s  \r\n",_dsHDMIResolution.c_str());
                         }
                         else
                         {
-                                __TIMESTAMP();printf("HDMI and Analog Ports Resolutions are  Compatible \r\n");
+                                INT_DEBUG("HDMI and Analog Ports Resolutions are  Compatible \r\n");
                         }
                 }
 	}
 	catch(...) 
 	{
-		printf("Error in Persisting the Video Resolution..... \r\n");
+		INT_ERROR("Error in Persisting the Video Resolution..... \r\n");
 	}
 }
 
@@ -1886,15 +1886,15 @@ IARM_Result_t _dsSetForceHDRMode(void *arg)
         if (dllib != NULL) {
             func = (dsSetForceHDRMode_t) dlsym(dllib, "dsSetForceHDRMode");
             if (func != NULL) {
-                printf("dsSRV: dsSetForceHDRMode(intptr_t handle, dsHDRStandard_t mode ) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsSetForceHDRMode(intptr_t handle, dsHDRStandard_t mode ) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsSetForceHDRMode(intptr_t handle, dsHDRStandard_t mode) is not defined\r\n");
+                INT_INFO("dsSRV: dsSetForceHDRMode(intptr_t handle, dsHDRStandard_t mode) is not defined\r\n");
             }
             dlclose(dllib);  //CID:83238 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1930,7 +1930,7 @@ IARM_Result_t _dsSetScartParameter(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsSetScartParameter\r\n");
+    INT_DEBUG("dsSRV::_dsSetScartParameter\r\n");
 
     typedef dsError_t (*dsScartParamFunc_t)(intptr_t handle, const char* parameter_str, const char* value_str);
     static dsScartParamFunc_t func = NULL;
@@ -1939,15 +1939,15 @@ IARM_Result_t _dsSetScartParameter(void *arg)
         if (dllib != NULL) {
             func = (dsScartParamFunc_t) dlsym(dllib, "dsSetScartParameter");
             if (func != NULL) {
-                printf("dsSRV: dsSetScartParameter(int,const char*,const char*) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsSetScartParameter(int,const char*,const char*) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsSetScartParameter(int,const char*,const char*) is not defined\r\n");
+                INT_INFO("dsSRV: dsSetScartParameter(int,const char*,const char*) is not defined\r\n");
             }
 	    dlclose(dllib);  //CID:87033 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -1971,7 +1971,7 @@ IARM_Result_t _dsIsOutputHDR(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsIsOutputHDR\r\n");
+    INT_DEBUG("dsSRV::_dsIsOutputHDR\r\n");
 
     typedef dsError_t (*dsIsOutputHDR_t)(intptr_t handle, bool *hdr);
     static dsIsOutputHDR_t func = NULL;
@@ -1980,15 +1980,15 @@ IARM_Result_t _dsIsOutputHDR(void *arg)
         if (dllib != NULL) {
             func = (dsIsOutputHDR_t) dlsym(dllib, "dsIsOutputHDR");
             if (func != NULL) {
-                printf("dsSRV: dsIsOutputHDR(intptr_t handle, bool *hdr) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsIsOutputHDR(intptr_t handle, bool *hdr) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsIsOutputHDR(intptr_t handle, bool *hdr) is not defined\r\n");
+                INT_INFO("dsSRV: dsIsOutputHDR(intptr_t handle, bool *hdr) is not defined\r\n");
             }
 	    dlclose(dllib);   //CID:83623 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2012,7 +2012,7 @@ IARM_Result_t _dsResetOutputToSDR(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsResetOutputToSDR\r\n");
+    INT_DEBUG("dsSRV::_dsResetOutputToSDR\r\n");
 
     typedef dsError_t (*dsResetOutputToSDR_t)();
     static dsResetOutputToSDR_t func = NULL;
@@ -2021,15 +2021,15 @@ IARM_Result_t _dsResetOutputToSDR(void *arg)
         if (dllib != NULL) {
             func = (dsResetOutputToSDR_t) dlsym(dllib, "dsResetOutputToSDR");
             if (func != NULL) {
-                printf("dsSRV: dsResetOutputToSDR() is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsResetOutputToSDR() is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsResetOutputToSDR() is not defined\r\n");
+                INT_INFO("dsSRV: dsResetOutputToSDR() is not defined\r\n");
             }
 	    dlclose(dllib);  //CID:88069 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2050,7 +2050,7 @@ IARM_Result_t _dsSetHdmiPreference(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsSetHdmiPreference\r\n");
+    INT_DEBUG("dsSRV::_dsSetHdmiPreference\r\n");
 
     typedef dsError_t (*dsSetHdmiPreference_t)(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol);
     static dsSetHdmiPreference_t func = NULL;
@@ -2059,15 +2059,15 @@ IARM_Result_t _dsSetHdmiPreference(void *arg)
         if (dllib != NULL) {
             func = (dsSetHdmiPreference_t) dlsym(dllib, "dsSetHdmiPreference");
             if (func != NULL) {
-                printf("dsSRV: dsSetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsSetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsSetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is not defined\r\n");
+                INT_INFO("dsSRV: dsSetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is not defined\r\n");
             }
 	    dlclose(dllib);  //CID:83238 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2092,7 +2092,7 @@ IARM_Result_t _dsGetHdmiPreference(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::_dsGetHdmiPreference\r\n");
+    INT_DEBUG("dsSRV::_dsGetHdmiPreference\r\n");
 
     typedef dsError_t (*dsGetHdmiPreference_t)(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol);
     static dsGetHdmiPreference_t func = NULL;
@@ -2101,15 +2101,15 @@ IARM_Result_t _dsGetHdmiPreference(void *arg)
         if (dllib != NULL) {
             func = (dsGetHdmiPreference_t) dlsym(dllib, "dsGetHdmiPreference");
             if (func != NULL) {
-                printf("dsSRV: dsGetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsGetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsGetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is not defined\r\n");
+                INT_INFO("dsSRV: dsGetHdmiPreference(intptr_t handle, dsHdcpProtocolVersion_t *hdcpCurrentProtocol) is not defined\r\n");
             }
 	    dlclose(dllib);   //CID:82165 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2141,15 +2141,15 @@ IARM_Result_t _dsSetBackgroundColor(void *arg)
         if (dllib != NULL) {
             func = (dsSetBackgroundColor_t) dlsym(dllib, "dsSetBackgroundColor");
             if (func != NULL) {
-                printf("dsSRV: dsError_t dsSetBackgroundColor(intptr_t handle, dsVideoBackgroundColor_t color)  is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsError_t dsSetBackgroundColor(intptr_t handle, dsVideoBackgroundColor_t color)  is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsError_t dsSetBackgroundColor(intptr_t handle, dsVideoBackgroundColor_t color) is not defined\r\n");
+                INT_INFO("dsSRV: dsError_t dsSetBackgroundColor(intptr_t handle, dsVideoBackgroundColor_t color) is not defined\r\n");
             }
 	    dlclose(dllib);  //CID:86640 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2165,7 +2165,7 @@ IARM_Result_t _dsSetBackgroundColor(void *arg)
 void _dsVideoFormatUpdateCB(dsHDRStandard_t videoFormat)
 {
     IARM_Bus_DSMgr_EventData_t video_format_event_data;
-    printf("%s: VideoOutPort format:%d \r\n", __FUNCTION__, videoFormat);
+    INT_INFO("%s: VideoOutPort format:%d \r\n", __FUNCTION__, videoFormat);
     video_format_event_data.data.VideoFormatInfo.videoFormat = videoFormat;
 
     IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
@@ -2176,36 +2176,36 @@ void _dsVideoFormatUpdateCB(dsHDRStandard_t videoFormat)
 
 static dsError_t _dsVideoFormatUpdateRegisterCB (dsVideoFormatUpdateCB_t cbFun) {
     dsError_t eRet = dsERR_GENERAL;
-    printf("%s: %d - Inside \n", __FUNCTION__, __LINE__);
+    INT_DEBUG("%s: %d - Inside \n", __FUNCTION__, __LINE__);
 
     typedef dsError_t (*dsVideoFormatUpdateRegisterCB_t)(dsVideoFormatUpdateCB_t cbFunArg);
     static dsVideoFormatUpdateRegisterCB_t dsVideoFormatUpdateRegisterCBFun = 0;
     if (dsVideoFormatUpdateRegisterCBFun == 0) {
-        printf("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
+        INT_ERROR("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
         if (dllib) {
             dsVideoFormatUpdateRegisterCBFun = (dsVideoFormatUpdateRegisterCB_t) dlsym(dllib, "dsVideoFormatUpdateRegisterCB");
             if(dsVideoFormatUpdateRegisterCBFun == 0) {
-                printf("%s: dsVideoFormatUpdateRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
+                INT_INFO("%s: dsVideoFormatUpdateRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s: dsVideoFormatUpdateRegisterCB is loaded\r\n", __FUNCTION__);
+                INT_DEBUG("%s: dsVideoFormatUpdateRegisterCB is loaded\r\n", __FUNCTION__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
+            INT_ERROR("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsVideoFormatUpdateRegisterCBFun) {
         eRet = dsVideoFormatUpdateRegisterCBFun (cbFun);
-        printf("%s: dsVideoFormatUpdateRegisterCBFun registered\r\n", __FUNCTION__);
+        INT_INFO("%s: dsVideoFormatUpdateRegisterCBFun registered\r\n", __FUNCTION__);
     }
     else {
-        printf("%s: dsVideoFormatUpdateRegisterCBFun NULL\r\n", __FUNCTION__);
+        INT_INFO("%s: dsVideoFormatUpdateRegisterCBFun NULL\r\n", __FUNCTION__);
     }
 
     return eRet;
@@ -2224,7 +2224,7 @@ bool isComponentPortPresent()
             componentPortPresent = true;;
         }
     }
-    printf(" componentPortPresent :%d\n",componentPortPresent);
+    INT_INFO(" componentPortPresent :%d\n",componentPortPresent);
     return componentPortPresent;
 }
 
@@ -2241,22 +2241,22 @@ IARM_Result_t _dsGetIgnoreEDIDStatus(void* arg)
         if (dllib != NULL) {
             func = (dsGetIgnoreEDIDStatus_t) dlsym(dllib, "dsGetIgnoreEDIDStatus");
             if (func != NULL) {
-                printf("dsSRV: dsError_t dsGetIgnoreEDIDStatus(intptr_t handle, bool* status)  is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsError_t dsGetIgnoreEDIDStatus(intptr_t handle, bool* status)  is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsError_t dsGetIgnoreEDIDStatus(intptr_t handle, bool* status) is not defined\r\n");
+                INT_INFO("dsSRV: dsError_t dsGetIgnoreEDIDStatus(intptr_t handle, bool* status) is not defined\r\n");
             }
 	    dlclose(dllib);
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] dsGetIgnoreEDIDStatus failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] dsGetIgnoreEDIDStatus failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
     if (func != NULL) {
           func(param->handle, &param->ignoreEDID);
     }
-    printf("dsSRV: _dsGetIgnoreEDIDStatus status: %d\r\n", param->ignoreEDID);
+    INT_INFO("dsSRV: _dsGetIgnoreEDIDStatus status: %d\r\n", param->ignoreEDID);
 
     IARM_BUS_Unlock(lock);
 

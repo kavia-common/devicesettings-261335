@@ -121,7 +121,7 @@ IARM_Result_t dsCompositeInMgr_term()
 
 IARM_Result_t _dsCompositeInInit(void *arg)
 {
-    printf("%s:%d ---> m_isInitialized=%d, m_isPlatInitialized=%d \n",
+    INT_INFO("%s:%d ---> m_isInitialized=%d, m_isPlatInitialized=%d \n",
                    __PRETTY_FUNCTION__,__LINE__, m_isInitialized, m_isPlatInitialized);
 
     IARM_BUS_Lock(lock);
@@ -137,17 +137,17 @@ IARM_Result_t _dsCompositeInInit(void *arg)
             if (dllib) {
                 func = (dsCompositeInInit_t) dlsym(dllib, "dsCompositeInInit");
                 if(func == 0) {
-                    printf("dsCompositeInInit(void) is not defined\r\n");
+                    INT_INFO("dsCompositeInInit(void) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
         if(func) {
-              printf("%s:%d - invoking dsCompositeInInit()\n", __PRETTY_FUNCTION__,__LINE__);
+              INT_DEBUG("%s:%d - invoking dsCompositeInInit()\n", __PRETTY_FUNCTION__,__LINE__);
               func();
         }
     }
@@ -164,17 +164,17 @@ IARM_Result_t _dsCompositeInInit(void *arg)
             if (dllib) {
                 cbfunc = (dsCompositeInRegisterConnectCB_t) dlsym(dllib, "dsCompositeInRegisterConnectCB");
                 if(cbfunc == 0) {
-                    printf("dsCompositeInRegisterConnectCB(dsCompositeInConnectCB_t) is not defined\r\n");
+                    INT_INFO("dsCompositeInRegisterConnectCB(dsCompositeInConnectCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
         if(cbfunc) {
-             printf("%s:%d - invoking dsCompositeInRegisterConnectCB()\n", __PRETTY_FUNCTION__,__LINE__);
+             INT_DEBUG("%s:%d - invoking dsCompositeInRegisterConnectCB()\n", __PRETTY_FUNCTION__,__LINE__);
              cbfunc(_dsCompositeInConnectCB);
         }
 
@@ -185,17 +185,17 @@ IARM_Result_t _dsCompositeInInit(void *arg)
             if (dllib) {
                 signalChangeCBFunc = (dsCompositeInRegisterSignalCB_t) dlsym(dllib, "dsCompositeInRegisterSignalChangeCB");
                 if(signalChangeCBFunc == 0) {
-                    printf("dsCompositeInRegisterSignalChangeCB(dsCompositeInSignalChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsCompositeInRegisterSignalChangeCB(dsCompositeInSignalChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
         if(signalChangeCBFunc) {
-             printf("%s - invoking dsCompositeInRegisterSignalChangeCB()\n", __PRETTY_FUNCTION__);
+             INT_DEBUG("%s - invoking dsCompositeInRegisterSignalChangeCB()\n", __PRETTY_FUNCTION__);
              signalChangeCBFunc(_dsCompositeInSignalChangeCB);
         }
 
@@ -206,17 +206,17 @@ IARM_Result_t _dsCompositeInInit(void *arg)
             if (dllib) {
                 statusChangeCBFunc = (dsCompositeInRegisterStatusChangeCB_t) dlsym(dllib, "dsCompositeInRegisterStatusChangeCB");
                 if(statusChangeCBFunc == 0) {
-                    printf("dsCompositeInRegisterStatusChangeCB(dsCompositeInStatusChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsCompositeInRegisterStatusChangeCB(dsCompositeInStatusChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
         if(statusChangeCBFunc) {
-             printf("%s - invoking dsCompositeInRegisterStatusChangeCB()\n", __PRETTY_FUNCTION__);
+             INT_DEBUG("%s - invoking dsCompositeInRegisterStatusChangeCB()\n", __PRETTY_FUNCTION__);
              statusChangeCBFunc(_dsCompositeInStatusChangeCB);
         }
 
@@ -239,7 +239,7 @@ IARM_Result_t _dsCompositeInInit(void *arg)
 IARM_Result_t _dsCompositeInTerm(void *arg)
 {
     _DEBUG_ENTER();
-    printf("%s:%d ---> m_isPlatInitialized=%d\n", __PRETTY_FUNCTION__,__LINE__, m_isPlatInitialized);
+    INT_DEBUG("%s:%d ---> m_isPlatInitialized=%d\n", __PRETTY_FUNCTION__,__LINE__, m_isPlatInitialized);
 
     IARM_BUS_Lock(lock);
 #ifdef HAS_COMPOSITE_IN_SUPPORT
@@ -255,16 +255,16 @@ IARM_Result_t _dsCompositeInTerm(void *arg)
                 if (dllib) {
                     func = (dsCompositeInTerm_t) dlsym(dllib, "dsCompositeInTerm");
                     if(func == 0) {
-                        printf("dsCompositeInTerm(void) is not defined\r\n");
+                        INT_INFO("dsCompositeInTerm(void) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
             if(func) {
-                 printf("%s:%d - invoking dsCompositeInTerm()\n", __PRETTY_FUNCTION__,__LINE__);
+                 INT_DEBUG("%s:%d - invoking dsCompositeInTerm()\n", __PRETTY_FUNCTION__,__LINE__);
                  func();
             }
         }
@@ -292,16 +292,16 @@ IARM_Result_t _dsCompositeInGetNumberOfInputs(void *arg)
         if (dllib) {
             func = (dsCompositeInGetNumberOfInputs_t) dlsym(dllib, "dsCompositeInGetNumberOfInputs");
             if(func == 0) {
-                printf("dsCompositeInGetNumberOfInputs(uint8_t *) is not defined\r\n");
+                INT_INFO("dsCompositeInGetNumberOfInputs(uint8_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     if(func) {
-        printf("%s:%d - invoking dsCompositeInGetNumberOfInputs()\n", __PRETTY_FUNCTION__,__LINE__);
+        INT_DEBUG("%s:%d - invoking dsCompositeInGetNumberOfInputs()\n", __PRETTY_FUNCTION__,__LINE__);
         param->result = func(&param->numCompositeInputs);
     }
 #else
@@ -327,16 +327,16 @@ IARM_Result_t _dsCompositeInGetStatus(void *arg)
         if (dllib) {
             func = (dsCompositeInGetStatus_t) dlsym(dllib, "dsCompositeInGetStatus");
             if(func ==0) {
-                printf("dsCompositeInGetStatus(dsCompositeInStatus_t *) is not defined\r\n");
+                INT_INFO("dsCompositeInGetStatus(dsCompositeInStatus_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     if(func) {
-        printf("%s:%d - invoking dsCompositeInGetStatus()\n", __PRETTY_FUNCTION__,__LINE__);
+        INT_DEBUG("%s:%d - invoking dsCompositeInGetStatus()\n", __PRETTY_FUNCTION__,__LINE__);
         param->result = func(&param->status);
     }
 #else
@@ -364,16 +364,16 @@ IARM_Result_t _dsCompositeInSelectPort(void *arg)
         if (dllib) {
             func = (dsCompositeInSelectPort_t) dlsym(dllib, "dsCompositeInSelectPort");
             if(func == 0) {
-                printf("dsCompositeInSelectPort(dsCompositeInPort_t) is not defined\r\n");
+                INT_INFO("dsCompositeInSelectPort(dsCompositeInPort_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     if(func) {
-        printf("%s:%d - invoking dsCompositeInSelectPort()\n", __PRETTY_FUNCTION__,__LINE__);
+        INT_DEBUG("%s:%d - invoking dsCompositeInSelectPort()\n", __PRETTY_FUNCTION__,__LINE__);
         param->result = func(param->port);
     }
 #else
@@ -400,17 +400,17 @@ IARM_Result_t _dsCompositeInScaleVideo(void *arg)
         if (dllib) {
             func = (dsCompositeInScaleVideo_t) dlsym(dllib, "dsCompositeInScaleVideo");
             if(func == 0) {
-                printf("dsCompositeInScaleVideo(int32_t x, int32_t y, int32_t width, int32_t height) is not defined\r\n");
+                INT_INFO("dsCompositeInScaleVideo(int32_t x, int32_t y, int32_t width, int32_t height) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
     if(func) {
-        printf("%s:%d - invoking dsCompositeInScaleVideo()\n", __PRETTY_FUNCTION__,__LINE__);
+        INT_DEBUG("%s:%d - invoking dsCompositeInScaleVideo()\n", __PRETTY_FUNCTION__,__LINE__);
         param->result = func(param->videoRect.x, param->videoRect.y, param->videoRect.width, param->videoRect.height);
     }
 #else
@@ -426,8 +426,8 @@ IARM_Result_t _dsCompositeInScaleVideo(void *arg)
 void _dsCompositeInConnectCB(dsCompositeInPort_t port, bool isPortConnected)
 {
     IARM_Bus_DSMgr_EventData_t composite_in_hpd_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - COMPOSITE In hotplug update!!!!!!..%d, %d\r\n",__PRETTY_FUNCTION__,__LINE__, port, isPortConnected);
+
+    INT_INFO("%s:%d - COMPOSITE In hotplug update!!!!!!..%d, %d\r\n",__PRETTY_FUNCTION__,__LINE__, port, isPortConnected);
     composite_in_hpd_eventData.data.composite_in_connect.port = port;
     composite_in_hpd_eventData.data.composite_in_connect.isPortConnected = isPortConnected;
 
@@ -442,7 +442,7 @@ void _dsCompositeInConnectCB(dsCompositeInPort_t port, bool isPortConnected)
 void _dsCompositeInSignalChangeCB(dsCompositeInPort_t port, dsCompInSignalStatus_t sigStatus)
 {
     IARM_Bus_DSMgr_EventData_t composite_in_sigStatus_eventData;
-    printf("%s:%d Composite In signal change update!!!!!! Port: %d, Signal Status: %d\r\n", __PRETTY_FUNCTION__, __LINE__, port, sigStatus);
+    INT_INFO("%s:%d Composite In signal change update!!!!!! Port: %d, Signal Status: %d\r\n", __PRETTY_FUNCTION__, __LINE__, port, sigStatus);
     composite_in_sigStatus_eventData.data.composite_in_sig_status.port = port;
     composite_in_sigStatus_eventData.data.composite_in_sig_status.status = sigStatus;
 
@@ -451,13 +451,13 @@ void _dsCompositeInSignalChangeCB(dsCompositeInPort_t port, dsCompInSignalStatus
 			        (void *)&composite_in_sigStatus_eventData,
 			        sizeof(composite_in_sigStatus_eventData));
 
-    printf("%s <-- \n", __PRETTY_FUNCTION__);
+    INT_DEBUG("%s <-- \n", __PRETTY_FUNCTION__);
 }
 
 void _dsCompositeInStatusChangeCB(dsCompositeInStatus_t inputStatus)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_status_eventData;
-    printf("%s:%d Composite In status change update!!!!!! Port: %d, isPresented: %d\r\n", __PRETTY_FUNCTION__, __LINE__, inputStatus.activePort, inputStatus.isPresented);
+    INT_INFO("%s:%d Composite In status change update!!!!!! Port: %d, isPresented: %d\r\n", __PRETTY_FUNCTION__, __LINE__, inputStatus.activePort, inputStatus.isPresented);
     hdmi_in_status_eventData.data.composite_in_status.port = inputStatus.activePort;
     hdmi_in_status_eventData.data.composite_in_status.isPresented = inputStatus.isPresented;
 
@@ -466,7 +466,7 @@ void _dsCompositeInStatusChangeCB(dsCompositeInStatus_t inputStatus)
                                 (void *)&hdmi_in_status_eventData,
                                 sizeof(hdmi_in_status_eventData));
 
-    printf("%s <-- \n", __PRETTY_FUNCTION__);
+    INT_DEBUG("%s <-- \n", __PRETTY_FUNCTION__);
 }
 
 /** @} */

@@ -474,8 +474,8 @@ IARM_Result_t _dsSetFPBrightness(void *arg)
         {
             ret = IARM_RESULT_INVALID_PARAM;
         }
-	//printf("_dsSetFPBrightness Power Brighnes is %d \r\n",_dsPowerBrightness);
-	//printf("_dsSetFPBrightness Text Brighnes is %d \r\n",_dsTextBrightness);
+	//INT_DEBUG("_dsSetFPBrightness Power Brighnes is %d \r\n",_dsPowerBrightness);
+	//INT_DEBUG("_dsSetFPBrightness Text Brighnes is %d \r\n",_dsTextBrightness);
 
     IARM_BUS_Unlock(lock);
 	return ret;

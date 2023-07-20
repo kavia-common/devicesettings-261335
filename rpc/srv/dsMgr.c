@@ -62,6 +62,7 @@ IARM_Result_t dsMgr_init()
     IARM_Result_t ret = IARM_RESULT_SUCCESS;
 
 	device::HostPersistence::getInstance().load();
+	dsServer_Rdklogger_Init();
 	dsHostInit();
 	dsDisplayMgr_init();
 	dsAudioMgr_init();

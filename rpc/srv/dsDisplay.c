@@ -178,7 +178,7 @@ IARM_Result_t _dsGetEDIDBytes(void *arg)
 
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::getEDIDBytes \r\n");
+    INT_DEBUG("dsSRV::getEDIDBytes \r\n");
 
     typedef dsError_t (*dsGetEDIDBytes_t)(intptr_t handle, unsigned char **edid, int *length);
     static dsGetEDIDBytes_t func = 0;
@@ -187,15 +187,15 @@ IARM_Result_t _dsGetEDIDBytes(void *arg)
         if (dllib) {
             func = (dsGetEDIDBytes_t) dlsym(dllib, "dsGetEDIDBytes");
             if (func) {
-                printf("dsGetEDIDBytes(void) is defined and loaded\r\n");
+                INT_DEBUG("dsGetEDIDBytes(void) is defined and loaded\r\n");
             }   
             else {
-                printf("dsGetEDIDBytes(void) is not defined\r\n");
+                INT_INFO("dsGetEDIDBytes(void) is not defined\r\n");
             }   
             dlclose(dllib);
         }   
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }   
     }   
 
@@ -206,7 +206,7 @@ IARM_Result_t _dsGetEDIDBytes(void *arg)
         int length = 0;
         dsError_t ret = func(param->handle, &edid, &length);
         if (ret == dsERR_NONE && length <= 1024) {
-            printf("dsSRV ::getEDIDBytes returns %d bytes\r\n", length);
+            INT_INFO("dsSRV ::getEDIDBytes returns %d bytes\r\n", length);
             rc = memcpy_s(param->bytes,sizeof(param->bytes),edid,length);
             if(rc!=EOK)
             {
@@ -253,41 +253,41 @@ void _dsDisplayEventCallback(intptr_t handle, dsDisplayEvent_t event, void *even
 
 	if (NULL_HANDLE == handle)
 	{
-		printf("Err:HDMI Hot plug back has NULL Handle... !!!!!!..\r\n");
+		INT_ERROR("Err:HDMI Hot plug back has NULL Handle... !!!!!!..\r\n");
 	}
 	switch(event)
 	{
 		case dsDISPLAY_EVENT_CONNECTED:
-			__TIMESTAMP();printf("connecting HDMI to display !!!!!!..\r\n");
+			INT_INFO("connecting HDMI to display !!!!!!..\r\n");
 			_eventData.data.hdmi_hpd.event =  dsDISPLAY_EVENT_CONNECTED;
             _eventId = IARM_BUS_DSMGR_EVENT_HDMI_HOTPLUG;
 	        break;
 
 		case dsDISPLAY_EVENT_DISCONNECTED:
-			__TIMESTAMP();printf("Disconnecting HDMI from display !!!!!!!! ..\r\n");
+			INT_INFO("Disconnecting HDMI from display !!!!!!!! ..\r\n");
 			_eventData.data.hdmi_hpd.event =  dsDISPLAY_EVENT_DISCONNECTED ;
             _eventId = IARM_BUS_DSMGR_EVENT_HDMI_HOTPLUG;
             break;
 
         case dsDISPLAY_RXSENSE_ON:
-            __TIMESTAMP();printf("Rx Sense Status ON !!!!!!!! ..\r\n");
+            INT_INFO("Rx Sense Status ON !!!!!!!! ..\r\n");
             _eventData.data.hdmi_rxsense.status =  dsDISPLAY_RXSENSE_ON ;
             _eventId = IARM_BUS_DSMGR_EVENT_RX_SENSE;
             break;
 
         case dsDISPLAY_RXSENSE_OFF:
-            __TIMESTAMP();printf("Rx Sense Status OFF !!!!!!!! ..\r\n");
+            INT_INFO("Rx Sense Status OFF !!!!!!!! ..\r\n");
             _eventData.data.hdmi_rxsense.status =  dsDISPLAY_RXSENSE_OFF ;
             _eventId = IARM_BUS_DSMGR_EVENT_RX_SENSE;
             break;    
                 
         case dsDISPLAY_HDCPPROTOCOL_CHANGE:
-             __TIMESTAMP();printf("HDCP Protocol Version Change !!!!!!!! ..\r\n");
+             INT_INFO("HDCP Protocol Version Change !!!!!!!! ..\r\n");
              _eventId = IARM_BUS_DSMGR_EVENT_HDCP_STATUS;
              break;
 
         default:
-			printf("Error: Unsupported event in _dsHdmiCallback...\r\n");
+			INT_ERROR("Error: Unsupported event in _dsHdmiCallback...\r\n");
 			return;
 			
 	}
@@ -303,7 +303,7 @@ void _dsDisplayEventCallback(intptr_t handle, dsDisplayEvent_t event, void *even
         if (_hdmiVideoPortHandle){
             resetColorDepthOnHdmiReset(_hdmiVideoPortHandle);
         } else {
-            __TIMESTAMP();printf("HDMI get port handle failed %d \r\n", eRet);
+            INT_INFO("HDMI get port handle failed %d \r\n", eRet);
 	}
     }
 }
@@ -319,7 +319,7 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
 
     if(_VPortType == dsVIDEOPORT_TYPE_HDMI)
     { 
-        printf("EDID for HDMI Port\r\n");    
+        INT_DEBUG("EDID for HDMI Port\r\n");    
         size_t iCount = dsUTL_DIM(kResolutions);
         
         /*Initialize the struct*/
@@ -330,7 +330,7 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
         {
                 ERR_CHK(rc);
         }
-        printf("[DsMgr] Total Resolution Count from HAL: %d\r\n",edid->numOfSupportedResolution);
+        INT_INFO("[DsMgr] Total Resolution Count from HAL: %d\r\n",edid->numOfSupportedResolution);
         edid->numOfSupportedResolution = 0;
         for (size_t i = 0; i < iCount; i++)
         {
@@ -344,14 +344,14 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
                     edid->suppResolutionList[edid->numOfSupportedResolution] = kResolutions[i];
                     edid->numOfSupportedResolution++;
                     numOfSupportedResolution++;
-                    printf("[DsMgr] presolution->name : %s, resolution count : %d\r\n",presolution->name,numOfSupportedResolution);
+                    INT_DEBUG("[DsMgr] presolution->name : %s, resolution count : %d\r\n",presolution->name,numOfSupportedResolution);
                 }
             }    
         }    
     }
     else
     {
-        printf("EDID for Non HDMI Port\r\n");            
+        INT_INFO("EDID for Non HDMI Port\r\n");            
     }
 }
 
@@ -369,7 +369,7 @@ static dsVideoPortType_t _GetDisplayPortType(intptr_t handle)
             return kPorts[i].id.type;
         }
     }
-    printf("Error: The Requested Display is not part of Platform Port Configuration \r\n");
+    INT_INFO("Error: The Requested Display is not part of Platform Port Configuration \r\n");
     return dsVIDEOPORT_TYPE_MAX;
 }
 

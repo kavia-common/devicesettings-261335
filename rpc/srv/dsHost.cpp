@@ -44,6 +44,7 @@
 #include "dsError.h"
 #include "dsTypes.h"
 #include "dsHost.h"
+#include "dsserverlogger.h"
 #include <dlfcn.h>
 
 #include "safec_lib.h"
@@ -81,16 +82,16 @@ IARM_Result_t dsHostMgr_init()
    try{
         string mode="LIGHT_SLEEP";
         mode = device::HostPersistence::getInstance().getProperty("Power.Mode",mode);
-        printf("Sleep mode Persistent value is -> %s\n",mode.c_str());
+        INT_INFO("Sleep mode Persistent value is -> %s\n",mode.c_str());
         _SleepMode = stringToEnum(mode);        
         IARM_Bus_DSMgr_EventData_t eventData = {0};
         eventData.data.sleepModeInfo.sleepMode = _SleepMode;
         IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,(IARM_EventId_t)IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED,(void *)&eventData, sizeof(eventData));
-        printf("Broadcast Event IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED :%d. \n",_SleepMode);
+        INT_INFO("Broadcast Event IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED :%d. \n",_SleepMode);
     }
     catch(...)
     {
-        printf("Error in Reading the Power Mode Persisent \r\n");
+        INT_INFO("Error in Reading the Power Mode Persisent \r\n");
     }
 
     if (!m_isInitialized) {
@@ -109,7 +110,7 @@ IARM_Result_t dsHostMgr_init()
         {
             halVersion =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
         }
-        __TIMESTAMP();printf("DS HAL Version is - %d.%d \r\n",dsHAL_APIVER_MAJOR(halVersion),dsHAL_APIVER_MINOR(halVersion));
+        INT_INFO("DS HAL Version is - %d.%d \r\n",dsHAL_APIVER_MAJOR(halVersion),dsHAL_APIVER_MINOR(halVersion));
       
         m_isInitialized = 1;
     }
@@ -128,7 +129,7 @@ IARM_Result_t _dsSetPreferredSleepMode(void *arg)
     IARM_BUS_Lock(lock);
 
     dsPreferredSleepMode *param = (dsPreferredSleepMode *)arg;
-    printf("_dsSetPreferredSleepMode called with the mode - %s \r\n", enumToString(param->mode).c_str());
+    INT_DEBUG("_dsSetPreferredSleepMode called with the mode - %s \r\n", enumToString(param->mode).c_str());
     try{
         
         device::HostPersistence::getInstance().persistHostProperty("Power.Mode",enumToString(param->mode));
@@ -136,12 +137,12 @@ IARM_Result_t _dsSetPreferredSleepMode(void *arg)
         IARM_Bus_DSMgr_EventData_t eventData;
         eventData.data.sleepModeInfo.sleepMode = _SleepMode;
         IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,(IARM_EventId_t)IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED,(void *)&eventData, sizeof(eventData));
-        printf("callaing IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED :%d \n",_SleepMode);
+        INT_INFO("callaing IARM_BUS_DSMGR_EVENT_SLEEP_MODE_CHANGED :%d \n",_SleepMode);
         ret = IARM_RESULT_SUCCESS;
     }
     catch(...)
     {
-        printf("Error in Persisting the Power Mode\r\n");
+        INT_INFO("Error in Persisting the Power Mode\r\n");
     }
     IARM_BUS_Unlock(lock);
     return ret;
@@ -158,7 +159,7 @@ IARM_Result_t _dsGetPreferredSleepMode(void *arg)
     dsPreferredSleepMode *param = (dsPreferredSleepMode *)arg;
     param->mode =_SleepMode;
     
-    printf("_dsGetPreferredSleepMode: Mode  - %s \r\n", enumToString(param->mode).c_str());
+    INT_INFO("_dsGetPreferredSleepMode: Mode  - %s \r\n", enumToString(param->mode).c_str());
     
     IARM_BUS_Unlock(lock);
     return ret;
@@ -214,7 +215,7 @@ IARM_Result_t _dsGetCPUTemperature(void *arg)
         param->temperature = temperature;
     }
 
-    printf("Current temperature in SRV is: %+7.2fC\n", param->temperature);
+    INT_INFO("Current temperature in SRV is: %+7.2fC\n", param->temperature);
 
     IARM_BUS_Unlock(lock);
     #endif
@@ -245,7 +246,7 @@ IARM_Result_t _dsGetVersion(void *arg)
         param->versionNumber =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
     }
           
-    __TIMESTAMP();printf("DS HAL Version - %d.%d \r\n",dsHAL_APIVER_MAJOR(param->versionNumber),dsHAL_APIVER_MINOR(param->versionNumber));
+    INT_INFO("DS HAL Version - %d.%d \r\n",dsHAL_APIVER_MAJOR(param->versionNumber),dsHAL_APIVER_MINOR(param->versionNumber));
    
     IARM_BUS_Unlock(lock);
 
@@ -268,7 +269,7 @@ IARM_Result_t _dsSetVersion(void *arg)
     retValue = dsSetVersion(param->versionNumber);
     if (retValue != dsERR_NONE)
     {
-       __TIMESTAMP();printf("Error in Setting versionNumber: 0x%08X \r\n",param->versionNumber);
+       INT_ERROR("Error in Setting versionNumber: 0x%08X \r\n",param->versionNumber);
     }
 
     IARM_BUS_Unlock(lock);
@@ -314,7 +315,7 @@ IARM_Result_t _dsGetSocIDFromSDK(void *arg)
     _DEBUG_ENTER();
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV:_dsGetSocIDFromSDK\r\n");
+    INT_DEBUG("dsSRV:_dsGetSocIDFromSDK\r\n");
     typedef dsError_t (*dsGetSocIDFromSDK_t)(char* socID);
     static dsGetSocIDFromSDK_t  func = NULL;
     if (func == NULL) {
@@ -323,15 +324,15 @@ IARM_Result_t _dsGetSocIDFromSDK(void *arg)
         if (dllib != NULL) {
             func = (dsGetSocIDFromSDK_t) dlsym(dllib, "dsGetSocIDFromSDK");
             if (func != NULL) {
-                printf("dsSRV: dsGetSocIDFromSDK(char* socID) is defined and loaded\r\n");
+                INT_DEBUG("dsSRV: dsGetSocIDFromSDK(char* socID) is defined and loaded\r\n");
             }
             else {
-                printf("dsSRV: dsGetSocIDFromSDK(char* socID) is not defined\r\n");
+                INT_INFO("dsSRV: dsGetSocIDFromSDK(char* socID) is not defined\r\n");
             }
 	    dlclose(dllib);   //CID:80469,163396,163400,163407 - Resource leak
         }
         else {
-            printf("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -342,7 +343,7 @@ IARM_Result_t _dsGetSocIDFromSDK(void *arg)
             param->result = func(param->socID);
         }
     }
-    printf("dsSRV: _dsGetSocIDFromSDK SocID : %s\n",param->socID);
+    INT_INFO("dsSRV: _dsGetSocIDFromSDK SocID : %s\n",param->socID);
 
     IARM_BUS_Unlock(lock);
 
@@ -361,7 +362,7 @@ IARM_Result_t _dsGetHostEDID(void *arg)
 
     IARM_BUS_Lock(lock);
 
-    printf("dsSRV::getHostEDID \r\n");
+    INT_DEBUG("dsSRV::getHostEDID \r\n");
 
     typedef dsError_t (*dsGetHostEDID_t)(unsigned char *edid, int *length);
     static dsGetHostEDID_t func = 0;
@@ -370,15 +371,15 @@ IARM_Result_t _dsGetHostEDID(void *arg)
         if (dllib) {
             func = (dsGetHostEDID_t) dlsym(dllib, "dsGetHostEDID");
             if (func) {
-                printf("dsGetHostEDID(void) is defined and loaded\r\n");
+                INT_DEBUG("dsGetHostEDID(void) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetHostEDID(void) is not defined\r\n");
+                INT_INFO("dsGetHostEDID(void) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -389,7 +390,7 @@ IARM_Result_t _dsGetHostEDID(void *arg)
         int length = 0;
         dsError_t ret = func(edidBytes, &length);
         if (ret == dsERR_NONE && length <= 1024) {
-            printf("dsSRV ::getHostEDID returns %d bytes\r\n", length);
+            INT_INFO("dsSRV ::getHostEDID returns %d bytes\r\n", length);
             rc = memcpy_s(param->bytes,sizeof(param->bytes),edidBytes,EDID_MAX_DATA_SIZE);
             if(rc!=EOK){
                     ERR_CHK(rc);

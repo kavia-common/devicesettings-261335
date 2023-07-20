@@ -130,13 +130,13 @@ void getDynamicAutoLatencyConfig()
 {
      RFC_ParamData_t param = {0};
      WDMP_STATUS status = getRFCParameter((char*)"dssrv", TVSETTINGS_DALS_RFC_PARAM, &param);
-     printf("DALS Feature Enable = [ %s ] \n", param.value);
+     INT_DEBUG("DALS Feature Enable = [ %s ] \n", param.value);
      if(WDMP_SUCCESS == status && (strncasecmp(param.value,"true",4) == 0)) {
          isDalsEnabled = true;
-         printf("Value of isDalsEnabled = [ %d ] \n", isDalsEnabled);
+         INT_INFO("Value of isDalsEnabled = [ %d ] \n", isDalsEnabled);
      }
      else {
-         printf("Fetching RFC for DALS failed or DALS is disabled\n");
+         INT_ERROR("Fetching RFC for DALS failed or DALS is disabled\n");
      }
 }
 
@@ -150,26 +150,26 @@ static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
        if (dllib) {
             dsIsHdmiARCPortFunc = (dsIsHdmiARCPort_t) dlsym(dllib, "dsIsHdmiARCPort");
             if(dsIsHdmiARCPortFunc == 0) {
-                printf("%s:%d dsIsHdmiARCPort (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
+                INT_INFO("%s:%d dsIsHdmiARCPort (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s:%d dsIsHdmiARCPort dsIsHdmiARCPortFunc loaded\r\n", __FUNCTION__,__LINE__);
+                INT_DEBUG("%s:%d dsIsHdmiARCPort dsIsHdmiARCPortFunc loaded\r\n", __FUNCTION__,__LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsIsHdmiARCPort  Opening RDK_DSHAL_NAME[%s] failed %s\r\n", 
+            INT_ERROR("%s:%d dsIsHdmiARCPort  Opening RDK_DSHAL_NAME[%s] failed %s\r\n", 
                    __FUNCTION__,__LINE__, RDK_DSHAL_NAME, dlerror());  //CID 168096 - Print Args
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsIsHdmiARCPortFunc) { 
         *isArcEnabled = dsIsHdmiARCPortFunc (iPort);
-        printf("%s: dsIsHdmiARCPort port %d isArcEnabled:%d\r\n", __FUNCTION__, iPort, *isArcEnabled);
+        INT_INFO("%s: dsIsHdmiARCPort port %d isArcEnabled:%d\r\n", __FUNCTION__, iPort, *isArcEnabled);
     }
     else {
-        printf("%s: dsIsHdmiARCPort  dsIsHdmiARCPortFunc = %p\n", dsIsHdmiARCPortFunc);
+        INT_INFO("%s: dsIsHdmiARCPort  dsIsHdmiARCPortFunc = %p\n", dsIsHdmiARCPortFunc);
     }
     return eRet;
 }
@@ -183,23 +183,23 @@ static dsError_t getEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *len
        if (dllib) {
             dsGetEDIDBytesInfoFunc = (dsGetEDIDBytesInfo_t) dlsym(dllib, "dsGetEDIDBytesInfo");
             if(dsGetEDIDBytesInfoFunc == 0) {
-                printf("%s:%d dsGetEDIDBytesInfo (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
+                INT_INFO("%s:%d dsGetEDIDBytesInfo (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s:%d dsGetEDIDBytesInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
+                INT_DEBUG("%s:%d dsGetEDIDBytesInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetEDIDBytesInfo  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetEDIDBytesInfo  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__,__LINE__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsGetEDIDBytesInfoFunc) {
         eRet = dsGetEDIDBytesInfoFunc (iHdmiPort, edid, length);
-        printf("[srv] %s: dsGetEDIDBytesInfoFunc eRet: %d data len: %d \r\n", __FUNCTION__,eRet, *length);
+        INT_INFO("[srv] %s: dsGetEDIDBytesInfoFunc eRet: %d data len: %d \r\n", __FUNCTION__,eRet, *length);
     }
     return eRet;
 }
@@ -213,26 +213,26 @@ static dsError_t getHDMISPDInfo (int iHdmiPort, unsigned char **spd) {
        if (dllib) {
             dsGetHDMISPDInfoFunc = (dsGetHDMISPDInfo_t) dlsym(dllib, "dsGetHDMISPDInfo");
             if(dsGetHDMISPDInfoFunc == 0) {
-                printf("%s:%d dsGetHDMISPDInfo (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
+                INT_INFO("%s:%d dsGetHDMISPDInfo (int) is not defined %s\r\n", __FUNCTION__,__LINE__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s:%d dsGetHDMISPDInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
+                INT_DEBUG("%s:%d dsGetHDMISPDInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetHDMISPDInfo  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
+            INT_INFO("%s:%d dsGetHDMISPDInfo  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__,__LINE__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsGetHDMISPDInfoFunc) {
         eRet = dsGetHDMISPDInfoFunc (iHdmiPort, spd);
-        printf("[srv] %s: dsGetHDMISPDInfoFunc eRet: %d \r\n", __FUNCTION__,eRet);
+        INT_INFO("[srv] %s: dsGetHDMISPDInfoFunc eRet: %d \r\n", __FUNCTION__,eRet);
     }
     else {
-        printf("%s:  dsGetHDMISPDInfoFunc = %p\n", __FUNCTION__, dsGetHDMISPDInfoFunc);
+        INT_INFO("%s:  dsGetHDMISPDInfoFunc = %p\n", __FUNCTION__, dsGetHDMISPDInfoFunc);
     }
     return eRet;
 }
@@ -249,15 +249,15 @@ static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
        if (dllib) {
             dsSetEdidVersionFunc = (dsSetEdidVersion_t) dlsym(dllib, "dsSetEdidVersion");
             if(dsSetEdidVersionFunc == 0) {
-                printf("%s:%d dsSetEdidVersion (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+                INT_INFO("%s:%d dsSetEdidVersion (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
             }
             else {
-                printf("%s:%d dsSetEdidVersionFunc loaded\r\n", __FUNCTION__, __LINE__);
+                INT_DEBUG("%s:%d dsSetEdidVersionFunc loaded\r\n", __FUNCTION__, __LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsSetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsSetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -267,22 +267,22 @@ static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
             switch (iHdmiPort) {
                 case dsHDMI_IN_PORT_0:
                     device::HostPersistence::getInstance().persistHostProperty("HDMI0.edidversion", edidVer);
-                    printf ("Port %s: Persist EDID Version: %d\n", "HDMI0", iEdidVersion);
+                    INT_DEBUG("Port %s: Persist EDID Version: %d\n", "HDMI0", iEdidVersion);
                     break;
                 case dsHDMI_IN_PORT_1:
                     device::HostPersistence::getInstance().persistHostProperty("HDMI1.edidversion", edidVer);
-                    printf ("Port %s: Persist EDID Version: %d\n", "HDMI1", iEdidVersion);
+                    INT_DEBUG("Port %s: Persist EDID Version: %d\n", "HDMI1", iEdidVersion);
                     break;
                 case dsHDMI_IN_PORT_2:
                     device::HostPersistence::getInstance().persistHostProperty("HDMI2.edidversion", edidVer);
-                    printf ("Port %s: Persist EDID Version: %d\n", "HDMI2", iEdidVersion);
+                    INT_DEBUG("Port %s: Persist EDID Version: %d\n", "HDMI2", iEdidVersion);
                     break;
             }
         }
-        printf("[srv] %s: dsSetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
+        INT_INFO("[srv] %s: dsSetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
-        printf("%s:  dsSetEdidVersionFunc = %p\n", __FUNCTION__, dsSetEdidVersionFunc);
+        INT_INFO("%s:  dsSetEdidVersionFunc = %p\n", __FUNCTION__, dsSetEdidVersionFunc);
     }
     return eRet;
 }
@@ -296,24 +296,24 @@ static dsError_t getEdidVersion (int iHdmiPort, int *iEdidVersion) {
        if (dllib) {
             dsGetEdidVersionFunc = (dsGetEdidVersion_t) dlsym(dllib, "dsGetEdidVersion");
             if(dsGetEdidVersionFunc == 0) {
-                printf("%s:%d dsGetEdidVersion (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+                INT_INFO("%s:%d dsGetEdidVersion (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
             }
             else {
-                printf("%s:%d dsGetEdidVersionFunc loaded\r\n", __FUNCTION__, __LINE__);
+                INT_DEBUG("%s:%d dsGetEdidVersionFunc loaded\r\n", __FUNCTION__, __LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
     if (0 != dsGetEdidVersionFunc) {
         eRet = dsGetEdidVersionFunc (iHdmiPort, iEdidVersion);
-        printf("[srv] %s: dsGetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
+        INT_INFO("[srv] %s: dsGetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
-        printf("%s:  dsGetEdidVersionFunc = %p\n", __FUNCTION__, dsGetEdidVersionFunc);
+        INT_INFO("%s:  dsGetEdidVersionFunc = %p\n", __FUNCTION__, dsGetEdidVersionFunc);
     }
     return eRet;
 }
@@ -327,24 +327,24 @@ static dsError_t getAllmStatus (int iHdmiPort, bool *allmStatus) {
        if (dllib) {
             dsGetAllmStatusFunc = (dsGetAllmStatus_t) dlsym(dllib, "dsGetAllmStatus");
             if(dsGetAllmStatusFunc == 0) {
-                printf("%s:%d dsGetAllmStatus (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+                INT_INFO("%s:%d dsGetAllmStatus (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
             }
             else {
-                printf("%s:%d dsGetAllmStatusFunc loaded\r\n", __FUNCTION__, __LINE__);
+                INT_DEBUG("%s:%d dsGetAllmStatusFunc loaded\r\n", __FUNCTION__, __LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetAllmStatus  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetAllmStatus  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
     if (0 != dsGetAllmStatusFunc) {
         eRet = dsGetAllmStatusFunc (iHdmiPort, allmStatus);
-        printf("[srv] %s: dsGetAllmStatusFunc eRet: %d \r\n", __FUNCTION__, eRet);
+        INT_INFO("[srv] %s: dsGetAllmStatusFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
-        printf("%s:  dsGetAllmStatusFunc = %p\n", __FUNCTION__, dsGetAllmStatusFunc);
+        INT_INFO("%s:  dsGetAllmStatusFunc = %p\n", __FUNCTION__, dsGetAllmStatusFunc);
     }
     return eRet;
 }
@@ -358,24 +358,24 @@ static dsError_t getSupportedGameFeaturesList (dsSupportedGameFeatureList_t *fLi
        if (dllib) {
             dsGetSupportedGameFeaturesListFunc = (dsGetSupportedGameFeaturesList_t) dlsym(dllib, "dsGetSupportedGameFeaturesList");
             if(dsGetSupportedGameFeaturesListFunc == 0) {
-                printf("%s:%d dsGetSupportedGameFeaturesList (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+                INT_INFO("%s:%d dsGetSupportedGameFeaturesList (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
             }
             else {
-                printf("%s:%d dsGetSupportedGameFeaturesList loaded\r\n", __FUNCTION__, __LINE__);
+                INT_DEBUG("%s:%d dsGetSupportedGameFeaturesList loaded\r\n", __FUNCTION__, __LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetSupportedGameFeaturesList  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetSupportedGameFeaturesList  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
     if (0 != dsGetSupportedGameFeaturesListFunc) {
         eRet = dsGetSupportedGameFeaturesListFunc (fList);
-        printf("[srv] %s: dsGetSupportedGameFeaturesListFunc eRet: %d \r\n", __FUNCTION__, eRet);
+        INT_INFO("[srv] %s: dsGetSupportedGameFeaturesListFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
-        printf("%s:  dsGetSupportedGameFeaturesListFunc = %p\n", __FUNCTION__, dsGetSupportedGameFeaturesListFunc);
+        INT_INFO("%s:  dsGetSupportedGameFeaturesListFunc = %p\n", __FUNCTION__, dsGetSupportedGameFeaturesListFunc);
     }
     return eRet;
 }
@@ -390,24 +390,24 @@ static dsError_t getAVLatency_hal (int *audio_latency, int *video_latency)
        if (dllib) {
             dsGetAVLatencyFunc = (dsGetAVLatency_t) dlsym(dllib, "dsGetAVLatency");
             if(dsGetAVLatencyFunc == 0) {
-                printf("%s:%d dsGetAVLatency (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+                INT_INFO("%s:%d dsGetAVLatency (int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
             }
             else {
-                printf("%s:%d dsGetAVLatencyFunc loaded\r\n", __FUNCTION__, __LINE__);
+                INT_DEBUG("%s:%d dsGetAVLatencyFunc loaded\r\n", __FUNCTION__, __LINE__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s:%d dsGetAVLatency  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_INFO("%s:%d dsGetAVLatency  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
     if (0 != dsGetAVLatencyFunc) {
         eRet = dsGetAVLatencyFunc (audio_latency, video_latency);
-        printf("[srv] %s: dsGetAVLatencyFunc eRet: %d \r\n", __FUNCTION__, eRet);
+        INT_INFO("[srv] %s: dsGetAVLatencyFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
-        printf("%s:  dsGetAVLatencyFunc = %p\n", __FUNCTION__, dsGetAVLatencyFunc);
+        INT_INFO("%s:  dsGetAVLatencyFunc = %p\n", __FUNCTION__, dsGetAVLatencyFunc);
                }
        return eRet;
 }
@@ -428,7 +428,7 @@ IARM_Result_t dsHdmiInMgr_term()
 
 IARM_Result_t _dsHdmiInInit(void *arg)
 {
-    printf("%s:%d ---> m_isInitialized=%d, m_isPlatInitialized=%d \n",
+    INT_INFO("%s:%d ---> m_isInitialized=%d, m_isPlatInitialized=%d \n",
                    __PRETTY_FUNCTION__,__LINE__, m_isInitialized, m_isPlatInitialized);
 
     IARM_BUS_Lock(lock);
@@ -454,12 +454,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 signalChangeCBFunc = (dsHdmiInRegisterSignalChangeCB_t) dlsym(dllib, "dsHdmiInRegisterSignalChangeCB");
                 if(signalChangeCBFunc == 0) {
-                    printf("dsHdmiInRegisterSignalChangeCB(dsHdmiInSignalChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsHdmiInRegisterSignalChangeCB(dsHdmiInSignalChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -474,12 +474,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 statusChangeCBFunc = (dsHdmiInRegisterStatusChangeCB_t) dlsym(dllib, "dsHdmiInRegisterStatusChangeCB");
                 if(statusChangeCBFunc == 0) {
-                    printf("dsHdmiInRegisterStatusChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsHdmiInRegisterStatusChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -494,12 +494,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 videoModeUpdateCBFunc = (dsHdmiInRegisterVideoModeUpdateCB_t) dlsym(dllib, "dsHdmiInRegisterVideoModeUpdateCB");
                 if(statusChangeCBFunc == 0) {
-                    printf("dsHdmiInRegisterStatusChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsHdmiInRegisterStatusChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -514,12 +514,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 allmChangeCBFunc = (dsHdmiInRegisterAllmChangeCB_t) dlsym(dllib, "dsHdmiInRegisterAllmChangeCB");
                 if(statusChangeCBFunc == 0) {
-                    printf("dsHdmiInRegisterAllmChangeCB(dsHdmiInAllmChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsHdmiInRegisterAllmChangeCB(dsHdmiInAllmChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -533,12 +533,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 contentTypeChangeCBFunc = (dsHdmiInRegisterAviContentTypeChangeCB_t) dlsym(dllib, "dsHdmiInRegisterAviContentTypeChangeCB");
                 if(contentTypeChangeCBFunc == 0) {
-                    printf("dsHdmiInRegisterContentTypeChangeCB(dsHdmiInContentTypeChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsHdmiInRegisterContentTypeChangeCB(dsHdmiInContentTypeChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -553,12 +553,12 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             if (dllib) {
                 AVLatencyCBFunc = (dsHdmiInRegisterAVLatencyChangeCB_t) dlsym(dllib, "dsHdmiInRegisterAVLatencyChangeCB");
                 if(AVLatencyCBFunc == 0) {
-                    printf("dsRegisterAVLatencyChangeCB(dsAVLatencyChangeCB_t) is not defined\r\n");
+                    INT_INFO("dsRegisterAVLatencyChangeCB(dsAVLatencyChangeCB_t) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -596,33 +596,33 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI0.edidversion");
             m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
-            printf ("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI0", _EdidVersion.c_str(), m_edidversion[0]);
+            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI0", _EdidVersion.c_str(), m_edidversion[0]);
         }
         catch(...) {
-            printf ("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI0");
+            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI0");
             m_edidversion[dsHDMI_IN_PORT_0] = HDMI_EDID_VER_20;
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI1.edidversion");
             m_edidversion[dsHDMI_IN_PORT_1] = atoi (_EdidVersion.c_str());
-            printf ("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI1", _EdidVersion.c_str(), m_edidversion[1]);
+            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI1", _EdidVersion.c_str(), m_edidversion[1]);
         }
         catch(...) {
-            printf ("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI1");
+            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI1");
             m_edidversion[dsHDMI_IN_PORT_1] = HDMI_EDID_VER_20;
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI2.edidversion");
             m_edidversion[dsHDMI_IN_PORT_2] = atoi (_EdidVersion.c_str());
-            printf ("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI2", _EdidVersion.c_str(), m_edidversion[2]);
+            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI2", _EdidVersion.c_str(), m_edidversion[2]);
         }
         catch(...) {
-            printf ("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI2");
+            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI2");
             m_edidversion[dsHDMI_IN_PORT_2] = HDMI_EDID_VER_20;
         }
         for (itr = 0; itr < dsHDMI_IN_PORT_MAX; itr++) {
             if (setEdidVersion (itr, m_edidversion[itr]) >= 0) {
-                printf ("Port HDMI%d: Initialized EDID Version : %d\n", itr, m_edidversion[itr]);
+                INT_INFO("Port HDMI%d: Initialized EDID Version : %d\n", itr, m_edidversion[itr]);
             }
         }
         m_isInitialized = 1;
@@ -804,8 +804,8 @@ IARM_Result_t _dsHdmiInGetCurrentVideoMode(void *arg)
 void _dsHdmiInConnectCB(dsHdmiInPort_t port, bool isPortConnected)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_hpd_eventData;
-    __TIMESTAMP(); 
-    printf("%s:%d - HDMI In hotplug update!!!!!!..Port: %d, isPort: %d\r\n",__PRETTY_FUNCTION__,__LINE__, port, isPortConnected);
+ 
+    INT_INFO("%s:%d - HDMI In hotplug update!!!!!!..Port: %d, isPort: %d\r\n",__PRETTY_FUNCTION__,__LINE__, port, isPortConnected);
     hdmi_in_hpd_eventData.data.hdmi_in_connect.port = port;
     hdmi_in_hpd_eventData.data.hdmi_in_connect.isPortConnected = isPortConnected;
 			
@@ -819,8 +819,8 @@ void _dsHdmiInConnectCB(dsHdmiInPort_t port, bool isPortConnected)
 void _dsHdmiInSignalChangeCB(dsHdmiInPort_t port, dsHdmiInSignalStatus_t sigStatus)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_sigStatus_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - HDMI In signal status change update!!!!!! Port: %d, Signal Status: %d\r\n", __PRETTY_FUNCTION__,__LINE__,port, sigStatus);
+
+    INT_INFO("%s:%d - HDMI In signal status change update!!!!!! Port: %d, Signal Status: %d\r\n", __PRETTY_FUNCTION__,__LINE__,port, sigStatus);
     hdmi_in_sigStatus_eventData.data.hdmi_in_sig_status.port = port;
     hdmi_in_sigStatus_eventData.data.hdmi_in_sig_status.status = sigStatus;
 
@@ -834,8 +834,8 @@ void _dsHdmiInSignalChangeCB(dsHdmiInPort_t port, dsHdmiInSignalStatus_t sigStat
 void _dsHdmiInStatusChangeCB(dsHdmiInStatus_t inputStatus)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_status_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - HDMI In status change update!!!!!! Port: %d, isPresented: %d\r\n", __PRETTY_FUNCTION__,__LINE__, inputStatus.activePort, inputStatus.isPresented);
+
+    INT_INFO("%s:%d - HDMI In status change update!!!!!! Port: %d, isPresented: %d\r\n", __PRETTY_FUNCTION__,__LINE__, inputStatus.activePort, inputStatus.isPresented);
     hdmi_in_status_eventData.data.hdmi_in_status.port = inputStatus.activePort;
     hdmi_in_status_eventData.data.hdmi_in_status.isPresented = inputStatus.isPresented;
 
@@ -849,8 +849,8 @@ void _dsHdmiInStatusChangeCB(dsHdmiInStatus_t inputStatus)
 void _dsHdmiInVideoModeUpdateCB(dsHdmiInPort_t port, dsVideoPortResolution_t videoResolution)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_videoMode_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - HDMI In video mode info  update, Port: %d, Pixel Resolution: %d, Interlaced: %d, Frame Rate: %d \n", __PRETTY_FUNCTION__,__LINE__,port, videoResolution.pixelResolution, videoResolution.interlaced, videoResolution.frameRate);
+
+    INT_INFO("%s:%d - HDMI In video mode info  update, Port: %d, Pixel Resolution: %d, Interlaced: %d, Frame Rate: %d \n", __PRETTY_FUNCTION__,__LINE__,port, videoResolution.pixelResolution, videoResolution.interlaced, videoResolution.frameRate);
     hdmi_in_videoMode_eventData.data.hdmi_in_video_mode.port = port;
     hdmi_in_videoMode_eventData.data.hdmi_in_video_mode.resolution.pixelResolution = videoResolution.pixelResolution;
     hdmi_in_videoMode_eventData.data.hdmi_in_video_mode.resolution.interlaced = videoResolution.interlaced;
@@ -867,8 +867,8 @@ void _dsHdmiInVideoModeUpdateCB(dsHdmiInPort_t port, dsVideoPortResolution_t vid
 void _dsHdmiInAllmChangeCB(dsHdmiInPort_t port, bool allm_mode)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_allmMode_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - HDMI In ALLM Mode update!!!!!! Port: %d, ALLM Mode: %d\r\n", __FUNCTION__,__LINE__,port, allm_mode);
+
+    INT_INFO("%s:%d - HDMI In ALLM Mode update!!!!!! Port: %d, ALLM Mode: %d\r\n", __FUNCTION__,__LINE__,port, allm_mode);
     hdmi_in_allmMode_eventData.data.hdmi_in_allm_mode.port = port;
     hdmi_in_allmMode_eventData.data.hdmi_in_allm_mode.allm_mode = allm_mode;
 
@@ -881,8 +881,8 @@ void _dsHdmiInAllmChangeCB(dsHdmiInPort_t port, bool allm_mode)
 void _dsHdmiInAviContentTypeChangeCB(dsHdmiInPort_t port, dsAviContentType_t avi_content_type)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_contentType_eventData;
-    __TIMESTAMP();
-    printf("%s:%d - HDMI In Content Type update!!!!!! Port: %d, content type: %d\r\n", __FUNCTION__,__LINE__,port, avi_content_type);
+
+    INT_INFO("%s:%d - HDMI In Content Type update!!!!!! Port: %d, content type: %d\r\n", __FUNCTION__,__LINE__,port, avi_content_type);
     hdmi_in_contentType_eventData.data.hdmi_in_content_type.port = port;
     hdmi_in_contentType_eventData.data.hdmi_in_content_type.aviContentType = avi_content_type;
 
@@ -895,10 +895,10 @@ void _dsHdmiInAviContentTypeChangeCB(dsHdmiInPort_t port, dsAviContentType_t avi
 void _dsHdmiInAVLatencyChangeCB(int audio_latency, int video_latency)
 {
     IARM_Bus_DSMgr_EventData_t hdmi_in_av_latency_eventData;
-    __TIMESTAMP();
+
     hdmi_in_av_latency_eventData.data.hdmi_in_av_latency.audio_output_delay = audio_latency;
     hdmi_in_av_latency_eventData.data.hdmi_in_av_latency.video_latency = video_latency;
- printf("%s:%d - HDMI In AV Latency update!!!!!! audio_latency: %d, video latency: %d\r\n", __FUNCTION__,__LINE__,audio_latency,video_latency);
+    INT_INFO("%s:%d - HDMI In AV Latency update!!!!!! audio_latency: %d, video latency: %d\r\n", __FUNCTION__,__LINE__,audio_latency,video_latency);
     IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
                                 (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_HDMI_IN_AV_LATENCY,
                                 (void *)&hdmi_in_av_latency_eventData,
@@ -917,7 +917,7 @@ IARM_Result_t _dsGetEDIDBytesInfo (void *arg)
     IARM_BUS_Lock(lock);
     eRet = getEDIDBytesInfo (param->iHdmiPort, (unsigned char **)(&edidArg), &(param->length));
     param->result = eRet;
-    printf("[srv] %s: getEDIDBytesInfo eRet: %d\r\n", __FUNCTION__, param->result);
+    INT_INFO("[srv] %s: getEDIDBytesInfo eRet: %d\r\n", __FUNCTION__, param->result);
     if (edidArg != NULL) {
 	rc = memcpy_s(param->edid,sizeof(param->edid), edidArg, param->length);
 	if(rc!=EOK)
@@ -933,7 +933,7 @@ IARM_Result_t _dsGetHDMISPDInfo(void *arg)
 {
     errno_t rc = -1;
     _DEBUG_ENTER();
-    printf("%s:%d [srv] _dsGetHDMISPDInfo \n", __PRETTY_FUNCTION__,__LINE__);
+    INT_DEBUG("%s:%d [srv] _dsGetHDMISPDInfo \n", __PRETTY_FUNCTION__,__LINE__);
 
     dsGetHDMISPDInfoParam_t *param = (dsGetHDMISPDInfoParam_t *)arg;
 
@@ -942,7 +942,7 @@ IARM_Result_t _dsGetHDMISPDInfo(void *arg)
     memset (param->spdInfo, '\0', sizeof(struct dsSpd_infoframe_st));
     unsigned char *spdArg = NULL;
     param->result = getHDMISPDInfo(param->iHdmiPort, (unsigned char **)(&spdArg));
-    printf("[srv] %s: dsGetHDMISPDInfo eRet: %d\r\n", __FUNCTION__, param->result);
+    INT_INFO("[srv] %s: dsGetHDMISPDInfo eRet: %d\r\n", __FUNCTION__, param->result);
     if (spdArg != NULL) {
             rc = memcpy_s(param->spdInfo,sizeof(param->spdInfo), spdArg, sizeof(struct dsSpd_infoframe_st));
             if(rc!=EOK)
@@ -963,7 +963,7 @@ IARM_Result_t _dsSetEdidVersion (void *arg)
     dsEdidVersionParam_t *param = (dsEdidVersionParam_t *) arg;
     IARM_BUS_Lock(lock);
     param->result = setEdidVersion (param->iHdmiPort, param->iEdidVersion);
-    printf("[srv] %s: dsSetEdidVersion Port: %d EDID: %d eRet: %d\r\n", __FUNCTION__, param->iHdmiPort,  param->iEdidVersion, param->result);
+    INT_INFO("[srv] %s: dsSetEdidVersion Port: %d EDID: %d eRet: %d\r\n", __FUNCTION__, param->iHdmiPort,  param->iEdidVersion, param->result);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }
@@ -977,7 +977,7 @@ IARM_Result_t _dsGetEdidVersion (void *arg)
     IARM_BUS_Lock(lock);
     param->result = getEdidVersion (param->iHdmiPort, &edidVer);
     param->iEdidVersion = edidVer;
-    printf("[srv] %s: dsGetEdidVersion edidVer: %d\r\n", __FUNCTION__, param->iEdidVersion);
+    INT_INFO("[srv] %s: dsGetEdidVersion edidVer: %d\r\n", __FUNCTION__, param->iEdidVersion);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }
@@ -991,7 +991,7 @@ IARM_Result_t _dsGetAllmStatus (void *arg)
     IARM_BUS_Lock(lock);
     param->result = getAllmStatus (param->iHdmiPort, &allmStatus);
     param->allmStatus = allmStatus;
-    printf("[srv] %s: dsGetAllmStatus allmStatus: %d\r\n", __FUNCTION__, param->allmStatus);
+    INT_INFO("[srv] %s: dsGetAllmStatus allmStatus: %d\r\n", __FUNCTION__, param->allmStatus);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }
@@ -1007,8 +1007,8 @@ IARM_Result_t _dsGetSupportedGameFeaturesList (void *arg)
     param->featureList.gameFeatureCount = fList.gameFeatureCount;
     strncpy(param->featureList.gameFeatureList,fList.gameFeatureList,MAX_PROFILE_LIST_BUFFER_LEN);
 
-    printf("%s: Total number of supported game features: %d\n",__FUNCTION__, fList.gameFeatureCount);
-    printf("%s: Supported Game Features List: %s\n",__FUNCTION__, fList.gameFeatureList);
+    INT_INFO("%s: Total number of supported game features: %d\n",__FUNCTION__, fList.gameFeatureCount);
+    INT_INFO("%s: Supported Game Features List: %s\n",__FUNCTION__, fList.gameFeatureList);
 
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
@@ -1025,7 +1025,7 @@ IARM_Result_t _dsGetAVLatency (void *arg)
     param->result = getAVLatency_hal(&audio_latency,&video_latency);
     param->video_latency = video_latency;
     param->audio_output_delay = audio_latency;
-    printf("[srv] %s: _dsGetAVLatency AVLatency_params: %d : %d\r\n", __FUNCTION__, param->video_latency, param->audio_output_delay);
+    INT_INFO("[srv] %s: _dsGetAVLatency AVLatency_params: %d : %d\r\n", __FUNCTION__, param->video_latency, param->audio_output_delay);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }

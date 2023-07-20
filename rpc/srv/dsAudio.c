@@ -210,7 +210,7 @@ void AudioConfigInit()
         if (dllib) {
             func = (dsEnableLEConfig_t) dlsym(dllib, "dsEnableLEConfig");
             if (func) {
-                __TIMESTAMP();printf("dsEnableLEConfig(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsEnableLEConfig(int, bool) is defined and loaded\r\n");
                 std::string _LEEnable("FALSE");
                 try
                 {
@@ -221,7 +221,7 @@ void AudioConfigInit()
 #ifndef DS_LE_DEFAULT_DISABLED
                     _LEEnable = "TRUE";
 #endif
-                   __TIMESTAMP();printf("LE : Persisting default LE status: %s \r\n",_LEEnable.c_str());
+                   INT_DEBUG("LE : Persisting default LE status: %s \r\n",_LEEnable.c_str());
                    device::HostPersistence::getInstance().persistHostProperty("audio.LEEnable",_LEEnable);
                 }
                 if(_LEEnable == "TRUE")
@@ -236,17 +236,17 @@ void AudioConfigInit()
                 }
             }
             else {
-                __TIMESTAMP();printf("dsEnableLEConfig(int,  bool) is not defined\r\n");
+                INT_INFO("dsEnableLEConfig(int,  bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            __TIMESTAMP();printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_INFO("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
       }
     }
     else {
-        __TIMESTAMP();printf("dsEnableLEConfig(int,  bool) is failed. since dsAUDIOPORT_TYPE_HDMI 0 port not available\r\n");
+        INT_ERROR("dsEnableLEConfig(int,  bool) is failed. since dsAUDIOPORT_TYPE_HDMI 0 port not available\r\n");
     }
 
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
@@ -257,7 +257,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetAudioGainFunc = (dsSetAudioGain_t) dlsym(dllib, "dsSetAudioGain");
             if (dsSetAudioGainFunc) {
-                printf("dsSetAudioGain_t(int, float ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioGain_t(int, float ) is defined and loaded\r\n");
                 std::string _AudioGain("0");
                 float m_audioGain = 0;
 //SPEAKER init
@@ -268,7 +268,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("SPEAKER0.audio.Gain not found in persistence store. Try system default\n");
+                                INT_DEBUG("SPEAKER0.audio.Gain not found in persistence store. Try system default\n");
                                 _AudioGain = device::HostPersistence::getInstance().getDefaultProperty("SPEAKER0.audio.Gain");
                             }
                             catch(...) {
@@ -277,7 +277,7 @@ void AudioConfigInit()
                     }
                     m_audioGain = atof(_AudioGain.c_str());
                     if (dsSetAudioGainFunc(handle, m_audioGain) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio gain : %f\n","SPEAKER0", m_audioGain);
+                        INT_INFO("Port %s: Initialized audio gain : %f\n","SPEAKER0", m_audioGain);
                     }
                 }
 //HDMI init
@@ -288,7 +288,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI0.audio.Gain not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI0.audio.Gain not found in persistence store. Try system default\n");
                                 _AudioGain = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.audio.Gain");
                             }
                             catch(...) {
@@ -297,18 +297,18 @@ void AudioConfigInit()
                     }
                     m_audioGain = atof(_AudioGain.c_str());
                     if (dsSetAudioGainFunc(handle, m_audioGain) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio gain : %f\n","HDMI0", m_audioGain);
+                        INT_INFO("Port %s: Initialized audio gain : %f\n","HDMI0", m_audioGain);
                     }
                 }
 
             }
             else {
-                printf("dsSetAudioGain_t(int, float ) is not defined\r\n");
+                INT_INFO("dsSetAudioGain_t(int, float ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -317,7 +317,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetAudioLevelFunc = (dsSetAudioLevel_t) dlsym(dllib, "dsSetAudioLevel");
             if (dsSetAudioLevelFunc) {
-                printf("dsSetAudioLevel_t(int, float ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioLevel_t(int, float ) is defined and loaded\r\n");
                 std::string _AudioLevel("0");
                 float m_audioLevel = 0;
 //SPEAKER init
@@ -328,7 +328,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("SPEAKER0.audio.Level not found in persistence store. Try system default\n");
+                                INT_DEBUG("SPEAKER0.audio.Level not found in persistence store. Try system default\n");
                                 _AudioLevel = device::HostPersistence::getInstance().getDefaultProperty("SPEAKER0.audio.Level");
                             }
                             catch(...) {
@@ -338,7 +338,7 @@ void AudioConfigInit()
                     m_audioLevel = atof(_AudioLevel.c_str());
                     if (dsSetAudioLevelFunc(handle, m_audioLevel) == dsERR_NONE) {
                         m_volumeLevel = m_audioLevel;
-                        printf("Port %s: Initialized audio level : %f\n","SPEAKER0", m_audioLevel);
+                        INT_INFO("Port %s: Initialized audio level : %f\n","SPEAKER0", m_audioLevel);
                     }
                 }
 //HEADPHONE init
@@ -349,7 +349,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HEADPHONE0.audio.Level not found in persistence store. Try system default\n");
+                                INT_DEBUG("HEADPHONE0.audio.Level not found in persistence store. Try system default\n");
                                 _AudioLevel = device::HostPersistence::getInstance().getDefaultProperty("HEADPHONE0.audio.Level");
                             }
                             catch(...) {
@@ -358,7 +358,7 @@ void AudioConfigInit()
                     }
                     m_audioLevel = atof(_AudioLevel.c_str());
                     if (dsSetAudioLevelFunc(handle, m_audioLevel) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio level : %f\n","HEADPHONE0", m_audioLevel);
+                        INT_INFO("Port %s: Initialized audio level : %f\n","HEADPHONE0", m_audioLevel);
                     }
                 }
 //HDMI init
@@ -369,7 +369,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI0.audio.Level not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI0.audio.Level not found in persistence store. Try system default\n");
                                 _AudioLevel = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.audio.Level");
                             }
                             catch(...) {
@@ -378,18 +378,18 @@ void AudioConfigInit()
                     }
                     m_audioLevel = atof(_AudioLevel.c_str());
                     if (dsSetAudioLevelFunc(handle, m_audioLevel) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio level : %f\n","HDMI0", m_audioLevel);
+                        INT_INFO("Port %s: Initialized audio level : %f\n","HDMI0", m_audioLevel);
                         m_volumeLevel = m_audioLevel;
                     }
                 }
             }
             else {
-                printf("dsSetAudioLevel_t(int, float ) is not defined\r\n");
+                INT_INFO("dsSetAudioLevel_t(int, float ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -401,7 +401,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetAudioDelayFunc = (dsSetAudioDelay_t) dlsym(dllib, "dsSetAudioDelay");
             if (dsSetAudioDelayFunc) {
-                printf("dsSetAudioDelay_t(int, uint32_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioDelay_t(int, uint32_t) is defined and loaded\r\n");
                 std::string _AudioDelay("0");
                 int m_audioDelay = 0;
 //SPEAKER init
@@ -412,7 +412,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("SPEAKER0.audio.Delay not found in persistence store. Try system default\n");
+                                INT_DEBUG("SPEAKER0.audio.Delay not found in persistence store. Try system default\n");
                                 _AudioDelay = device::HostPersistence::getInstance().getDefaultProperty("SPEAKER0.audio.Delay");
                             }
                             catch(...) {
@@ -421,7 +421,7 @@ void AudioConfigInit()
                     }
                     m_audioDelay = atoi(_AudioDelay.c_str());
                     if (dsSetAudioDelayFunc(handle, m_audioDelay) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay : %d\n","SPEAKER0", m_audioDelay);
+                        INT_INFO("Port %s: Initialized audio delay : %d\n","SPEAKER0", m_audioDelay);
                     }
                 }
 //HDMI init
@@ -432,7 +432,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI0.audio.Delay not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI0.audio.Delay not found in persistence store. Try system default\n");
                                 _AudioDelay = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.audio.Delay");
                             }
                             catch(...) {
@@ -441,7 +441,7 @@ void AudioConfigInit()
                     }
                     m_audioDelay = atoi(_AudioDelay.c_str());
                     if (dsSetAudioDelayFunc(handle, m_audioDelay) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay : %d\n","HDMI0", m_audioDelay);
+                        INT_INFO("Port %s: Initialized audio delay : %d\n","HDMI0", m_audioDelay);
                     }
                 }
 //HDMI ARC init
@@ -452,7 +452,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI_ARC0.audio.Delay not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI_ARC0.audio.Delay not found in persistence store. Try system default\n");
                                 _AudioDelay = device::HostPersistence::getInstance().getDefaultProperty("HDMI_ARC0.audio.Delay");
                             }
                             catch(...) {
@@ -461,19 +461,19 @@ void AudioConfigInit()
                     }
                     m_audioDelay = atoi(_AudioDelay.c_str());
                     if (dsSetAudioDelayFunc(handle, m_audioDelay) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay : %d\n","HDMI_ARC0", m_audioDelay);
+                        INT_INFO("Port %s: Initialized audio delay : %d\n","HDMI_ARC0", m_audioDelay);
                     }
                 }
 
 
             }
             else {
-                printf("dsSetAudioDelay_t(int, uint32_t) is not defined\r\n");
+                INT_INFO("dsSetAudioDelay_t(int, uint32_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -485,7 +485,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetAudioDelayOffsetFunc = (dsSetAudioDelayOffset_t) dlsym(dllib, "dsSetAudioDelayOffset");
             if (dsSetAudioDelayOffsetFunc) {
-                printf("dsSetAudioDelayOffset_t(int, uint32_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioDelayOffset_t(int, uint32_t) is defined and loaded\r\n");
                 std::string _AudioDelayOffset("0");
                 int m_audioDelayOffset = 0;
 //SPEAKER init
@@ -496,7 +496,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("SPEAKER0.audio.DelayOffset not found in persistence store. Try system default\n");
+                                INT_DEBUG("SPEAKER0.audio.DelayOffset not found in persistence store. Try system default\n");
                                 _AudioDelayOffset = device::HostPersistence::getInstance().getDefaultProperty("SPEAKER0.audio.DelayOffset");
                             }
                             catch(...) {
@@ -505,7 +505,7 @@ void AudioConfigInit()
                     }
                     m_audioDelayOffset = atoi(_AudioDelayOffset.c_str());
                     if (dsSetAudioDelayOffsetFunc(handle, m_audioDelayOffset) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay offset : %d\n","SPEAKER0", m_audioDelayOffset);
+                        INT_INFO("Port %s: Initialized audio delay offset : %d\n","SPEAKER0", m_audioDelayOffset);
                     }
                 }
 //HDMI init
@@ -516,7 +516,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI0.audio.DelayOffset not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI0.audio.DelayOffset not found in persistence store. Try system default\n");
                                 _AudioDelayOffset = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.audio.DelayOffset");
                             }
                             catch(...) {
@@ -525,7 +525,7 @@ void AudioConfigInit()
                     }
                     m_audioDelayOffset = atoi(_AudioDelayOffset.c_str());
                     if (dsSetAudioDelayOffsetFunc(handle, m_audioDelayOffset) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay offset : %d\n","HDMI0", m_audioDelayOffset);
+                        INT_INFO("Port %s: Initialized audio delay offset : %d\n","HDMI0", m_audioDelayOffset);
                     }
                 }
 //HDMI ARC init
@@ -536,7 +536,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("HDMI_ARC0.audio.DelayOffset not found in persistence store. Try system default\n");
+                                INT_DEBUG("HDMI_ARC0.audio.DelayOffset not found in persistence store. Try system default\n");
                                 _AudioDelayOffset = device::HostPersistence::getInstance().getDefaultProperty("HDMI_ARC0.audio.DelayOffset");
                             }
                             catch(...) {
@@ -545,17 +545,17 @@ void AudioConfigInit()
                     }
                     m_audioDelayOffset = atoi(_AudioDelayOffset.c_str());
                     if (dsSetAudioDelayOffsetFunc(handle, m_audioDelayOffset) == dsERR_NONE) {
-                        printf("Port %s: Initialized audio delay offset : %d\n","HDMI_ARC0", m_audioDelayOffset);
+                        INT_INFO("Port %s: Initialized audio delay offset : %d\n","HDMI_ARC0", m_audioDelayOffset);
                     }
                 }
             }
             else {
-                printf("dsSetAudioDelayOffset_t(int, uint32_t) is not defined\r\n");
+                INT_INFO("dsSetAudioDelayOffset_t(int, uint32_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -567,7 +567,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetPrimaryLanguageFunc = (dsSetPrimaryLanguage_t) dlsym(dllib, "dsSetPrimaryLanguage");
             if (dsSetPrimaryLanguageFunc) {
-                printf("dsSetPrimaryLanguage_t(int, char* ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetPrimaryLanguage_t(int, char* ) is defined and loaded\r\n");
                 std::string _PrimaryLanguage("eng");
                 handle = 0;
                 try {
@@ -575,7 +575,7 @@ void AudioConfigInit()
                 }
                 catch(...) {
                         try {
-                            printf("audio.PrimaryLanguage not found in persistence store. Try system default\n");
+                            INT_DEBUG("audio.PrimaryLanguage not found in persistence store. Try system default\n");
                             _PrimaryLanguage = device::HostPersistence::getInstance().getDefaultProperty("audio.PrimaryLanguage");
                         }
                         catch(...) {
@@ -583,16 +583,16 @@ void AudioConfigInit()
                         }
                 }
                 if (dsSetPrimaryLanguageFunc(handle, _PrimaryLanguage.c_str()) == dsERR_NONE) {
-                    printf("Initialized Primary Language : %s\n", _PrimaryLanguage.c_str());
+                    INT_INFO("Initialized Primary Language : %s\n", _PrimaryLanguage.c_str());
                 }
             }
             else {
-                printf("dsSetPrimaryLanguage_t(int, char* ) is not defined\r\n");
+                INT_INFO("dsSetPrimaryLanguage_t(int, char* ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -604,7 +604,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetSecondaryLanguageFunc = (dsSetSecondaryLanguage_t) dlsym(dllib, "dsSetSecondaryLanguage");
             if (dsSetSecondaryLanguageFunc) {
-                printf("dsSetSecondaryLanguage_t(int, char* ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetSecondaryLanguage_t(int, char* ) is defined and loaded\r\n");
                 std::string _SecondaryLanguage("eng");
                 handle = 0;
                 try {
@@ -612,7 +612,7 @@ void AudioConfigInit()
                 }
                 catch(...) {
                         try {
-                            printf("audio.SecondaryLanguage not found in persistence store. Try system default\n");
+                            INT_DEBUG("audio.SecondaryLanguage not found in persistence store. Try system default\n");
                             _SecondaryLanguage = device::HostPersistence::getInstance().getDefaultProperty("audio.SecondaryLanguage");
                         }
                         catch(...) {
@@ -620,16 +620,16 @@ void AudioConfigInit()
                         }
                 }
                 if (dsSetSecondaryLanguageFunc(handle, _SecondaryLanguage.c_str()) == dsERR_NONE) {
-                    printf("Initialized Secondary Language : %s\n", _SecondaryLanguage.c_str());
+                    INT_INFO("Initialized Secondary Language : %s\n", _SecondaryLanguage.c_str());
                 }
             }
             else {
-                printf("dsSetSecondaryLanguage_t(int, char* ) is not defined\r\n");
+                INT_INFO("dsSetSecondaryLanguage_t(int, char* ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -641,7 +641,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetFaderControlFunc = (dsSetFaderControl_t) dlsym(dllib, "dsSetFaderControl");
             if (dsSetFaderControlFunc) {
-                printf("dsSetFaderControl_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetFaderControl_t(int, int) is defined and loaded\r\n");
                 std::string _FaderControl("0");
                 int m_faderControl = 0;
 
@@ -651,7 +651,7 @@ void AudioConfigInit()
                 }
                 catch(...) {
                         try {
-                            printf("audio.FaderControl not found in persistence store. Try system default\n");
+                            INT_DEBUG("audio.FaderControl not found in persistence store. Try system default\n");
                             _FaderControl = device::HostPersistence::getInstance().getDefaultProperty("audio.FaderControl");
                         }
                         catch(...) {
@@ -660,17 +660,17 @@ void AudioConfigInit()
                 }
                 m_faderControl = atoi(_FaderControl.c_str());
                 if (dsSetFaderControlFunc(handle, m_faderControl) == dsERR_NONE) {
-                    printf("Initialized Fader Control, mixing : %d\n", m_faderControl);
+                    INT_INFO("Initialized Fader Control, mixing : %d\n", m_faderControl);
                 }
 
             }
             else {
-                printf("dsSetFaderControl_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetFaderControl_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -682,7 +682,7 @@ void AudioConfigInit()
         if (dllib) {
             dsSetAssociatedAudioMixingFunc = (dsSetAssociatedAudioMixing_t) dlsym(dllib, "dsSetAssociatedAudioMixing");
             if (dsSetAssociatedAudioMixingFunc) {
-                printf("dsSetAssociatedAudioMixing_t (intptr_t handle, bool mixing ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAssociatedAudioMixing_t (intptr_t handle, bool mixing ) is defined and loaded\r\n");
                 std::string _AssociatedAudioMixing("Disabled");
                 bool m_AssociatedAudioMixing = false;
                 try {
@@ -690,7 +690,7 @@ void AudioConfigInit()
                 }
                 catch(...) {
                     try {
-                        printf("audio.AssociatedAudioMixing not found in persistence store. Try system default\n");
+                        INT_DEBUG("audio.AssociatedAudioMixing not found in persistence store. Try system default\n");
                         _AssociatedAudioMixing = device::HostPersistence::getInstance().getDefaultProperty("audio.AssociatedAudioMixing");
                     }
                     catch(...) {
@@ -705,16 +705,16 @@ void AudioConfigInit()
                 }
                 handle = 0;
                 if (dsSetAssociatedAudioMixingFunc(handle, m_AssociatedAudioMixing) == dsERR_NONE) {
-                    printf("Initialized AssociatedAudioMixingFunc : %d\n", m_AssociatedAudioMixing);
+                    INT_INFO("Initialized AssociatedAudioMixingFunc : %d\n", m_AssociatedAudioMixing);
                 }
             }
             else {
-                printf("dsSetAssociatedAudioMixing_t (intptr_t handle, bool enable) is not defined\r\n");
+                INT_INFO("dsSetAssociatedAudioMixing_t (intptr_t handle, bool enable) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -725,9 +725,9 @@ void AudioConfigInit()
     }
     catch(...) {
         _AProfileSupport = "FALSE";
-        printf("audio.MS12Profile.supported setting not found in hostDataDeafult \r\n");
+        INT_INFO("audio.MS12Profile.supported setting not found in hostDataDeafult \r\n");
     }
-    printf(" audio.MS12Profile.supported = %s ..... \r\n",_AProfileSupport.c_str());
+    INT_INFO(" audio.MS12Profile.supported = %s ..... \r\n",_AProfileSupport.c_str());
 
 
     if(_AProfileSupport == "TRUE") {
@@ -738,7 +738,7 @@ void AudioConfigInit()
             if (dllib) {
                 dsSetMS12AudioProfileFunc = (dsSetMS12AudioProfile_t) dlsym(dllib, "dsSetMS12AudioProfile");
                 if (dsSetMS12AudioProfileFunc) {
-                    printf("dsSetMS12AudioProfile_t(int, const char*) is defined and loaded\r\n");
+                    INT_DEBUG("dsSetMS12AudioProfile_t(int, const char*) is defined and loaded\r\n");
                     handle = 0;
                     dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle);
 
@@ -747,7 +747,7 @@ void AudioConfigInit()
                     }
                     catch(...) {
                             try {
-                                printf("audio.MS12Profile not found in persistence store. Try system default\n");
+                                INT_DEBUG("audio.MS12Profile not found in persistence store. Try system default\n");
                                 _AProfile = device::HostPersistence::getInstance().getDefaultProperty("audio.MS12Profile");
                             }
                             catch(...) {
@@ -758,11 +758,11 @@ void AudioConfigInit()
                     handle = 0;
                     if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                         if (dsSetMS12AudioProfileFunc(handle, _AProfile.c_str()) == dsERR_NONE) {
-                            printf("Port %s: Initialized MS12 Audio Profile : %s\n","SPEAKER0", _AProfile.c_str());
+                            INT_INFO("Port %s: Initialized MS12 Audio Profile : %s\n","SPEAKER0", _AProfile.c_str());
                             device::HostPersistence::getInstance().persistHostProperty("audio.MS12Profile",_AProfile.c_str());
                         }
                        else {
-                            printf("Port %s: Initialization failed !!!  MS12 Audio Profile : %s\n","SPEAKER0", _AProfile.c_str());
+                            INT_INFO("Port %s: Initialization failed !!!  MS12 Audio Profile : %s\n","SPEAKER0", _AProfile.c_str());
                        }
                     }
     #if 0 // No Audio Profile support for STB devices
@@ -770,18 +770,18 @@ void AudioConfigInit()
                     handle = 0;
                     if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                         if (dsSetMS12AudioProfileFunc(handle, _AProfile.c_str()) == dsERR_NONE) {
-                            printf("Port %s: Initialized MS12 Audio Profile  : %d\n","HDMI0", _AProfile.c_str());
+                            INT_DEBUG("Port %s: Initialized MS12 Audio Profile  : %d\n","HDMI0", _AProfile.c_str());
                         }
                     }
     #endif
                 }
                 else {
-                    printf("dsSetMS12AudioProfile_t(int, const char*) is not defined\r\n");
+                    INT_INFO("dsSetMS12AudioProfile_t(int, const char*) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
     }
@@ -795,9 +795,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.Compression.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.Compression.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.Compression.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.Compression.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetAudioCompression_t)(intptr_t handle, int compressionLevel);
@@ -807,7 +807,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetAudioCompressionFunc = (dsSetAudioCompression_t) dlsym(dllib, "dsSetAudioCompression");
                     if (dsSetAudioCompressionFunc) {
-                        printf("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
                         std::string _AudioCompression("0");
                         int m_audioCompression = 0;
                         try {
@@ -817,29 +817,29 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetAudioCompressionFunc(handle, m_audioCompression) == dsERR_NONE) {
-                                    printf("Port %s: Initialized audio compression : %d\n","SPEAKER0", m_audioCompression);
+                                    INT_INFO("Port %s: Initialized audio compression : %d\n","SPEAKER0", m_audioCompression);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetAudioCompressionFunc(handle, m_audioCompression) == dsERR_NONE) {
-                                    printf("Port %s: Initialized audio compression : %d\n","HDMI0", m_audioCompression);
+                                    INT_INFO("Port %s: Initialized audio compression : %d\n","HDMI0", m_audioCompression);
                                 }
                             }
 
                         }
                         catch(...) {
-                            printf("audio.Compression not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.Compression not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetAudioCompression_t(int, int) is not defined\r\n");
+                        INT_INFO("dsSetAudioCompression_t(int, int) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -850,9 +850,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.DialogEnhancer.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.DialogEnhancer.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.DialogEnhancer.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.DialogEnhancer.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetDialogEnhancement_t)(intptr_t handle, int enhancerLevel);
@@ -862,7 +862,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetDialogEnhancementFunc = (dsSetDialogEnhancement_t) dlsym(dllib, "dsSetDialogEnhancement");
                     if (dsSetDialogEnhancementFunc) {
-                        printf("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
                         std::string _EnhancerLevel("0");
                         int m_enhancerLevel = 0;
                         std::string _Property = _dsGetCurrentProfileProperty("EnhancerLevel");
@@ -873,28 +873,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetDialogEnhancementFunc(handle, m_enhancerLevel) == dsERR_NONE) {
-                                    printf("Port %s: Initialized dialog enhancement level : %d\n","SPEAKER0", m_enhancerLevel);
+                                    INT_INFO("Port %s: Initialized dialog enhancement level : %d\n","SPEAKER0", m_enhancerLevel);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetDialogEnhancementFunc(handle, m_enhancerLevel) == dsERR_NONE) {
-                                    printf("Port %s: Initialized dialog enhancement level : %d\n","HDMI0", m_enhancerLevel);
+                                    INT_INFO("Port %s: Initialized dialog enhancement level : %d\n","HDMI0", m_enhancerLevel);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.EnhancerLevel not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.EnhancerLevel not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
+                        INT_INFO("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -905,9 +905,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.DolbyVolumeMode.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.DolbyVolumeMode.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.DolbyVolumeMode.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.DolbyVolumeMode.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetDolbyVolumeMode_t)(intptr_t handle, bool enable);
@@ -917,7 +917,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetDolbyVolumeModeFunc = (dsSetDolbyVolumeMode_t) dlsym(dllib, "dsSetDolbyVolumeMode");
                     if (dsSetDolbyVolumeModeFunc) {
-                        printf("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
                         std::string _DolbyVolumeMode("FALSE");
                         bool m_dolbyVolumeMode = false;
                         try {
@@ -932,28 +932,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetDolbyVolumeModeFunc(handle, m_dolbyVolumeMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Dolby Volume Mode : %d\n","SPEAKER0", m_dolbyVolumeMode);
+                                    INT_INFO("Port %s: Initialized Dolby Volume Mode : %d\n","SPEAKER0", m_dolbyVolumeMode);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetDolbyVolumeModeFunc(handle, m_dolbyVolumeMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Dolby Volume Mode : %d\n","HDMI0", m_dolbyVolumeMode);
+                                    INT_INFO("Port %s: Initialized Dolby Volume Mode : %d\n","HDMI0", m_dolbyVolumeMode);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.DolbyVolumeMode not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.DolbyVolumeMode not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
+                        INT_INFO("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -964,9 +964,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.IntelligentEQ.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.IntelligentEQ.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.IntelligentEQ.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.IntelligentEQ.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetIntelligentEqualizerMode_t)(intptr_t handle, int mode);
@@ -976,7 +976,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetIntelligentEqualizerModeFunc = (dsSetIntelligentEqualizerMode_t) dlsym(dllib, "dsSetIntelligentEqualizerMode");
                     if (dsSetIntelligentEqualizerModeFunc) {
-                        printf("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
                         std::string _IEQMode("0");
                         int m_IEQMode = 0;
                         handle = 0;
@@ -988,28 +988,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetIntelligentEqualizerModeFunc(handle, m_IEQMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Intelligent Equalizer mode : %d\n","SPEAKER0", m_IEQMode);
+                                    INT_INFO("Port %s: Initialized Intelligent Equalizer mode : %d\n","SPEAKER0", m_IEQMode);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetIntelligentEqualizerModeFunc(handle, m_IEQMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Intelligent Equalizer mode : %d\n","HDMI0", m_IEQMode);
+                                    INT_INFO("Port %s: Initialized Intelligent Equalizer mode : %d\n","HDMI0", m_IEQMode);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.IntelligentEQ not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.IntelligentEQ not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
+                        INT_INFO("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1020,9 +1020,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.VolumeLeveller.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.VolumeLeveller.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.VolumeLeveller.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.VolumeLeveller.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetVolumeLeveller_t)(intptr_t handle, dsVolumeLeveller_t volLeveller);
@@ -1032,7 +1032,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetVolumeLevellerFunc = (dsSetVolumeLeveller_t) dlsym(dllib, "dsSetVolumeLeveller");
                     if (dsSetVolumeLevellerFunc) {
-                        printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
                         std::string _volLevellerMode("0");
                         std::string _volLevellerLevel("0");
                         dsVolumeLeveller_t m_volumeLeveller;
@@ -1047,28 +1047,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetVolumeLevellerFunc(handle, m_volumeLeveller) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","SPEAKER0", m_volumeLeveller.mode, m_volumeLeveller.level);
+                                    INT_INFO("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","SPEAKER0", m_volumeLeveller.mode, m_volumeLeveller.level);
                                 }
                             }
                 //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetVolumeLevellerFunc(handle, m_volumeLeveller) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","HDMI0", m_volumeLeveller.mode, m_volumeLeveller.level);
+                                    INT_INFO("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","HDMI0", m_volumeLeveller.mode, m_volumeLeveller.level);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.VolumeLeveller not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.VolumeLeveller not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
+                        INT_INFO("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1079,9 +1079,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.BassBoost.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.BassBoost.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.BassBoost.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.BassBoost.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetBassEnhancer_t)(intptr_t handle, int boost);
@@ -1091,7 +1091,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetBassEnhancerFunc = (dsSetBassEnhancer_t) dlsym(dllib, "dsSetBassEnhancer");
                     if (dsSetBassEnhancerFunc) {
-                        printf("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
                         std::string _BassBoost("0");
                         int m_bassBoost = 0;
                         try {
@@ -1101,28 +1101,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetBassEnhancerFunc(handle, m_bassBoost) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Bass Boost : %d\n","SPEAKER0", m_bassBoost);
+                                    INT_INFO("Port %s: Initialized Bass Boost : %d\n","SPEAKER0", m_bassBoost);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetBassEnhancerFunc(handle, m_bassBoost) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Bass Boost : %d\n","HDMI0", m_bassBoost);
+                                    INT_INFO("Port %s: Initialized Bass Boost : %d\n","HDMI0", m_bassBoost);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.BassBoost not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.BassBoost not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetBassEnhancer_t(int, int) is not defined\r\n");
+                        INT_INFO("dsSetBassEnhancer_t(int, int) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1133,9 +1133,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.SurroundDecoder.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.SurroundDecoder.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.SurroundDecoder.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.SurroundDecoder.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsEnableSurroundDecoder_t)(intptr_t handle, bool enabled);
@@ -1145,7 +1145,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsEnableSurroundDecoderFunc = (dsEnableSurroundDecoder_t) dlsym(dllib, "dsEnableSurroundDecoder");
                     if (dsEnableSurroundDecoderFunc) {
-                        printf("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
+                        INT_DEBUG("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
                         std::string _SurroundDecoder("FALSE");
                         bool m_surroundDecoder = false;
                         try {
@@ -1160,28 +1160,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsEnableSurroundDecoderFunc(handle, m_surroundDecoder) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Surroudn Decoder : %d\n","SPEAKER0", m_surroundDecoder);
+                                    INT_INFO("Port %s: Initialized Surroudn Decoder : %d\n","SPEAKER0", m_surroundDecoder);
                                 }
                             }
             //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsEnableSurroundDecoderFunc(handle, m_surroundDecoder) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Surroudn Decoder : %d\n","HDMI0", m_surroundDecoder);
+                                    INT_INFO("Port %s: Initialized Surroudn Decoder : %d\n","HDMI0", m_surroundDecoder);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.SurroundDecoderEnabled not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.SurroundDecoderEnabled not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
+                        INT_INFO("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
 	    }
@@ -1192,9 +1192,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.DRCMode.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.DRCMode.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.DRCMode.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.DRCMode.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetDRCMode_t)(intptr_t handle, int mode);
@@ -1204,7 +1204,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetDRCModeFunc = (dsSetDRCMode_t) dlsym(dllib, "dsSetDRCMode");
                     if (dsSetDRCModeFunc) {
-                        printf("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
                         std::string _DRCMode("Line");
                         int m_DRCMode = 0;
                         try {
@@ -1219,28 +1219,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetDRCModeFunc(handle, m_DRCMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized DRCMode : %d\n","SPEAKER0", m_DRCMode);
+                                    INT_INFO("Port %s: Initialized DRCMode : %d\n","SPEAKER0", m_DRCMode);
                                 }
                             }
                 //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetDRCModeFunc(handle, m_DRCMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized DRCMode : %d\n","HDMI0", m_DRCMode);
+                                    INT_INFO("Port %s: Initialized DRCMode : %d\n","HDMI0", m_DRCMode);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.DRCMode not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.DRCMode not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetDRCMode_t(int, int) is not defined\r\n");
+                        INT_INFO("dsSetDRCMode_t(int, int) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1251,9 +1251,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.SurroundVirtualizer.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.SurroundVirtualizer.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.SurroundVirtualizer.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.SurroundVirtualizer.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetSurroundVirtualizer_t)(intptr_t handle, dsSurroundVirtualizer_t virtualizer);
@@ -1263,7 +1263,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetSurroundVirtualizerFunc = (dsSetSurroundVirtualizer_t) dlsym(dllib, "dsSetSurroundVirtualizer");
                     if (dsSetSurroundVirtualizerFunc) {
-                        printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t virtualizer) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t virtualizer) is defined and loaded\r\n");
                         std::string _SVMode("0");
                         std::string _SVBoost("0");
                         dsSurroundVirtualizer_t m_virtualizer;
@@ -1278,28 +1278,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetSurroundVirtualizerFunc(handle, m_virtualizer) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\n","SPEAKER0", m_virtualizer.mode, m_virtualizer.boost);
+                                    INT_INFO("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\n","SPEAKER0", m_virtualizer.mode, m_virtualizer.boost);
                                 }
                             }
                 //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetSurroundVirtualizerFunc(handle, m_virtualizer) == dsERR_NONE){
-                                    printf("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\\n","HDMI0", m_virtualizer.mode, m_virtualizer.boost);
+                                    INT_INFO("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\\n","HDMI0", m_virtualizer.mode, m_virtualizer.boost);
 				}
                             }
                         }
                         catch(...) {
-                            printf("audio.SurroundVirtualizer not found in persistence store. System Default configured through profiles \n");
+                            INT_INFO("audio.SurroundVirtualizer not found in persistence store. System Default configured through profiles \n");
                         }
                     }
                     else {
-                        printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
+                        INT_INFO("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1310,9 +1310,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.MISteering.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.MISteering.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.MISteering.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.MISteering.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetMISteering_t)(intptr_t handle, bool enabled);
@@ -1322,7 +1322,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetMISteeringFunc = (dsSetMISteering_t) dlsym(dllib, "dsSetMISteering");
                     if (dsSetMISteeringFunc) {
-                        printf("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
                         std::string _MISteering("Disabled");
                         bool m_MISteering = false;
                         try {
@@ -1337,30 +1337,30 @@ void AudioConfigInit()
                             handle = 0;
                             dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle);
                             if (dsSetMISteeringFunc(handle, m_MISteering) == dsERR_NONE) {
-                                printf("Port %s: Initialized MI Steering : %d\n","SPEAKER0", m_MISteering);
+                                INT_INFO("Port %s: Initialized MI Steering : %d\n","SPEAKER0", m_MISteering);
                             }
                 //HDMI init
                             handle = 0;
                             if (dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetMISteeringFunc(handle, m_MISteering) == dsERR_NONE) {
-                                    printf("Port %s: Initialized MI Steering : %d\n","HDMI0", m_MISteering);
+                                    INT_INFO("Port %s: Initialized MI Steering : %d\n","HDMI0", m_MISteering);
                                 }
                             }
                             else {
-                                printf("Port %s: Initialization MI Steering : %d failed. Port not available\n","HDMI0", m_MISteering);
+                                INT_INFO("Port %s: Initialization MI Steering : %d failed. Port not available\n","HDMI0", m_MISteering);
                             }
                         }
                         catch(...) {
-                            printf("audio.MISteering not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.MISteering not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetMISteering_t(int, bool) is not defined\r\n");
+                        INT_INFO("dsSetMISteering_t(int, bool) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
         }
@@ -1371,9 +1371,9 @@ void AudioConfigInit()
         }
         catch(...) {
             _profileOverride = "FALSE";
-            printf(" audio.GraphicEQ.ms12ProfileOverride settings not found in system default ..... \r\n");
+            INT_INFO(" audio.GraphicEQ.ms12ProfileOverride settings not found in system default ..... \r\n");
         }
-        printf(" audio.GraphicEQ.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
+        INT_INFO(" audio.GraphicEQ.ms12ProfileOverride = %s ..... \r\n",_profileOverride.c_str());
 
         if(_profileOverride == "TRUE") {
             typedef dsError_t (*dsSetGraphicEqualizerMode_t)(intptr_t handle, int mode);
@@ -1383,7 +1383,7 @@ void AudioConfigInit()
                 if (dllib) {
                     dsSetGraphicEqualizerModeFunc = (dsSetGraphicEqualizerMode_t) dlsym(dllib, "dsSetGraphicEqualizerMode");
                     if (dsSetGraphicEqualizerModeFunc) {
-                        printf("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
+                        INT_DEBUG("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
                         std::string _GEQMode("0");
                         int m_GEQMode = 0;
                         handle = 0;
@@ -1395,28 +1395,28 @@ void AudioConfigInit()
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                                 if (dsSetGraphicEqualizerModeFunc(handle, m_GEQMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Graphic Equalizer mode : %d\n","SPEAKER0", m_GEQMode);
+                                    INT_INFO("Port %s: Initialized Graphic Equalizer mode : %d\n","SPEAKER0", m_GEQMode);
                                 }
                             }
                 //HDMI init
                             handle = 0;
                             if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                                 if (dsSetGraphicEqualizerModeFunc(handle, m_GEQMode) == dsERR_NONE) {
-                                    printf("Port %s: Initialized Graphic Equalizer mode : %d\n","HDMI0", m_GEQMode);
+                                    INT_INFO("Port %s: Initialized Graphic Equalizer mode : %d\n","HDMI0", m_GEQMode);
                                 }
                             }
                         }
                         catch(...) {
-                            printf("audio.GraphicEQ not found in persistence store. System Default configured through profiles\n");
+                            INT_INFO("audio.GraphicEQ not found in persistence store. System Default configured through profiles\n");
                         }
                     }
                     else {
-                        printf("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
+                        INT_INFO("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
                     }
                     dlclose(dllib);
                 }
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
 	}
@@ -1431,7 +1431,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetAudioCompressionFunc = (dsSetAudioCompression_t) dlsym(dllib, "dsSetAudioCompression");
                    if (dsSetAudioCompressionFunc) {
-                       printf("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
                        std::string _AudioCompression("0");
                        int m_audioCompression = 0;
                        try {
@@ -1439,7 +1439,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.Compression not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.Compression not found in persistence store. Try system default\n");
                                _AudioCompression = device::HostPersistence::getInstance().getDefaultProperty("audio.Compression");
                            }
                            catch(...) {
@@ -1451,24 +1451,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetAudioCompressionFunc(handle, m_audioCompression) == dsERR_NONE) {
-                               printf("Port %s: Initialized audio compression : %d\n","SPEAKER0", m_audioCompression);
+                               INT_INFO("Port %s: Initialized audio compression : %d\n","SPEAKER0", m_audioCompression);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetAudioCompressionFunc(handle, m_audioCompression) == dsERR_NONE) {
-                               printf("Port %s: Initialized audio compression : %d\n","HDMI0", m_audioCompression);
+                               INT_INFO("Port %s: Initialized audio compression : %d\n","HDMI0", m_audioCompression);
                            }
                        }
                    }
                    else {
-                       printf("dsSetAudioCompression_t(int, int) is not defined\r\n");
+                       INT_INFO("dsSetAudioCompression_t(int, int) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1480,7 +1480,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetDialogEnhancementFunc = (dsSetDialogEnhancement_t) dlsym(dllib, "dsSetDialogEnhancement");
                    if (dsSetDialogEnhancementFunc) {
-                       printf("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
                        std::string _EnhancerLevel("0");
                        int m_enhancerLevel = 0;
                        try {
@@ -1488,7 +1488,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.EnhancerLevel not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.EnhancerLevel not found in persistence store. Try system default\n");
                                _EnhancerLevel = device::HostPersistence::getInstance().getDefaultProperty("audio.EnhancerLevel");
                            }
                            catch(...) {
@@ -1500,24 +1500,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetDialogEnhancementFunc(handle, m_enhancerLevel) == dsERR_NONE) {
-                               printf("Port %s: Initialized dialog enhancement level : %d\n","SPEAKER0", m_enhancerLevel);
+                               INT_INFO("Port %s: Initialized dialog enhancement level : %d\n","SPEAKER0", m_enhancerLevel);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetDialogEnhancementFunc(handle, m_enhancerLevel) == dsERR_NONE) {
-                               printf("Port %s: Initialized dialog enhancement level : %d\n","HDMI0", m_enhancerLevel);
+                               INT_INFO("Port %s: Initialized dialog enhancement level : %d\n","HDMI0", m_enhancerLevel);
                            }
                        }
                    }
                    else {
-                       printf("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
+                       INT_INFO("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1530,7 +1530,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetDolbyVolumeModeFunc = (dsSetDolbyVolumeMode_t) dlsym(dllib, "dsSetDolbyVolumeMode");
                    if (dsSetDolbyVolumeModeFunc) {
-                       printf("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
                        std::string _DolbyVolumeMode("FALSE");
                        bool m_dolbyVolumeMode = false;
                        try {
@@ -1539,7 +1539,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.DolbyVolumeMode not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.DolbyVolumeMode not found in persistence store. Try system default\n");
                                _DolbyVolumeMode = device::HostPersistence::getInstance().getDefaultProperty("audio.DolbyVolumeMode");
                            }
                            catch(...) {
@@ -1556,24 +1556,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetDolbyVolumeModeFunc(handle, m_dolbyVolumeMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Dolby Volume Mode : %d\n","SPEAKER0", m_dolbyVolumeMode);
+                               INT_INFO("Port %s: Initialized Dolby Volume Mode : %d\n","SPEAKER0", m_dolbyVolumeMode);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetDolbyVolumeModeFunc(handle, m_dolbyVolumeMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Dolby Volume Mode : %d\n","HDMI0", m_dolbyVolumeMode);
+                               INT_INFO("Port %s: Initialized Dolby Volume Mode : %d\n","HDMI0", m_dolbyVolumeMode);
                            }
                        }
                    }
                    else {
-                       printf("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
+                       INT_INFO("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1584,7 +1584,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetIntelligentEqualizerModeFunc = (dsSetIntelligentEqualizerMode_t) dlsym(dllib, "dsSetIntelligentEqualizerMode");
                    if (dsSetIntelligentEqualizerModeFunc) {
-                       printf("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
                        std::string _IEQMode("0");
                        int m_IEQMode = 0;
                        handle = 0;
@@ -1594,7 +1594,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.IntelligentEQ not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.IntelligentEQ not found in persistence store. Try system default\n");
                                _IEQMode = device::HostPersistence::getInstance().getDefaultProperty("audio.IntelligentEQ");
                            }
                            catch(...) {
@@ -1607,24 +1607,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetIntelligentEqualizerModeFunc(handle, m_IEQMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Intelligent Equalizer mode : %d\n","SPEAKER0", m_IEQMode);
+                               INT_INFO("Port %s: Initialized Intelligent Equalizer mode : %d\n","SPEAKER0", m_IEQMode);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetIntelligentEqualizerModeFunc(handle, m_IEQMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Intelligent Equalizer mode : %d\n","HDMI0", m_IEQMode);
+                               INT_INFO("Port %s: Initialized Intelligent Equalizer mode : %d\n","HDMI0", m_IEQMode);
                            }
                        }
                    }
                    else {
-                       printf("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
+                       INT_INFO("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1635,7 +1635,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetVolumeLevellerFunc = (dsSetVolumeLeveller_t) dlsym(dllib, "dsSetVolumeLeveller");
                    if (dsSetVolumeLevellerFunc) {
-                       printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
 		       std::string _volLevellerMode("0");
 		       std::string _volLevellerLevel("0");
                        dsVolumeLeveller_t m_volumeLeveller;
@@ -1646,7 +1646,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.VolumeLeveller not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.VolumeLeveller not found in persistence store. Try system default\n");
                                _volLevellerMode = device::HostPersistence::getInstance().getDefaultProperty("audio.VolumeLeveller.mode");
                                _volLevellerLevel = device::HostPersistence::getInstance().getDefaultProperty("audio.VolumeLeveller.level");
                            }
@@ -1659,27 +1659,27 @@ void AudioConfigInit()
 		       m_volumeLeveller.level = atoi(_volLevellerLevel.c_str());
            //SPEAKER init
                        handle = 0;
-                       printf("bDolbyVolumeOverrideCheck value:  %d\n", bDolbyVolumeOverrideCheck);
+                       INT_DEBUG("bDolbyVolumeOverrideCheck value:  %d\n", bDolbyVolumeOverrideCheck);
                        if(bDolbyVolumeOverrideCheck && dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetVolumeLevellerFunc(handle, m_volumeLeveller) == dsERR_NONE) {
-                               printf("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","SPEAKER0", m_volumeLeveller.mode, m_volumeLeveller.level);
+                               INT_INFO("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","SPEAKER0", m_volumeLeveller.mode, m_volumeLeveller.level);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(bDolbyVolumeOverrideCheck && dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetVolumeLevellerFunc(handle, m_volumeLeveller) == dsERR_NONE) {
-                               printf("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","HDMI0", m_volumeLeveller.mode, m_volumeLeveller.level);
+                               INT_INFO("Port %s: Initialized Volume Leveller : Mode: %d, Level: %d\n","HDMI0", m_volumeLeveller.mode, m_volumeLeveller.level);
                            }
                        }
                    }
                    else {
-                       printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
+                       INT_INFO("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1691,7 +1691,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetBassEnhancerFunc = (dsSetBassEnhancer_t) dlsym(dllib, "dsSetBassEnhancer");
                    if (dsSetBassEnhancerFunc) {
-                       printf("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
                        std::string _BassBoost("0");
                        int m_bassBoost = 0;
                        try {
@@ -1699,7 +1699,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.BassBoost not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.BassBoost not found in persistence store. Try system default\n");
                                std::string _Property = _dsGetCurrentProfileProperty("BassBoost");
                                _BassBoost = device::HostPersistence::getInstance().getDefaultProperty(_Property);
                            }
@@ -1712,24 +1712,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetBassEnhancerFunc(handle, m_bassBoost) == dsERR_NONE) {
-                               printf("Port %s: Initialized Bass Boost : %d\n","SPEAKER0", m_bassBoost);
+                               INT_INFO("Port %s: Initialized Bass Boost : %d\n","SPEAKER0", m_bassBoost);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetBassEnhancerFunc(handle, m_bassBoost) == dsERR_NONE) {
-                               printf("Port %s: Initialized Bass Boost : %d\n","HDMI0", m_bassBoost);
+                               INT_INFO("Port %s: Initialized Bass Boost : %d\n","HDMI0", m_bassBoost);
                            }
                        }
                    }
                    else {
-                       printf("dsSetBassEnhancer_t(int, int) is not defined\r\n");
+                       INT_INFO("dsSetBassEnhancer_t(int, int) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1741,7 +1741,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsEnableSurroundDecoderFunc = (dsEnableSurroundDecoder_t) dlsym(dllib, "dsEnableSurroundDecoder");
                    if (dsEnableSurroundDecoderFunc) {
-                       printf("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
+                       INT_DEBUG("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
                        std::string _SurroundDecoder("FALSE");
                        bool m_surroundDecoder = false;
                        try {
@@ -1749,7 +1749,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.SurroundDecoderEnabled not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.SurroundDecoderEnabled not found in persistence store. Try system default\n");
                                _SurroundDecoder = device::HostPersistence::getInstance().getDefaultProperty("audio.SurroundDecoderEnabled");
                            }
                            catch(...) {
@@ -1766,24 +1766,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsEnableSurroundDecoderFunc(handle, m_surroundDecoder) == dsERR_NONE) {
-                               printf("Port %s: Initialized Surroudn Decoder : %d\n","SPEAKER0", m_surroundDecoder);
+                               INT_INFO("Port %s: Initialized Surroudn Decoder : %d\n","SPEAKER0", m_surroundDecoder);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsEnableSurroundDecoderFunc(handle, m_surroundDecoder) == dsERR_NONE) {
-                               printf("Port %s: Initialized Surroudn Decoder : %d\n","HDMI0", m_surroundDecoder);
+                               INT_INFO("Port %s: Initialized Surroudn Decoder : %d\n","HDMI0", m_surroundDecoder);
                            }
                        }
                    }
                    else {
-                       printf("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
+                       INT_INFO("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1795,7 +1795,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetDRCModeFunc = (dsSetDRCMode_t) dlsym(dllib, "dsSetDRCMode");
                    if (dsSetDRCModeFunc) {
-                       printf("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
                        std::string _DRCMode("Line");
                        int m_DRCMode = 0;
                        try {
@@ -1803,7 +1803,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.DRCMode not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.DRCMode not found in persistence store. Try system default\n");
                                _DRCMode = device::HostPersistence::getInstance().getDefaultProperty("audio.DRCMode");
                            }
                            catch(...) {
@@ -1820,24 +1820,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetDRCModeFunc(handle, m_DRCMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized DRCMode : %d\n","SPEAKER0", m_DRCMode);
+                               INT_INFO("Port %s: Initialized DRCMode : %d\n","SPEAKER0", m_DRCMode);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetDRCModeFunc(handle, m_DRCMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized DRCMode : %d\n","HDMI0", m_DRCMode);
+                               INT_INFO("Port %s: Initialized DRCMode : %d\n","HDMI0", m_DRCMode);
                            }
                        }
                    }
                    else {
-                       printf("dsSetDRCMode_t(int, int) is not defined\r\n");
+                       INT_INFO("dsSetDRCMode_t(int, int) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1849,7 +1849,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetSurroundVirtualizerFunc = (dsSetSurroundVirtualizer_t) dlsym(dllib, "dsSetSurroundVirtualizer");
                    if (dsSetSurroundVirtualizerFunc) {
-                       printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
                         std::string _SVMode("0");
                         std::string _SVBoost("0");
                         dsSurroundVirtualizer_t m_virtualizer;		 
@@ -1862,7 +1862,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.SurroundVirtualizer.mode/audio.SurroundVirtualizer.boost not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.SurroundVirtualizer.mode/audio.SurroundVirtualizer.boost not found in persistence store. Try system default\n");
                                _SVMode = device::HostPersistence::getInstance().getProperty("audio.SurroundVirtualizer.mode");
                                _SVBoost = device::HostPersistence::getInstance().getProperty("audio.SurroundVirtualizer.boost"); 
                            }
@@ -1877,24 +1877,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetSurroundVirtualizerFunc(handle, m_virtualizer) == dsERR_NONE) {
-                               printf("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\n","SPEAKER0", m_virtualizer.mode, m_virtualizer.boost);
+                               INT_INFO("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\n","SPEAKER0", m_virtualizer.mode, m_virtualizer.boost);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetSurroundVirtualizerFunc(handle, m_virtualizer) == dsERR_NONE) {
-                               printf("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\\n","HDMI0", m_virtualizer.mode, m_virtualizer.boost);
+                               INT_INFO("Port %s: Initialized Surround Virtualizer : Mode: %d, Boost : %d\\n","HDMI0", m_virtualizer.mode, m_virtualizer.boost);
                            }
                        }
                    }
                    else {
-                       printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
+                       INT_INFO("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1906,7 +1906,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetMISteeringFunc = (dsSetMISteering_t) dlsym(dllib, "dsSetMISteering");
                    if (dsSetMISteeringFunc) {
-                       printf("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
                        std::string _MISteering("Disabled");
                        bool m_MISteering = false;
                        try {
@@ -1914,7 +1914,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.MISteering not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.MISteering not found in persistence store. Try system default\n");
                                _MISteering = device::HostPersistence::getInstance().getDefaultProperty("audio.MISteering");
                            }
                            catch(...) {
@@ -1932,26 +1932,26 @@ void AudioConfigInit()
                        handle = 0;
                        dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle);
                        if (dsSetMISteeringFunc(handle, m_MISteering) == dsERR_NONE) {
-                           printf("Port %s: Initialized MI Steering : %d\n","SPEAKER0", m_MISteering);
+                           INT_INFO("Port %s: Initialized MI Steering : %d\n","SPEAKER0", m_MISteering);
                        }
            //HDMI init
                        handle = 0;
                        if (dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetMISteeringFunc(handle, m_MISteering) == dsERR_NONE) {
-                               printf("Port %s: Initialized MI Steering : %d\n","HDMI0", m_MISteering);
+                               INT_INFO("Port %s: Initialized MI Steering : %d\n","HDMI0", m_MISteering);
                            }
                        }
                        else {
-                           printf("Port %s: Initialization MI Steering : %d failed. Port not available\n","HDMI0", m_MISteering);
+                           INT_INFO("Port %s: Initialization MI Steering : %d failed. Port not available\n","HDMI0", m_MISteering);
                        }
                    }
                    else {
-                       printf("dsSetMISteering_t(int, bool) is not defined\r\n");
+                       INT_INFO("dsSetMISteering_t(int, bool) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
 
@@ -1963,7 +1963,7 @@ void AudioConfigInit()
                if (dllib) {
                    dsSetGraphicEqualizerModeFunc = (dsSetGraphicEqualizerMode_t) dlsym(dllib, "dsSetGraphicEqualizerMode");
                    if (dsSetGraphicEqualizerModeFunc) {
-                       printf("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
+                       INT_DEBUG("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
                        std::string _GEQMode("0");
                        int m_GEQMode = 0;
                        handle = 0;
@@ -1973,7 +1973,7 @@ void AudioConfigInit()
                        }
                        catch(...) {
                            try {
-                               printf("audio.GraphicEQ not found in persistence store. Try system default\n");
+                               INT_DEBUG("audio.GraphicEQ not found in persistence store. Try system default\n");
                                _GEQMode = device::HostPersistence::getInstance().getDefaultProperty("audio.GraphicEQ");
                            }
                            catch(...) {
@@ -1986,24 +1986,24 @@ void AudioConfigInit()
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle) == dsERR_NONE) {
                            if (dsSetGraphicEqualizerModeFunc(handle, m_GEQMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Graphic Equalizer mode : %d\n","SPEAKER0", m_GEQMode);
+                               INT_INFO("Port %s: Initialized Graphic Equalizer mode : %d\n","SPEAKER0", m_GEQMode);
                            }
                        }
            //HDMI init
                        handle = 0;
                        if(dsGetAudioPort(dsAUDIOPORT_TYPE_HDMI,0,&handle) == dsERR_NONE) {
                            if (dsSetGraphicEqualizerModeFunc(handle, m_GEQMode) == dsERR_NONE) {
-                               printf("Port %s: Initialized Graphic Equalizer mode : %d\n","HDMI0", m_GEQMode);
+                               INT_INFO("Port %s: Initialized Graphic Equalizer mode : %d\n","HDMI0", m_GEQMode);
                            }
                        }
                    }
                    else {
-                       printf("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
+                       INT_INFO("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
                    }
                    dlclose(dllib);
                }
                else {
-                   printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                   INT_INFO("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                }
            }
     }
@@ -2017,7 +2017,7 @@ void AudioConfigInit()
        }
        catch(...) {
           try {
-                printf("HDMI0.AudioMode.AUTO not found in persistence store. Try system default\n");
+                INT_DEBUG("HDMI0.AudioMode.AUTO not found in persistence store. Try system default\n");
                 _AudioModeAuto = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.AudioMode.AUTO");
           }
           catch(...) {
@@ -2033,15 +2033,15 @@ void AudioConfigInit()
             if (dllib) {
                 func = (dsSetStereoAuto_t) dlsym(dllib, "dsSetStereoAuto");
                 if (func) {
-                    printf("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
+                    INT_DEBUG("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
                 }
                 else {
-                    printf("dsSetStereoAuto_t(int, int *) is not defined\r\n");
+                    INT_INFO("dsSetStereoAuto_t(int, int *) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -2049,14 +2049,14 @@ void AudioConfigInit()
         {
             if (func(handle, 1) == dsERR_NONE)
             {
-                 printf("dsSetStereoAuto Port HDMI_0 Audio Mode is set to Auto \n");
+                 INT_DEBUG("dsSetStereoAuto Port HDMI_0 Audio Mode is set to Auto \n");
             }
         }
     }
     if (NULL != handle) {
        if (dsSetStereoMode(handle, _srv_HDMI_Audiomode) == dsERR_NONE)
        {
-          printf("dsSetStereoMode The HDMI Port Audio Settings Mode is %d \r\n",_srv_HDMI_Audiomode);
+          INT_INFO("dsSetStereoMode The HDMI Port Audio Settings Mode is %d \r\n",_srv_HDMI_Audiomode);
        }
     }
   }
@@ -2070,7 +2070,7 @@ void AudioConfigInit()
        }
        catch(...) {
           try {
-                printf("HDMI_ARC0.AudioMode.AUTO not found in persistence store. Try system default\n");
+                INT_DEBUG("HDMI_ARC0.AudioMode.AUTO not found in persistence store. Try system default\n");
                 _ARCAudioModeAuto = device::HostPersistence::getInstance().getDefaultProperty("HDMI_ARC0.AudioMode.AUTO");
           }
           catch(...) {
@@ -2086,15 +2086,15 @@ void AudioConfigInit()
             if (dllib) {
                 func = (dsSetStereoAuto_t) dlsym(dllib, "dsSetStereoAuto");
                 if (func) {
-                    printf("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
+                    INT_DEBUG("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
                 }
                 else {
-                    printf("dsSetStereoAuto_t(int, int *) is not defined\r\n");
+                    INT_INFO("dsSetStereoAuto_t(int, int *) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_INFO("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -2102,7 +2102,7 @@ void AudioConfigInit()
         {
             if (func(handle, 1) == dsERR_NONE)
             {
-                 printf("dsSetStereoAuto Port HDMI_0ARC Audio Mode is set to Auto \n");
+                 INT_DEBUG("dsSetStereoAuto Port HDMI_0ARC Audio Mode is set to Auto \n");
             }
         }
 
@@ -2112,7 +2112,7 @@ void AudioConfigInit()
        if (NULL != handle) {
            if (dsSetStereoMode(handle, _srv_HDMI_ARC_Audiomode) == dsERR_NONE)
            {
-              printf("dsSetStereoMode The HDMI ARC Port Audio Settings Mode is %d \r\n",_srv_HDMI_ARC_Audiomode);
+              INT_INFO("dsSetStereoMode The HDMI ARC Port Audio Settings Mode is %d \r\n",_srv_HDMI_ARC_Audiomode);
            }
       }
    }
@@ -2131,7 +2131,7 @@ IARM_Result_t dsAudioMgr_init()
 		/* Get the AudioModesettings FOR HDMI from Persistence */
 		std::string _AudioModeSettings("STEREO");
 		_AudioModeSettings = device::HostPersistence::getInstance().getProperty("HDMI0.AudioMode",_AudioModeSettings);
-		__TIMESTAMP();printf("The HDMI Audio Mode Setting on startup  is %s \r\n",_AudioModeSettings.c_str());
+		INT_DEBUG("The HDMI Audio Mode Setting on startup  is %s \r\n",_AudioModeSettings.c_str());
 		if (_AudioModeSettings.compare("SURROUND") == 0)
 		{
 			_srv_HDMI_Audiomode = dsAUDIO_STEREO_SURROUND;
@@ -2182,7 +2182,7 @@ IARM_Result_t dsAudioMgr_init()
 	   }
 	   catch(...) {
                try {
-                   printf("HDMI_ARC0.AudioMode.AUTO not found in persistence store. Try system default\n");
+                   INT_DEBUG("HDMI_ARC0.AudioMode.AUTO not found in persistence store. Try system default\n");
                    _ARCAudioModeAuto = device::HostPersistence::getInstance().getDefaultProperty("HDMI_ARC0.AudioMode.AUTO");
                }
                catch(...) {
@@ -2196,7 +2196,7 @@ IARM_Result_t dsAudioMgr_init()
            }
            catch(...) {
                try {
-                   printf("SPDIF0.AudioMode.AUTO not found in persistence store. Try system default\n");
+                   INT_DEBUG("SPDIF0.AudioMode.AUTO not found in persistence store. Try system default\n");
                    _SPDIFAudioModeAuto = device::HostPersistence::getInstance().getDefaultProperty("SPDIF0.AudioMode.AUTO");
                }
                catch(...) {
@@ -2212,13 +2212,13 @@ IARM_Result_t dsAudioMgr_init()
         {
 			_srv_AudioAuto = 0;
         }
-        __TIMESTAMP();printf("The HDMI Audio Auto Setting on startup  is %s \r\n",_AudioModeAuto.c_str());
-        __TIMESTAMP();printf("The HDMI ARC Audio Auto Setting on startup  is %s \r\n",_ARCAudioModeAuto.c_str());
-        __TIMESTAMP();printf("The SPDIF Audio Auto Setting on startup  is %s \r\n",_SPDIFAudioModeAuto.c_str());
+        INT_DEBUG("The HDMI Audio Auto Setting on startup  is %s \r\n",_AudioModeAuto.c_str());
+        INT_DEBUG("The HDMI ARC Audio Auto Setting on startup  is %s \r\n",_ARCAudioModeAuto.c_str());
+        INT_DEBUG("The SPDIF Audio Auto Setting on startup  is %s \r\n",_SPDIFAudioModeAuto.c_str());
 		/* Get the AudioModesettings for SPDIF from Persistence */
 		std::string _SPDIFModeSettings("STEREO");
 		_SPDIFModeSettings = device::HostPersistence::getInstance().getProperty("SPDIF0.AudioMode",_SPDIFModeSettings);
-		__TIMESTAMP();printf("The SPDIF Audio Mode Setting on startup  is %s \r\n",_SPDIFModeSettings.c_str());
+		INT_DEBUG("The SPDIF Audio Mode Setting on startup  is %s \r\n",_SPDIFModeSettings.c_str());
 		if (_SPDIFModeSettings.compare("SURROUND") == 0)
 		{
 			_srv_SPDIF_Audiomode = dsAUDIO_STEREO_SURROUND;
@@ -2234,7 +2234,7 @@ IARM_Result_t dsAudioMgr_init()
                 /* Get the AudioModesettings for HDMI_ARC from Persistence */
                 std::string _ARCModeSettings("STEREO");
                 _ARCModeSettings = device::HostPersistence::getInstance().getProperty("HDMI_ARC0.AudioMode",_ARCModeSettings);
-                __TIMESTAMP();printf("The HDMI ARC Audio Mode Setting on startup  is %s \r\n",_ARCModeSettings.c_str());
+                INT_DEBUG("The HDMI ARC Audio Mode Setting on startup  is %s \r\n",_ARCModeSettings.c_str());
                 if (_ARCModeSettings.compare("SURROUND") == 0)
                 {
                         _srv_HDMI_ARC_Audiomode = dsAUDIO_STEREO_SURROUND;
@@ -2250,7 +2250,7 @@ IARM_Result_t dsAudioMgr_init()
 	}
 	catch(...) 
 	{
-		printf("Exception in Getting the Audio  settings on Startup..... \r\n");
+		INT_INFO("Exception in Getting the Audio  settings on Startup..... \r\n");
 	}
     	if (!m_isPlatInitialized) {
     		dsAudioPortInit();
@@ -2261,7 +2261,7 @@ IARM_Result_t dsAudioMgr_init()
         {
            IARM_Bus_DSMgr_EventData_t audio_portstate_event_data;
            audio_portstate_event_data.data.AudioPortStateInfo.audioPortState = dsAUDIOPORT_STATE_INITIALIZED;
-           printf("%s: AudioOutPort PortInitState:%d \r\n", __FUNCTION__, audio_portstate_event_data.data.AudioPortStateInfo.audioPortState);
+           INT_INFO("%s: AudioOutPort PortInitState:%d \r\n", __FUNCTION__, audio_portstate_event_data.data.AudioPortStateInfo.audioPortState);
            IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
                            (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_AUDIO_PORT_STATE,
                            (void *)&audio_portstate_event_data,
@@ -2273,7 +2273,7 @@ IARM_Result_t dsAudioMgr_init()
        persist_audioLevel_timer_threadIsAlive=true;
        int err = pthread_create(&persist_audioLevel_timer_threadId, NULL,persist_audioLevel_timer_threadFunc,NULL);
        if(err) {
-	   printf("%s Failed to create audio level persistence update timer thread\n",__func__);
+	   INT_ERROR("%s Failed to create audio level persistence update timer thread\n",__func__);
            persist_audioLevel_timer_threadIsAlive=false;
        }
        #endif
@@ -2386,17 +2386,17 @@ IARM_Result_t _dsAudioPortInit(void *arg)
 
         dsError_t eRet = _dsAudioOutRegisterConnectCB (_dsAudioOutPortConnectCB);
         if (dsERR_NONE != eRet) {
-            printf ("%s: _dsAudioOutRegisterConnectCB eRet:%04x", __FUNCTION__, eRet);
+            INT_DEBUG("%s: _dsAudioOutRegisterConnectCB eRet:%04x", __FUNCTION__, eRet);
         }
 
         eRet = _dsAudioFormatUpdateRegisterCB (_dsAudioFormatUpdateCB) ;
         if (dsERR_NONE != eRet) {
-            printf ("%s: _dsAudioFormatUpdateRegisterCB eRet:%04x", __FUNCTION__, eRet);
+            INT_DEBUG("%s: _dsAudioFormatUpdateRegisterCB eRet:%04x", __FUNCTION__, eRet);
         }
 
 		eRet = _dsAudioAtmosCapsChangeRegisterCB (_dsAudioAtmosCapsChangeCB) ;
         if (dsERR_NONE != eRet) {
-            printf ("%s: _dsAudioAtmosCapsChangeRegisterCB eRet:%04x", __FUNCTION__, eRet);
+            INT_DEBUG("%s: _dsAudioAtmosCapsChangeRegisterCB eRet:%04x", __FUNCTION__, eRet);
         }
 
 
@@ -2430,7 +2430,7 @@ IARM_Result_t _dsGetAudioPort(void *arg)
 
     if (param != NULL)
     {
-        printf("%s..%d-%d \r\n",__func__,param->type,param->index);
+        INT_INFO("%s..%d-%d \r\n",__func__,param->type,param->index);
         ret = dsGetAudioPort(param->type, param->index, &param->handle);
         if(ret == dsERR_NONE) {
             result = IARM_RESULT_SUCCESS;
@@ -2474,15 +2474,15 @@ IARM_Result_t _dsGetStereoMode(void *arg)
             if (_APortType == dsAUDIOPORT_TYPE_SPDIF)
             {
                 param->mode = _srv_SPDIF_Audiomode;
-                printf("The SPDIF Port Audio Settings Mode is %d \r\n",param->mode);
+                INT_INFO("The SPDIF Port Audio Settings Mode is %d \r\n",param->mode);
             }
             else if (_APortType == dsAUDIOPORT_TYPE_HDMI) {
                 param->mode = _srv_HDMI_Audiomode;
-                printf("The HDMI Port Audio Settings Mode is %d \r\n",param->mode);
+                INT_INFO("The HDMI Port Audio Settings Mode is %d \r\n",param->mode);
             }
             else if (_APortType == dsAUDIOPORT_TYPE_HDMI_ARC) {
                 param->mode = _srv_HDMI_ARC_Audiomode;
-                printf("The HDMI ARC Port Audio Settings Mode is %d \r\n",param->mode);
+                INT_INFO("The HDMI ARC Port Audio Settings Mode is %d \r\n",param->mode);
             }
 
             result = IARM_RESULT_SUCCESS;
@@ -2521,7 +2521,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
         {
             if(param->mode == dsAUDIO_STEREO_STEREO)
             {
-                __TIMESTAMP();printf("Setting Audio Mode STEREO with persistent value : %d \r\n",param->toPersist);
+                INT_INFO("Setting Audio Mode STEREO with persistent value : %d \r\n",param->toPersist);
 
                 if (_APortType == dsAUDIOPORT_TYPE_HDMI)
                 {
@@ -2551,7 +2551,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
             }
             else if(param->mode == dsAUDIO_STEREO_SURROUND)
             {
-                __TIMESTAMP();printf("Setting Audio Mode SURROUND with persistent value %d \r\n",param->toPersist);
+                INT_INFO("Setting Audio Mode SURROUND with persistent value %d \r\n",param->toPersist);
 
                 if (_APortType == dsAUDIOPORT_TYPE_HDMI)
                 {
@@ -2581,7 +2581,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
             }
             else if(param->mode == dsAUDIO_STEREO_DD)
             {
-                __TIMESTAMP();printf("Setting Audio Mode Dolby Digital with persistent value %d \r\n",param->toPersist);
+                INT_INFO("Setting Audio Mode Dolby Digital with persistent value %d \r\n",param->toPersist);
 
                 if (_APortType == dsAUDIOPORT_TYPE_HDMI)
                 {
@@ -2596,7 +2596,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
             }
             else if(param->mode == dsAUDIO_STEREO_DDPLUS)
             {
-                __TIMESTAMP();printf("Setting Audio Mode Dolby Digital Plus with persistent value %d \r\n",param->toPersist);
+                INT_INFO("Setting Audio Mode Dolby Digital Plus with persistent value %d \r\n",param->toPersist);
 
                 if (_APortType == dsAUDIOPORT_TYPE_HDMI)
                 {
@@ -2611,7 +2611,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
             }
             else if(param->mode == dsAUDIO_STEREO_PASSTHRU)
             {
-                __TIMESTAMP();printf("Setting Audio Mode PASSTHRU with persistent value %d \r\n",param->toPersist);
+                INT_INFO("Setting Audio Mode PASSTHRU with persistent value %d \r\n",param->toPersist);
 
                 if (_APortType == dsAUDIOPORT_TYPE_HDMI)
                 {
@@ -2643,7 +2643,7 @@ IARM_Result_t _dsSetStereoMode(void *arg)
         }
         catch(...)
         {
-            printf("Error in Setting audio mode... \r\n");
+            INT_INFO("Error in Setting audio mode... \r\n");
         }
 
     }
@@ -2681,7 +2681,7 @@ IARM_Result_t _dsSetStereoAuto(void *arg)
 
     if(param == NULL)
     {
-	printf("Param is  null\r\n");
+	INT_DEBUG("Param is  null\r\n");
     }
 
     dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
@@ -2713,15 +2713,15 @@ IARM_Result_t _dsSetStereoAuto(void *arg)
             if (dllib) {
                 func = (dsSetStereoAuto_t) dlsym(dllib, "dsSetStereoAuto");
                 if (func) {
-                    printf("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
+                    INT_DEBUG("dsSetStereoAuto_t(int, int *) is defined and loaded\r\n");
                 }
                 else {
-                    printf("dsSetStereoAuto_t(int, int *) is not defined\r\n");
+                    INT_INFO("dsSetStereoAuto_t(int, int *) is not defined\r\n");
                 }
                 dlclose(dllib);
             }
             else {
-                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
         }
 
@@ -2749,11 +2749,11 @@ IARM_Result_t _dsSetAudioDucking(void *arg)
     bool portEnabled = false;
     dsAudioSetDuckingParam_t *param = (dsAudioSetDuckingParam_t *)arg;
     IARM_Bus_DSMgr_EventData_t eventData;
-    printf("%s action : %d type :%d val :%d m_volumeLevel:%f \n",__FUNCTION__,param->action,param->type,param->level,m_volumeLevel );
+    INT_DEBUG("%s action : %d type :%d val :%d m_volumeLevel:%f \n",__FUNCTION__,param->action,param->type,param->level,m_volumeLevel );
 
     dsError_t ret = dsIsAudioPortEnabled(param->handle, &portEnabled);
     if (ret != dsERR_NONE) {
-        printf("%s failed dsIsAudioPortEnabled\n",__FUNCTION__);
+        INT_INFO("%s failed dsIsAudioPortEnabled\n",__FUNCTION__);
     }
 
     if(param->action == dsAUDIO_DUCKINGACTION_START)
@@ -2783,13 +2783,13 @@ IARM_Result_t _dsSetAudioDucking(void *arg)
 
     if(m_MuteStatus || !portEnabled)
     {
-        printf("%s mute on/port disabled so ignore the duckig request\n",__FUNCTION__);
+        INT_INFO("%s mute on/port disabled so ignore the duckig request\n",__FUNCTION__);
         m_volumeDuckingLevel = volume;
         IARM_BUS_Unlock(lock);
         return IARM_RESULT_SUCCESS;
     }
 
-    printf(":%s adjusted volume volume :%d m_volumeDuckingLevel :%d\n",__FUNCTION__,volume,m_volumeDuckingLevel );
+    INT_DEBUG(":%s adjusted volume volume :%d m_volumeDuckingLevel :%d\n",__FUNCTION__,volume,m_volumeDuckingLevel );
 
     // apply volume to hal layer
     dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
@@ -2799,15 +2799,15 @@ IARM_Result_t _dsSetAudioDucking(void *arg)
         if (dllib) {
             dsSetAudioLevelFunc = (dsSetAudioLevel_t) dlsym(dllib, "dsSetAudioLevel");
             if (dsSetAudioLevelFunc) {
-                printf("dsSetAudioLevel_t(int, float ) is defined and loaded \r\n");
+                INT_DEBUG("dsSetAudioLevel_t(int, float ) is defined and loaded \r\n");
 	    }
             else {
-                printf("dsSetAudioLevel_t(int, float ) is not defined \r\n");
+                INT_INFO("dsSetAudioLevel_t(int, float ) is not defined \r\n");
 	    }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed \r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed \r\n", RDK_DSHAL_NAME);
 	}
     }
     if (dsSetAudioLevelFunc != 0 )
@@ -2827,17 +2827,17 @@ IARM_Result_t _dsSetAudioDucking(void *arg)
         else if (_APortType == dsAUDIOPORT_TYPE_HDMI) {
                 mode = _srv_HDMI_Audiomode;
         }
-        printf("The Port type is :%d  Audio Settings Mode is %d \r\n",_APortType, mode);
+        INT_DEBUG("The Port type is :%d  Audio Settings Mode is %d \r\n",_APortType, mode);
 
         if(mode == dsAUDIO_STEREO_PASSTHRU && volume != 100)
         {
             eventData.data.AudioLevelInfo.level = 0;
-            printf(" IARM_BUS_DSMGR_EVENT_AUDIO_LEVEL_CHANGED PASSTHRU mode volume:%d \n",eventData.data.AudioLevelInfo.level);
+            INT_DEBUG(" IARM_BUS_DSMGR_EVENT_AUDIO_LEVEL_CHANGED PASSTHRU mode volume:%d \n",eventData.data.AudioLevelInfo.level);
         }
         else
         {
             eventData.data.AudioLevelInfo.level = volume;
-            printf(" IARM_BUS_DSMGR_EVENT_AUDIO_LEVEL_CHANGED  volume:%d \n ",eventData.data.AudioLevelInfo.level);
+            INT_DEBUG(" IARM_BUS_DSMGR_EVENT_AUDIO_LEVEL_CHANGED  volume:%d \n ",eventData.data.AudioLevelInfo.level);
         }
         IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,(IARM_EventId_t)IARM_BUS_DSMGR_EVENT_AUDIO_LEVEL_CHANGED,(void *)&eventData, sizeof(eventData));
     }
@@ -2863,15 +2863,15 @@ IARM_Result_t _dsGetAudioGain(void *arg)
         if (dllib) {
             func = (dsGetAudioGain_t) dlsym(dllib, "dsGetAudioGain");
             if (func) {
-                printf("dsGetAudioGain_t(int, float *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioGain_t(int, float *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioGain_t(int, float *) is not defined\r\n");
+                INT_INFO("dsGetAudioGain_t(int, float *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2907,15 +2907,15 @@ IARM_Result_t _dsGetAudioLevel(void *arg)
         if (dllib) {
             dsGetAudioLevelfunc = (dsGetAudioLevel_t) dlsym(dllib, "dsGetAudioLevel");
             if (dsGetAudioLevelfunc) {
-                printf("dsGetAudioLevel_t(int, float *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioLevel_t(int, float *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioLevel_t(int, float *) is not defined\r\n");
+                INT_INFO("dsGetAudioLevel_t(int, float *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2953,15 +2953,15 @@ IARM_Result_t _dsSetAudioGain(void *arg)
         if (dllib) {
             func = (dsSetAudioGain_t) dlsym(dllib, "dsSetAudioGain");
             if (func) {
-                printf("dsSetAudioGain_t(int, float ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioGain_t(int, float ) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioGain_t(int, float ) is not defined\r\n");
+                INT_INFO("dsSetAudioGain_t(int, float ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -2976,15 +2976,15 @@ IARM_Result_t _dsSetAudioGain(void *arg)
             dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
             switch(_APortType) {
                 case dsAUDIOPORT_TYPE_SPDIF:
-                    printf("%s: port: %s , persist audio gain: %f\n",__func__,"SPDIF0", param->gain);
+                    INT_INFO("%s: port: %s , persist audio gain: %f\n",__func__,"SPDIF0", param->gain);
                     device::HostPersistence::getInstance().persistHostProperty("SPDIF0.audio.Gain",_AudioGain);
                     break;
                 case dsAUDIOPORT_TYPE_HDMI:
-                    printf("%s: port: %s , persist audio gain: %f\n",__func__,"HDMI0", param->gain);
+                    INT_INFO("%s: port: %s , persist audio gain: %f\n",__func__,"HDMI0", param->gain);
                     device::HostPersistence::getInstance().persistHostProperty("HDMI0.audio.Gain",_AudioGain);
                     break;
                 case dsAUDIOPORT_TYPE_SPEAKER:
-                    printf("%s: port: %s , persist audio gain: %f\n",__func__,"SPEAKER0", param->gain);
+                    INT_INFO("%s: port: %s , persist audio gain: %f\n",__func__,"SPEAKER0", param->gain);
                     device::HostPersistence::getInstance().persistHostProperty("SPEAKER0.audio.Gain",_AudioGain);
                     break;
                 default:
@@ -3016,16 +3016,16 @@ IARM_Result_t _dsSetAudioLevel(void *arg)
         if (dllib) {
             dsSetAudioLevelFunc = (dsSetAudioLevel_t) dlsym(dllib, "dsSetAudioLevel");
             if (dsSetAudioLevelFunc) {
-                printf("dsSetAudioLevel_t(int, float ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioLevel_t(int, float ) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioLevel_t(int, float ) is not defined\r\n");
+                INT_INFO("dsSetAudioLevel_t(int, float ) is not defined\r\n");
                 return IARM_RESULT_INVALID_STATE;
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3035,23 +3035,23 @@ IARM_Result_t _dsSetAudioLevel(void *arg)
         dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
         if(_APortType == dsAUDIOPORT_TYPE_SPEAKER)
         {
-            printf("_dsSetAudioLevel param->level :%f m_isDuckingInProgress :%d  \n",param->level,m_isDuckingInProgress);
+            INT_DEBUG("_dsSetAudioLevel param->level :%f m_isDuckingInProgress :%d  \n",param->level,m_isDuckingInProgress);
             float currlevel = 0;
             if (dsGetAudioLevelfunc == 0) {
                 void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
                 if (dllib) {
                     dsGetAudioLevelfunc = (dsGetAudioLevel_t) dlsym(dllib, "dsGetAudioLevel");
                     if (dsGetAudioLevelfunc) {
-                        printf("dsGetAudioLevel_t(int, float *) is defined and loaded\r\n");
+                        INT_DEBUG("dsGetAudioLevel_t(int, float *) is defined and loaded\r\n");
                     }
                     else {
-                        printf("dsGetAudioLevel_t(int, float *) is not defined\r\n");
+                        INT_INFO("dsGetAudioLevel_t(int, float *) is not defined\r\n");
                         return IARM_RESULT_INVALID_STATE;
                     }
                     dlclose(dllib);
                 } 
                 else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                 }
             }
 
@@ -3118,7 +3118,7 @@ IARM_Result_t _dsSetAudioLevel(void *arg)
                   	pthread_mutex_lock(&audioLevelMutex);
 			audioLevel_timer_set = true;
                   	if(pthread_cond_signal(&audioLevelTimerCV) != 0){
-                        	printf("Error in signalling pthread CV\n");
+                        	INT_INFO("Error in signalling pthread CV\n");
                         }
                   	pthread_mutex_unlock(&audioLevelMutex);
                 }
@@ -3150,16 +3150,16 @@ static IARM_Result_t setAudioDuckingAudioLevel(intptr_t handle)
          if (dllib) {
              dsSetAudioLevelFunc = (dsSetAudioLevel_t) dlsym(dllib, "dsSetAudioLevel");
              if (dsSetAudioLevelFunc) {
-                printf("dsSetAudioLevel_t(int, float ) is defined and loaded \r\n");
+                INT_DEBUG("dsSetAudioLevel_t(int, float ) is defined and loaded \r\n");
              }
              else {
-                printf("dsSetAudioLevel_t(int, float ) is not defined \r\n");
+                INT_INFO("dsSetAudioLevel_t(int, float ) is not defined \r\n");
                 return IARM_RESULT_INVALID_STATE;
              }
              dlclose(dllib);
          }
          else {
-             printf("Opening RDK_DSHAL_NAME [%s] failed \r\n", RDK_DSHAL_NAME);
+             INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed \r\n", RDK_DSHAL_NAME);
          }
     } else {
          dsSetAudioLevelFunc(handle, volume);
@@ -3193,19 +3193,19 @@ IARM_Result_t _dsSetAudioMute(void *arg)
             std::string _mute = param->mute ? "TRUE" : "FALSE";
             switch(_APortType) {
                 case dsAUDIOPORT_TYPE_SPDIF:
-                    printf("%s: port: %s , persist audio mute: %s\n",__func__,"SPDIF0", param->mute ? "TRUE" : "FALSE");
+                    INT_DEBUG("%s: port: %s , persist audio mute: %s\n",__func__,"SPDIF0", param->mute ? "TRUE" : "FALSE");
                     device::HostPersistence::getInstance().persistHostProperty("SPDIF0.audio.mute", _mute);
                     break;
                 case dsAUDIOPORT_TYPE_HDMI:
-                    printf("%s: port: %s , persist audio mute: %s\n",__func__,"HDMI0", param->mute ? "TRUE" : "FALSE");
+                    INT_DEBUG("%s: port: %s , persist audio mute: %s\n",__func__,"HDMI0", param->mute ? "TRUE" : "FALSE");
                     device::HostPersistence::getInstance().persistHostProperty("HDMI0.audio.mute", _mute);
                     break;
                 case dsAUDIOPORT_TYPE_SPEAKER:
-                    printf("%s: port: %s , persist audio mute: %s\n",__func__,"SPEAKER0", param->mute ? "TRUE" : "FALSE");
+                    INT_DEBUG("%s: port: %s , persist audio mute: %s\n",__func__,"SPEAKER0", param->mute ? "TRUE" : "FALSE");
                     device::HostPersistence::getInstance().persistHostProperty("SPEAKER0.audio.mute", _mute);
                     break;
                 case dsAUDIOPORT_TYPE_HEADPHONE:
-                    printf("%s: port: %s , persist audio mute: %s\n",__func__,"HEADPHONE0", param->mute ? "TRUE" : "FALSE");
+                    INT_DEBUG("%s: port: %s , persist audio mute: %s\n",__func__,"HEADPHONE0", param->mute ? "TRUE" : "FALSE");
                     device::HostPersistence::getInstance().persistHostProperty("HEADPHONE0.audio.mute", _mute);
                     break;
                 default:
@@ -3259,13 +3259,13 @@ IARM_Result_t _dsIsAudioMute(void *arg)
             _mute = device::HostPersistence::getInstance().getProperty(isMuteKey);
         }
         catch(...) {
-            printf("%s : Exception in getting the %s from persistence storage\n", __FUNCTION__, isMuteKey.c_str());
+            INT_INFO("%s : Exception in getting the %s from persistence storage\n", __FUNCTION__, isMuteKey.c_str());
             _mute = "FALSE";
         }
         if ("TRUE" == _mute) {
             param->mute = true;
         }
-        printf("%s: persist value:%s for :%s\n", __FUNCTION__, _mute.c_str(), isMuteKey.c_str());
+        INT_DEBUG("%s: persist value:%s for :%s\n", __FUNCTION__, _mute.c_str(), isMuteKey.c_str());
 #endif //DS_AUDIO_SETTINGS_PERSISTENCE end
 
         result = IARM_RESULT_SUCCESS;
@@ -3293,7 +3293,7 @@ IARM_Result_t _dsIsAudioPortEnabled(void *arg)
         param->enabled = enabled;
         result = IARM_RESULT_SUCCESS;
     }
-    printf("%s : returned ret: %04x enabled: %s\n", __FUNCTION__, ret, param->enabled? "TRUE":"FALSE");
+    INT_DEBUG("%s : returned ret: %04x enabled: %s\n", __FUNCTION__, ret, param->enabled? "TRUE":"FALSE");
 
     IARM_BUS_Unlock(lock);
 
@@ -3334,15 +3334,15 @@ IARM_Result_t _dsEnableAudioPort(void *arg)
     ret = dsIsAudioPortEnabled (param->handle, &bAudioPortEnableVerify);
     if(dsERR_NONE == ret) {
         if (bAudioPortEnableVerify != param->enabled) {
-            printf("%s : %s Audio port status verification failed. param->enabled: %d bAudioPortEnableVerify:%d\n", 
+            INT_DEBUG("%s : %s Audio port status verification failed. param->enabled: %d bAudioPortEnableVerify:%d\n", 
                     __FUNCTION__, isEnabledAudioPortKey.c_str(), param->enabled, bAudioPortEnableVerify);
         }
         else {
-            printf("%s : %s Audio port status verification passed. status %d\n", __FUNCTION__, isEnabledAudioPortKey.c_str(), param->enabled); 
+            INT_DEBUG("%s : %s Audio port status verification passed. status %d\n", __FUNCTION__, isEnabledAudioPortKey.c_str(), param->enabled); 
         }
     }
     else {
-        printf("%s : %s Audio port status:%s verification step: dsIsAudioPortEnabled call failed\n", 
+        INT_INFO("%s : %s Audio port status:%s verification step: dsIsAudioPortEnabled call failed\n", 
                __FUNCTION__, isEnabledAudioPortKey.c_str(), param->enabled? "TRUE":"FALSE");
     }
  
@@ -3373,7 +3373,7 @@ IARM_Result_t _dsGetEnablePersist(void *arg)
     }
     catch(...) {
         try {
-            printf("Init: %s : %s port enable settings not found in persistence store. Try system default\n",__FUNCTION__, isEnabledAudioPortKey.c_str());
+            INT_DEBUG("Init: %s : %s port enable settings not found in persistence store. Try system default\n",__FUNCTION__, isEnabledAudioPortKey.c_str());
             _AudioPortEnable = device::HostPersistence::getInstance().getDefaultProperty(isEnabledAudioPortKey);
         }
         catch(...) {
@@ -3382,11 +3382,11 @@ IARM_Result_t _dsGetEnablePersist(void *arg)
         }
     }
     if ("FALSE" == _AudioPortEnable) { 
-        printf("%s: persist dsEnableAudioPort value: _AudioPortEnable:%s:\n", __FUNCTION__, _AudioPortEnable.c_str());  
+       INT_DEBUG("%s: persist dsEnableAudioPort value: _AudioPortEnable:%s:\n", __FUNCTION__, _AudioPortEnable.c_str());  
         enabled = false;
     }
     else {
-        printf("%s: persist dsEnableAudioPort value: _AudioPortEnable:%s:\n", __FUNCTION__, _AudioPortEnable.c_str());  
+        INT_DEBUG("%s: persist dsEnableAudioPort value: _AudioPortEnable:%s:\n", __FUNCTION__, _AudioPortEnable.c_str());  
         enabled = true;
     }
 
@@ -3394,7 +3394,7 @@ IARM_Result_t _dsGetEnablePersist(void *arg)
     
     param->enabled = enabled;
     result = IARM_RESULT_SUCCESS;
-    printf("%s: persist dsEnableAudioPort value: %s for the port %s AudioPortEnable: %s result:%d \n", 
+    INT_INFO("%s: persist dsEnableAudioPort value: %s for the port %s AudioPortEnable: %s result:%d \n", 
            __FUNCTION__, param->enabled? "TRUE":"FALSE", isEnabledAudioPortKey.c_str(), _AudioPortEnable.c_str(), result);
 
     IARM_BUS_Unlock(lock);
@@ -3418,7 +3418,7 @@ IARM_Result_t _dsSetEnablePersist(void *arg)
     isEnabledAudioPortKey.append (param->portName);
     isEnabledAudioPortKey.append (".isEnabled");
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-    printf("%s: persist dsEnableAudioPort value: %s for the port %s\n", __FUNCTION__, param->enabled? "TRUE":"FALSE", isEnabledAudioPortKey.c_str());
+    INT_DEBUG("%s: persist dsEnableAudioPort value: %s for the port %s\n", __FUNCTION__, param->enabled? "TRUE":"FALSE", isEnabledAudioPortKey.c_str());
     device::HostPersistence::getInstance().persistHostProperty(isEnabledAudioPortKey.c_str(), param->enabled? ("TRUE"):("FALSE"));
 #endif //DS_AUDIO_SETTINGS_PERSISTENCE end
  
@@ -3440,7 +3440,7 @@ IARM_Result_t _dsAudioPortTerm(void *arg)
     {
         dsError_t ret = dsAudioPortTerm();
         if(ret != dsERR_NONE) {
-            printf("_dsAudioPortTerm is not success\r\n");
+            INT_INFO("_dsAudioPortTerm is not success\r\n");
         }
     }
 
@@ -3463,15 +3463,15 @@ IARM_Result_t _dsGetAudioFormat(void *arg)
         if (dllib) {
             func = (dsGetAudioFormat_t) dlsym(dllib, "dsGetAudioFormat");
             if (func) {
-                printf("dsGetAudioFormat_t(int, dsAudioFormat_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioFormat_t(int, dsAudioFormat_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioFormat_t(int, dsAudioFormat_t *) is not defined\r\n");
+                INT_INFO("dsGetAudioFormat_t(int, dsAudioFormat_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3517,7 +3517,7 @@ IARM_Result_t _dsGetEncoding(void *arg)
         param->encoding = _encoding;
 
 
-     __TIMESTAMP();printf("param->encoding = %d\r\n",_encoding);
+     INT_DEBUG("param->encoding = %d\r\n",_encoding);
     
     }
 
@@ -3542,7 +3542,7 @@ static dsAudioPortType_t _GetAudioPortType(intptr_t handle)
             }
         }
     }
-    __TIMESTAMP();printf("Error: The Requested Audio Port is not part of Platform Port Configuration \r\n");
+    INT_INFO("Error: The Requested Audio Port is not part of Platform Port Configuration \r\n");
     return dsAUDIOPORT_TYPE_MAX;
 }
 
@@ -3568,15 +3568,15 @@ IARM_Result_t _dsIsAudioMSDecode(void *arg)
         if (dllib) {
             func = (dsIsAudioMSDecode_t) dlsym(dllib, "dsIsAudioMSDecode");
             if (func) {
-                __TIMESTAMP();printf("dsIsAudioMSDecode(int, bool*) is defined and loaded\r\n");
+                INT_DEBUG("dsIsAudioMSDecode(int, bool*) is defined and loaded\r\n");
             }   
             else {
-                __TIMESTAMP();printf("dsIsAudioMSDecode(int, bool*) is not defined\r\n");
+                INT_INFO("dsIsAudioMSDecode(int, bool*) is not defined\r\n");
             }   
             dlclose(dllib);
         }   
         else {
-            __TIMESTAMP();printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }   
     }   
 
@@ -3618,15 +3618,15 @@ IARM_Result_t _dsIsAudioMS12Decode(void *arg)
         if (dllib) {
             func = (dsIsAudioMS12Decode_t) dlsym(dllib, "dsIsAudioMS12Decode");
             if (func) {
-                __TIMESTAMP();printf("dsIsAudioMS12Decode(int, bool*) is defined and loaded\r\n");
+                INT_DEBUG("dsIsAudioMS12Decode(int, bool*) is defined and loaded\r\n");
             }   
             else {
-                __TIMESTAMP();printf("dsIsAudioMS12Decode(int, bool*) is not defined\r\n");
+                INT_INFO("dsIsAudioMS12Decode(int, bool*) is not defined\r\n");
             }   
             dlclose(dllib);
         }   
         else {
-            __TIMESTAMP();printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }   
     }   
 
@@ -3664,15 +3664,15 @@ IARM_Result_t _dsSetAudioDelay(void *arg)
         if (dllib) {
             func = (dsSetAudioDelay_t) dlsym(dllib, "dsSetAudioDelay");
             if (func) {
-                printf("dsSetAudioDelay_t(int, uint32_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioDelay_t(int, uint32_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioDelay_t(int, uint32_t) is not defined\r\n");
+                INT_INFO("dsSetAudioDelay_t(int, uint32_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3682,7 +3682,7 @@ IARM_Result_t _dsSetAudioDelay(void *arg)
     {
         if (func(param->handle, param->audioDelayMs) != dsERR_NONE)
         {
-            __TIMESTAMP();printf("%s: (SERVER) Unable to set audiodelay\n", __FUNCTION__);
+            INT_INFO("%s: (SERVER) Unable to set audiodelay\n", __FUNCTION__);
             result = IARM_RESULT_INVALID_STATE;
         }
 
@@ -3691,23 +3691,23 @@ IARM_Result_t _dsSetAudioDelay(void *arg)
         dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
         switch(_APortType) {
             case dsAUDIOPORT_TYPE_SPDIF:
-                printf("%s: port: %s , persist audio delay: %d\n",__func__,"SPDIF0", param->audioDelayMs);
+                INT_DEBUG("%s: port: %s , persist audio delay: %d\n",__func__,"SPDIF0", param->audioDelayMs);
                 device::HostPersistence::getInstance().persistHostProperty("SPDIF0.audio.Delay",_AudioDelay);
                 break;
             case dsAUDIOPORT_TYPE_HDMI:
-                printf("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI0", param->audioDelayMs);
+                INT_DEBUG("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI0", param->audioDelayMs);
                 device::HostPersistence::getInstance().persistHostProperty("HDMI0.audio.Delay",_AudioDelay);
                 break;
             case dsAUDIOPORT_TYPE_SPEAKER:
-                printf("%s: port: %s , persist audio delay: %d\n",__func__,"SPEAKER0", param->audioDelayMs);
+                INT_DEBUG("%s: port: %s , persist audio delay: %d\n",__func__,"SPEAKER0", param->audioDelayMs);
                 device::HostPersistence::getInstance().persistHostProperty("SPEAKER0.audio.Delay",_AudioDelay);
                 break;
             case dsAUDIOPORT_TYPE_HDMI_ARC:
-                printf("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI_ARC0", param->audioDelayMs);
+                INT_DEBUG("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI_ARC0", param->audioDelayMs);
                 device::HostPersistence::getInstance().persistHostProperty("HDMI_ARC0.audio.Delay",_AudioDelay);
                 break;
             default:
-                printf("%s: port: UNKNOWN , persist audio delay: %d : NOT SET\n",__func__, param->audioDelayMs);
+                INT_DEBUG("%s: port: UNKNOWN , persist audio delay: %d : NOT SET\n",__func__, param->audioDelayMs);
                 break;
         }
 #endif
@@ -3738,15 +3738,15 @@ IARM_Result_t _dsGetAudioDelay(void *arg)
         if (dllib) {
             func = (dsGetAudioDelay_t) dlsym(dllib, "dsGetAudioDelay");
             if (func) {
-                printf("dsGetAudioDelay_t(int, uint32_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioDelay_t(int, uint32_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioDelay_t(int, uint32_t*) is not defined\r\n");
+                INT_INFO("dsGetAudioDelay_t(int, uint32_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3784,15 +3784,15 @@ IARM_Result_t _dsSetAudioDelayOffset(void *arg)
         if (dllib) {
             func = (dsSetAudioDelayOffset_t) dlsym(dllib, "dsSetAudioDelayOffset");
             if (func) {
-                printf("dsSetAudioDelayOffset_t(int, uint32_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioDelayOffset_t(int, uint32_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioDelayOffset_t(int, uint32_t) is not defined\r\n");
+                INT_INFO("dsSetAudioDelayOffset_t(int, uint32_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3802,7 +3802,7 @@ IARM_Result_t _dsSetAudioDelayOffset(void *arg)
     {
         if (func(param->handle, param->audioDelayOffsetMs) != dsERR_NONE)
         {
-            __TIMESTAMP();printf("%s: (SERVER) Unable to set audiodelay offset\n", __FUNCTION__);
+            INT_INFO("%s: (SERVER) Unable to set audiodelay offset\n", __FUNCTION__);
             result = IARM_RESULT_INVALID_STATE;
         }
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
@@ -3810,19 +3810,19 @@ IARM_Result_t _dsSetAudioDelayOffset(void *arg)
         dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
         switch(_APortType) {
             case dsAUDIOPORT_TYPE_SPDIF:
-                printf("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"SPDIF0", param->audioDelayOffsetMs);
+                INT_DEBUG("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"SPDIF0", param->audioDelayOffsetMs);
                 device::HostPersistence::getInstance().persistHostProperty("SPDIF0.audio.DelayOffset",_AudioDelayOffset);
                 break;
             case dsAUDIOPORT_TYPE_HDMI:
-                printf("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"HDMI0", param->audioDelayOffsetMs);
+                INT_DEBUG("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"HDMI0", param->audioDelayOffsetMs);
                 device::HostPersistence::getInstance().persistHostProperty("HDMI0.audio.DelayOffset",_AudioDelayOffset);
                 break;
             case dsAUDIOPORT_TYPE_SPEAKER:
-                printf("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"SPEAKER0", param->audioDelayOffsetMs);
+                INT_DEBUG("%s: port: %s , persist audio delay offset ms: %d\n",__func__,"SPEAKER0", param->audioDelayOffsetMs);
                 device::HostPersistence::getInstance().persistHostProperty("SPEAKER0.audio.DelayOffset",_AudioDelayOffset);
                 break;
 	    case dsAUDIOPORT_TYPE_HDMI_ARC:
-                printf("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI_ARC0", param->audioDelayOffsetMs);
+                INT_DEBUG("%s: port: %s , persist audio delay: %d\n",__func__,"HDMI_ARC0", param->audioDelayOffsetMs);
                 device::HostPersistence::getInstance().persistHostProperty("HDMI_ARC0.audio.DelayOffset",_AudioDelayOffset);
                 break;	
             default:
@@ -3856,15 +3856,15 @@ IARM_Result_t _dsGetAudioDelayOffset(void *arg)
         if (dllib) {
             func = (dsGetAudioDelayOffset_t) dlsym(dllib, "dsGetAudioDelayOffset");
             if (func) {
-                printf("dsGetAudioDelayOffset_t(int, uint32_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioDelayOffset_t(int, uint32_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioDelayOffset_t(int, uint32_t*) is not defined\r\n");
+                INT_INFO("dsGetAudioDelayOffset_t(int, uint32_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3902,15 +3902,15 @@ IARM_Result_t _dsSetAudioAtmosOutputMode(void *arg)
         if (dllib) {
             func = (dsSetAudioAtmosOutputMode_t) dlsym(dllib, "dsSetAudioAtmosOutputMode");
             if (func) {
-                printf("dsSetAudioAtmosOutputMode_t (intptr_t handle, bool enable ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioAtmosOutputMode_t (intptr_t handle, bool enable ) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioAtmosOutputMode_t (intptr_t handle, bool enable) is not defined\r\n");
+                INT_INFO("dsSetAudioAtmosOutputMode_t (intptr_t handle, bool enable) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3944,15 +3944,15 @@ IARM_Result_t _dsGetSinkDeviceAtmosCapability(void *arg)
         if (dllib) {
             func = (dsGetSinkDeviceAtmosCapability_t) dlsym(dllib, "dsGetSinkDeviceAtmosCapability");
             if (func) {
-                printf("dsGetSinkDeviceAtmosCapability_t (intptr_t handle, dsATMOSCapability_t *capability ) is defined and loaded\r\n");
+                INT_DEBUG("dsGetSinkDeviceAtmosCapability_t (intptr_t handle, dsATMOSCapability_t *capability ) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSinkDeviceAtmosCapability_t (intptr_t handle, dsATMOSCapability_t *capability ) is not defined\r\n");
+                INT_INFO("dsGetSinkDeviceAtmosCapability_t (intptr_t handle, dsATMOSCapability_t *capability ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -3991,15 +3991,15 @@ IARM_Result_t _dsSetAudioCompression(void *arg)
         if (dllib) {
             func = (dsSetAudioCompression_t) dlsym(dllib, "dsSetAudioCompression");
             if (func) {
-                printf("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAudioCompression_t(int, int ) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetAudioCompression_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetAudioCompression_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4011,7 +4011,7 @@ IARM_Result_t _dsSetAudioCompression(void *arg)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _Compression = std::to_string(param->compression);
-            printf("%s: persist audio compression: %d\n",__func__, param->compression);
+            INT_DEBUG("%s: persist audio compression: %d\n",__func__, param->compression);
             device::HostPersistence::getInstance().persistHostProperty("audio.Compression",_Compression);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4039,15 +4039,15 @@ IARM_Result_t _dsGetAudioCompression(void *arg)
         if (dllib) {
             func = (dsGetAudioCompression_t) dlsym(dllib, "dsGetAudioCompression");
             if (func) {
-                printf("dsGetAudioCompression_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioCompression_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioCompression_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetAudioCompression_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4095,15 +4095,15 @@ static IARM_Result_t _setDialogEnhancement(intptr_t handle, int enhancerLevel)
         if (dllib) {
             func = (dsSetDialogEnhancement_t) dlsym(dllib, "dsSetDialogEnhancement");
             if (func) {
-                printf("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
+                INT_INFO("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4114,7 +4114,7 @@ static IARM_Result_t _setDialogEnhancement(intptr_t handle, int enhancerLevel)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _EnhancerLevel = std::to_string(enhancerLevel);
-            printf("%s: persist enhancer level: %d\n",__func__, enhancerLevel);
+            INT_DEBUG("%s: persist enhancer level: %d\n",__func__, enhancerLevel);
             device::HostPersistence::getInstance().persistHostProperty(_Property ,_EnhancerLevel);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4141,15 +4141,15 @@ IARM_Result_t _dsGetDialogEnhancement(void *arg)
         if (dllib) {
             func = (dsGetDialogEnhancement_t) dlsym(dllib, "dsGetDialogEnhancement");
             if (func) {
-                printf("dsGetDialogEnhancement_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetDialogEnhancement_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetDialogEnhancement_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetDialogEnhancement_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4188,15 +4188,15 @@ IARM_Result_t _dsSetDolbyVolumeMode(void *arg)
         if (dllib) {
             func = (dsSetDolbyVolumeMode_t) dlsym(dllib, "dsSetDolbyVolumeMode");
             if (func) {
-                printf("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsSetDolbyVolumeMode_t(int, bool) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
+                INT_INFO("dsSetDolbyVolumeMode_t(int, bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4207,7 +4207,7 @@ IARM_Result_t _dsSetDolbyVolumeMode(void *arg)
         if (func(param->handle, param->enable) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist dolby volume mode: %s\n",__func__, param->enable ? "TRUE":"FALSE");
+            INT_DEBUG("%s: persist dolby volume mode: %s\n",__func__, param->enable ? "TRUE":"FALSE");
             device::HostPersistence::getInstance().persistHostProperty("audio.DolbyVolumeMode",param->enable ? "TRUE":"FALSE");
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4235,15 +4235,15 @@ IARM_Result_t _dsGetDolbyVolumeMode(void *arg)
         if (dllib) {
             func = (dsGetDolbyVolumeMode_t) dlsym(dllib, "dsGetDolbyVolumeMode");
             if (func) {
-                printf("dsGetDolbyVolumeMode_t(int, bool *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetDolbyVolumeMode_t(int, bool *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetDolbyVolumeMode_t(int, bool *) is not defined\r\n");
+                INT_INFO("dsGetDolbyVolumeMode_t(int, bool *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4281,15 +4281,15 @@ IARM_Result_t _dsSetIntelligentEqualizerMode(void *arg)
         if (dllib) {
             func = (dsSetIntelligentEqualizerMode_t) dlsym(dllib, "dsSetIntelligentEqualizerMode");
             if (func) {
-                printf("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetIntelligentEqualizerMode_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetIntelligentEqualizerMode_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4301,7 +4301,7 @@ IARM_Result_t _dsSetIntelligentEqualizerMode(void *arg)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _IntelligentEQ = std::to_string(param->mode);
-            printf("%s: persist intelligent equalizer value: %d\n",__func__, param->mode);
+            INT_INFO("%s: persist intelligent equalizer value: %d\n",__func__, param->mode);
             device::HostPersistence::getInstance().persistHostProperty("audio.IntelligentEQ",_IntelligentEQ);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4330,15 +4330,15 @@ IARM_Result_t _dsGetIntelligentEqualizerMode(void *arg)
         if (dllib) {
             func = (dsGetIntelligentEqualizerMode_t) dlsym(dllib, "dsGetIntelligentEqualizerMode");
             if (func) {
-                printf("dsGetIntelligentEqualizerMode_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetIntelligentEqualizerMode_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetIntelligentEqualizerMode_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetIntelligentEqualizerMode_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4377,15 +4377,15 @@ IARM_Result_t _dsGetVolumeLeveller(void *arg)
         if (dllib) {
             func = (dsGetVolumeLeveller_t) dlsym(dllib, "dsGetVolumeLeveller");
             if (func) {
-                printf("dsGetVolumeLeveller_t(int, dsVolumeLeveller_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetVolumeLeveller_t(int, dsVolumeLeveller_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetVolumeLeveller_t(int, dsVolumeLeveller_t *) is not defined\r\n");
+                INT_INFO("dsGetVolumeLeveller_t(int, dsVolumeLeveller_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4439,15 +4439,15 @@ static IARM_Result_t _setVolumeLeveller(intptr_t handle, int volLevellerMode, in
         if (dllib) {
             func = (dsSetVolumeLeveller_t) dlsym(dllib, "dsSetVolumeLeveller");
             if (func) {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
+                INT_INFO("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4465,12 +4465,12 @@ static IARM_Result_t _setVolumeLeveller(intptr_t handle, int volLevellerMode, in
             std::string _PropertyMode = _dsGetCurrentProfileProperty("VolumeLeveller.mode");
             std::string _Propertylevel = _dsGetCurrentProfileProperty("VolumeLeveller.level");
             std::string _mode = std::to_string(param.volLeveller.mode);
-            printf("%s: persist volume leveller mode: %d\n",__func__, param.volLeveller.mode);
+            INT_DEBUG("%s: persist volume leveller mode: %d\n",__func__, param.volLeveller.mode);
             device::HostPersistence::getInstance().persistHostProperty(_PropertyMode,_mode);
 
 	    if((param.volLeveller.mode == 0) || (param.volLeveller.mode == 1)) {
                 std::string _level = std::to_string(param.volLeveller.level);
-                printf("%s: persist volume leveller value: %d\n",__func__, param.volLeveller.level);
+                INT_DEBUG("%s: persist volume leveller value: %d\n",__func__, param.volLeveller.level);
                 device::HostPersistence::getInstance().persistHostProperty(_Propertylevel,_level);
 	    }
 #endif
@@ -4499,15 +4499,15 @@ IARM_Result_t _dsGetBassEnhancer(void *arg)
         if (dllib) {
             func = (dsGetBassEnhancer_t) dlsym(dllib, "dsGetBassEnhancer");
             if (func) {
-                printf("dsGetBassEnhancer_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetBassEnhancer_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetBassEnhancer_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetBassEnhancer_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4555,15 +4555,15 @@ static IARM_Result_t _setBassEnhancer(intptr_t handle ,int boost)
         if (dllib) {
             func = (dsSetBassEnhancer_t) dlsym(dllib, "dsSetBassEnhancer");
             if (func) {
-                printf("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetBassEnhancer_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetBassEnhancer_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4573,7 +4573,7 @@ static IARM_Result_t _setBassEnhancer(intptr_t handle ,int boost)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _BassBoost = std::to_string(boost);
-            printf("%s: persist boost value: %d\n",__func__, boost);
+            INT_DEBUG("%s: persist boost value: %d\n",__func__, boost);
             device::HostPersistence::getInstance().persistHostProperty("audio.BassBoost", _BassBoost);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4601,15 +4601,15 @@ IARM_Result_t _dsIsSurroundDecoderEnabled(void *arg)
         if (dllib) {
             func = (dsIsSurroundDecoderEnabled_t) dlsym(dllib, "dsIsSurroundDecoderEnabled");
             if (func) {
-                printf("dsIsSurroundDecoderEnabled_t(int, bool *) is defined and loaded\r\n");
+                INT_DEBUG("dsIsSurroundDecoderEnabled_t(int, bool *) is defined and loaded\r\n");
             }
             else {
-                printf("dsIsSurroundDecoderEnabled_t(int, bool *) is not defined\r\n");
+                INT_INFO("dsIsSurroundDecoderEnabled_t(int, bool *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4648,15 +4648,15 @@ IARM_Result_t _dsEnableSurroundDecoder(void *arg)
         if (dllib) {
             func = (dsEnableSurroundDecoder_t) dlsym(dllib, "dsEnableSurroundDecoder");
             if (func) {
-                printf("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsEnableSurroundDecoder_t(int, bool) is defined and loaded\r\n");
             }
             else {
-                printf("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
+                INT_INFO("dsEnableSurroundDecoder_t(int, bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4667,7 +4667,7 @@ IARM_Result_t _dsEnableSurroundDecoder(void *arg)
         if (func(param->handle, param->enable) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist surround decoder value: %s\n",__func__, param->enable ? "TRUE":"FALSE");
+            INT_INFO("%s: persist surround decoder value: %s\n",__func__, param->enable ? "TRUE":"FALSE");
             device::HostPersistence::getInstance().persistHostProperty("audio.SurroundDecoderEnabled",param->enable ? "TRUE":"FALSE");
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4696,15 +4696,15 @@ IARM_Result_t _dsGetDRCMode(void *arg)
         if (dllib) {
             func = (dsGetDRCMode_t) dlsym(dllib, "dsGetDRCMode");
             if (func) {
-                printf("dsGetDRCMode_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetDRCMode_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetDRCMode_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetDRCMode_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4743,15 +4743,15 @@ IARM_Result_t _dsSetDRCMode(void *arg)
         if (dllib) {
             func = (dsSetDRCMode_t) dlsym(dllib, "dsSetDRCMode");
             if (func) {
-                printf("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetDRCMode_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetDRCMode_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetDRCMode_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4762,7 +4762,7 @@ IARM_Result_t _dsSetDRCMode(void *arg)
         if (func(param->handle, param->mode) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist DRC Mode value: %s\n",__func__, param->mode ? "RF":"Line");
+            INT_INFO("%s: persist DRC Mode value: %s\n",__func__, param->mode ? "RF":"Line");
             device::HostPersistence::getInstance().persistHostProperty("audio.DRCMode",param->mode ? "RF":"Line");
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -4790,15 +4790,15 @@ IARM_Result_t _dsGetSurroundVirtualizer(void *arg)
         if (dllib) {
             func = (dsGetSurroundVirtualizer_t) dlsym(dllib, "dsGetSurroundVirtualizer");
             if (func) {
-                printf("dsGetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t *) is not defined\r\n");
+                INT_INFO("dsGetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4852,15 +4852,15 @@ static IARM_Result_t _setSurroundVirtualizer(intptr_t handle , int virtualizerMo
         if (dllib) {
             func = (dsSetSurroundVirtualizer_t) dlsym(dllib, "dsSetSurroundVirtualizer");
             if (func) {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
+                INT_INFO("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4875,14 +4875,14 @@ static IARM_Result_t _setSurroundVirtualizer(intptr_t handle , int virtualizerMo
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _mode = std::to_string(param.virtualizer.mode);
-            printf("%s: persist surround virtualizer mode: %d\n",__func__, param.virtualizer.mode);
+            INT_INFO("%s: persist surround virtualizer mode: %d\n",__func__, param.virtualizer.mode);
             std::string _PropertyMode = _dsGetCurrentProfileProperty("SurroundVirtualizer.mode");
             std::string _Propertylevel = _dsGetCurrentProfileProperty("SurroundVirtualizer.boost"); 
             device::HostPersistence::getInstance().persistHostProperty(_PropertyMode,_mode);
 
             if(((param.virtualizer.mode) >= 0) && ((param.virtualizer.mode) <= 2)) {
                 std::string _boost = std::to_string(param.virtualizer.boost);
-                printf("%s: persist surround virtualizer boost value: %d\n",__func__, param.virtualizer.boost);
+                INT_INFO("%s: persist surround virtualizer boost value: %d\n",__func__, param.virtualizer.boost);
                 device::HostPersistence::getInstance().persistHostProperty(_Propertylevel,_boost);
             }
 #endif
@@ -4912,15 +4912,15 @@ IARM_Result_t _dsGetMISteering(void *arg)
         if (dllib) {
             func = (dsGetMISteering_t) dlsym(dllib, "dsGetMISteering");
             if (func) {
-                printf("dsGetMISteering_t(int, bool *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetMISteering_t(int, bool *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMISteering_t(int, bool *) is not defined\r\n");
+                INT_INFO("dsGetMISteering_t(int, bool *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4958,15 +4958,15 @@ IARM_Result_t _dsSetMISteering(void *arg)
         if (dllib) {
             func = (dsSetMISteering_t) dlsym(dllib, "dsSetMISteering");
             if (func) {
-                printf("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsSetMISteering_t(int, bool) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetMISteering_t(int, bool) is not defined\r\n");
+                INT_INFO("dsSetMISteering_t(int, bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -4977,7 +4977,7 @@ IARM_Result_t _dsSetMISteering(void *arg)
         if (func(param->handle, param->enable) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist MISteering value: %s\n", __func__, param->enable ? "Enabled":"Disabled");
+            INT_INFO("%s: persist MISteering value: %s\n", __func__, param->enable ? "Enabled":"Disabled");
             device::HostPersistence::getInstance().persistHostProperty("audio.MISteering",param->enable ? "Enabled":"Disabled");
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -5006,15 +5006,15 @@ IARM_Result_t _dsSetGraphicEqualizerMode(void *arg)
         if (dllib) {
             func = (dsSetGraphicEqualizerMode_t) dlsym(dllib, "dsSetGraphicEqualizerMode");
             if (func) {
-                printf("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetGraphicEqualizerMode_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetGraphicEqualizerMode_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5026,7 +5026,7 @@ IARM_Result_t _dsSetGraphicEqualizerMode(void *arg)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _GraphicEQ = std::to_string(param->mode);
-            printf("%s: persist graphic equalizer value: %d\n",__func__, param->mode);
+            INT_INFO("%s: persist graphic equalizer value: %d\n",__func__, param->mode);
             device::HostPersistence::getInstance().persistHostProperty("audio.GraphicEQ",_GraphicEQ);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -5055,15 +5055,15 @@ IARM_Result_t _dsGetGraphicEqualizerMode(void *arg)
         if (dllib) {
             func = (dsGetGraphicEqualizerMode_t) dlsym(dllib, "dsGetGraphicEqualizerMode");
             if (func) {
-                printf("dsGetGraphicEqualizerMode_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetGraphicEqualizerMode_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetGraphicEqualizerMode_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetGraphicEqualizerMode_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5102,15 +5102,15 @@ IARM_Result_t _dsGetMS12AudioProfileList(void *arg)
         if (dllib) {
             func = (dsGetMS12AudioProfileList_t) dlsym(dllib, "dsGetMS12AudioProfileList");
             if (func) {
-                printf("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is not defined\r\n");
+                INT_INFO("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5122,8 +5122,8 @@ IARM_Result_t _dsGetMS12AudioProfileList(void *arg)
 	ret = func(param->handle, &pList);
         if (ret == dsERR_NONE)
         {
-	    printf("%s: Total number of supported profiles: %d\n",__FUNCTION__, pList.audioProfileCount);
-	    printf("%s: Profile List: %s\n",__FUNCTION__, pList.audioProfileList);
+	    INT_INFO("%s: Total number of supported profiles: %d\n",__FUNCTION__, pList.audioProfileCount);
+	    INT_INFO("%s: Profile List: %s\n",__FUNCTION__, pList.audioProfileList);
 	    param->profileList.audioProfileCount = pList.audioProfileCount;
 	    strncpy(param->profileList.audioProfileList,pList.audioProfileList,MAX_PROFILE_LIST_BUFFER_LEN);
             result = IARM_RESULT_SUCCESS;
@@ -5153,15 +5153,15 @@ IARM_Result_t _dsGetMS12AudioProfile(void *arg)
         if (dllib) {
             func = (dsGetMS12AudioProfile_t) dlsym(dllib, "dsGetMS12AudioProfile");
             if (func) {
-                printf("dsGetMS12AudioProfile_t(int, char* ) is defined and loaded\r\n");
+                INT_DEBUG("dsGetMS12AudioProfile_t(int, char* ) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMS12AudioProfile_t(int, char*) is not defined\r\n");
+                INT_INFO("dsGetMS12AudioProfile_t(int, char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5202,15 +5202,15 @@ IARM_Result_t _dsSetMS12AudioProfile(void *arg)
         if (dllib) {
             func = (dsSetMS12AudioProfile_t) dlsym(dllib, "dsSetMS12AudioProfile");
             if (func) {
-                printf("dsSetMS12AudioProfile_t(int, const char*) is defined and loaded\r\n");
+                INT_DEBUG("dsSetMS12AudioProfile_t(int, const char*) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetMS12AudioProfile_t(int, const char*) is not defined\r\n");
+                INT_INFO("dsSetMS12AudioProfile_t(int, const char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5221,7 +5221,7 @@ IARM_Result_t _dsSetMS12AudioProfile(void *arg)
         if (func(param->handle, param->profile) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist MS12 Audio Profile selection : %s\n", __func__, param->profile);
+            INT_INFO("%s: persist MS12 Audio Profile selection : %s\n", __func__, param->profile);
             device::HostPersistence::getInstance().persistHostProperty("audio.MS12Profile",param->profile);
 #endif
             result = IARM_RESULT_SUCCESS;
@@ -5229,7 +5229,7 @@ IARM_Result_t _dsSetMS12AudioProfile(void *arg)
     }
     if(strcmp(param->profile,"Off")) {
        /* override the user changed MS12 Audio Profile settings if its not OFF profile */
-       printf("%s: override user changed MS12 Audio Profile settings : %s\n", __func__, param->profile);
+       INT_INFO("%s: override user changed MS12 Audio Profile settings : %s\n", __func__, param->profile);
        _dsMS12ProfileSettingOverride(param->handle);
     }
     IARM_BUS_Unlock(lock);
@@ -5253,15 +5253,15 @@ IARM_Result_t _dsSetAssociatedAudioMixing(void *arg)
         if (dllib) {
             func = (dsSetAssociatedAudioMixing_t) dlsym(dllib, "dsSetAssociatedAudioMixing");
             if (func) {
-                printf("dsSetAssociatedAudioMixing_t(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsSetAssociatedAudioMixing_t(int, bool) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetMS12AudioProfile_t(int, bool) is not defined\r\n");
+                INT_INFO("dsSetMS12AudioProfile_t(int, bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5272,11 +5272,11 @@ IARM_Result_t _dsSetAssociatedAudioMixing(void *arg)
         if (func(param->handle, param->mixing) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist Associated Audio Mixing status : %s\n", __func__, param->mixing ? "Enabled":"Disabled");
+            INT_INFO("%s: persist Associated Audio Mixing status : %s\n", __func__, param->mixing ? "Enabled":"Disabled");
             device::HostPersistence::getInstance().persistHostProperty("audio.AssociatedAudioMixing",param->mixing ? "Enabled":"Disabled");
 #endif
             IARM_Bus_DSMgr_EventData_t associated_audio_mixing_event_data;
-            printf("%s: Associated Audio Mixing status changed :%d \r\n", __FUNCTION__, param->mixing);
+            INT_INFO("%s: Associated Audio Mixing status changed :%d \r\n", __FUNCTION__, param->mixing);
             associated_audio_mixing_event_data.data.AssociatedAudioMixingInfo.mixing = param->mixing;
 
             IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
@@ -5309,15 +5309,15 @@ IARM_Result_t _dsGetAssociatedAudioMixing(void *arg)
         if (dllib) {
             func = (dsGetAssociatedAudioMixing_t) dlsym(dllib, "dsGetAssociatedAudioMixing");
             if (func) {
-                printf("dsGetAssociatedAudioMixing_t(int, bool *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetAssociatedAudioMixing_t(int, bool *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAssociatedAudioMixing_t(int, bool *) is not defined\r\n");
+                INT_INFO("dsGetAssociatedAudioMixing_t(int, bool *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5355,15 +5355,15 @@ IARM_Result_t _dsSetFaderControl(void *arg)
         if (dllib) {
             func = (dsSetFaderControl_t) dlsym(dllib, "dsSetFaderControl");
             if (func) {
-                printf("dsSetFaderControl_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetFaderControl_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetFaderControl_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetFaderControl_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5375,11 +5375,11 @@ IARM_Result_t _dsSetFaderControl(void *arg)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
             std::string _mixerbalance = std::to_string(param->mixerbalance);
-            printf("%s: persist fader control level: %d\n",__func__, param->mixerbalance);
+            INT_INFO("%s: persist fader control level: %d\n",__func__, param->mixerbalance);
             device::HostPersistence::getInstance().persistHostProperty("audio.FaderControl",_mixerbalance);
 #endif
             IARM_Bus_DSMgr_EventData_t fader_control_event_data;
-            printf("%s: Fader Control changed :%d \r\n", __FUNCTION__, param->mixerbalance);
+            INT_INFO("%s: Fader Control changed :%d \r\n", __FUNCTION__, param->mixerbalance);
             fader_control_event_data.data.FaderControlInfo.mixerbalance = param->mixerbalance;
 
             IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
@@ -5415,15 +5415,15 @@ IARM_Result_t _dsGetFaderControl(void *arg)
         if (dllib) {
             func = (dsGetFaderControl_t) dlsym(dllib, "dsGetFaderControl");
             if (func) {
-                printf("dsGetFaderControl_t(int, int *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetFaderControl_t(int, int *) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetFaderControl_t(int, int *) is not defined\r\n");
+                INT_INFO("dsGetFaderControl_t(int, int *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5461,15 +5461,15 @@ IARM_Result_t _dsSetPrimaryLanguage(void *arg)
         if (dllib) {
             func = (dsSetPrimaryLanguage_t) dlsym(dllib, "dsSetPrimaryLanguage");
             if (func) {
-                printf("dsSetPrimaryLanguage_t(int, const char*) is defined and loaded\r\n");
+                INT_DEBUG("dsSetPrimaryLanguage_t(int, const char*) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetPrimaryLanguage_t(int, const char*) is not defined\r\n");
+                INT_INFO("dsSetPrimaryLanguage_t(int, const char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5480,11 +5480,11 @@ IARM_Result_t _dsSetPrimaryLanguage(void *arg)
         if (func(param->handle, param->primaryLanguage) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist Primary Language : %s\n", __func__, param->primaryLanguage);
+            INT_INFO("%s: persist Primary Language : %s\n", __func__, param->primaryLanguage);
             device::HostPersistence::getInstance().persistHostProperty("audio.PrimaryLanguage",param->primaryLanguage);
 #endif
             IARM_Bus_DSMgr_EventData_t primary_language_event_data;
-            printf("%s: Primary Language changed :%s \r\n", __FUNCTION__, param->primaryLanguage);
+            INT_INFO("%s: Primary Language changed :%s \r\n", __FUNCTION__, param->primaryLanguage);
 	    memset(primary_language_event_data.data.AudioLanguageInfo.audioLanguage,'\0',MAX_LANGUAGE_LEN);
             strncpy(primary_language_event_data.data.AudioLanguageInfo.audioLanguage, param->primaryLanguage, MAX_LANGUAGE_LEN-1);
  
@@ -5520,15 +5520,15 @@ IARM_Result_t _dsGetPrimaryLanguage(void *arg)
         if (dllib) {
             func = (dsGetPrimaryLanguage_t) dlsym(dllib, "dsGetPrimaryLanguage");
             if (func) {
-                printf("dsGetPrimaryLanguage_t(int, char* ) is defined and loaded\r\n");
+                INT_DEBUG("dsGetPrimaryLanguage_t(int, char* ) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetPrimaryLanguage_t(int, char*) is not defined\r\n");
+                INT_INFO("dsGetPrimaryLanguage_t(int, char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5569,15 +5569,15 @@ IARM_Result_t _dsSetSecondaryLanguage(void *arg)
         if (dllib) {
             func = (dsSetSecondaryLanguage_t) dlsym(dllib, "dsSetSecondaryLanguage");
             if (func) {
-                printf("dsSetSecondaryLanguage_t(int, const char*) is defined and loaded\r\n");
+                INT_DEBUG("dsSetSecondaryLanguage_t(int, const char*) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetSecondaryLanguage_t(int, const char*) is not defined\r\n");
+                INT_INFO("dsSetSecondaryLanguage_t(int, const char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5588,11 +5588,11 @@ IARM_Result_t _dsSetSecondaryLanguage(void *arg)
         if (func(param->handle, param->secondaryLanguage) == dsERR_NONE)
         {
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
-            printf("%s: persist Secondary Language : %s\n", __func__, param->secondaryLanguage);
+            INT_INFO("%s: persist Secondary Language : %s\n", __func__, param->secondaryLanguage);
             device::HostPersistence::getInstance().persistHostProperty("audio.SecondaryLanguage",param->secondaryLanguage);
 #endif
             IARM_Bus_DSMgr_EventData_t secondary_language_event_data;
-            printf("%s: Secondary Language changed :%s \r\n", __FUNCTION__, param->secondaryLanguage);
+            INT_INFO("%s: Secondary Language changed :%s \r\n", __FUNCTION__, param->secondaryLanguage);
 	    memset(secondary_language_event_data.data.AudioLanguageInfo.audioLanguage,'\0',MAX_LANGUAGE_LEN);
             strncpy(secondary_language_event_data.data.AudioLanguageInfo.audioLanguage, param->secondaryLanguage, MAX_LANGUAGE_LEN-1);
 
@@ -5628,15 +5628,15 @@ IARM_Result_t _dsGetSecondaryLanguage(void *arg)
         if (dllib) {
             func = (dsGetSecondaryLanguage_t) dlsym(dllib, "dsGetSecondaryLanguage");
             if (func) {
-                printf("dsGetSecondaryLanguage_t(int, char* ) is defined and loaded\r\n");
+                INT_DEBUG("dsGetSecondaryLanguage_t(int, char* ) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSecondaryLanguage_t(int, char*) is not defined\r\n");
+                INT_INFO("dsGetSecondaryLanguage_t(int, char*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5674,7 +5674,7 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
     std::string _AProfile("Off");
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
     if(!(_dsMs12ProfileSupported(param->handle,param->profileName))) {
-         printf("%s: Unknow MS12 profile %s \n",__func__, param->profileName);
+         INT_INFO("%s: Unknow MS12 profile %s \n",__func__, param->profileName);
          IARM_BUS_Unlock(lock);
          return result;
     }
@@ -5683,7 +5683,7 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
     }
     catch(...) {
          try {
-             printf("audio.MS12Profile not found in persistence store. Try system default\n");
+             INT_DEBUG("audio.MS12Profile not found in persistence store. Try system default\n");
             _AProfile = device::HostPersistence::getInstance().getDefaultProperty("audio.MS12Profile");
         }
         catch(...) {
@@ -5706,7 +5706,7 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
                 device::HostPersistence::getInstance().persistHostProperty(_PropertyMode,param->profileSettingValue);
                 result = IARM_RESULT_SUCCESS;
             }else {
-                printf("%s: Unknow MS12 property value %s %s \n",__func__, param->profileSettingsName,param->profileSettingValue);
+                INT_INFO("%s: Unknow MS12 property value %s %s \n",__func__, param->profileSettingsName,param->profileSettingValue);
                 result = IARM_RESULT_INVALID_STATE;
             }
          }
@@ -5736,7 +5736,7 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
                 result = IARM_RESULT_SUCCESS;
              }
              else {
-                printf("%s: Unknow MS12 property value %s %s \n",__func__, param->profileSettingsName,param->profileSettingValue);
+                INT_INFO("%s: Unknow MS12 property value %s %s \n",__func__, param->profileSettingsName,param->profileSettingValue);
                 result = IARM_RESULT_INVALID_STATE;
              }
          }
@@ -5752,7 +5752,7 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
             }
          }
          else {
-           printf("%s: Unknow MS12 property %s \n",__func__, param->profileSettingsName);
+           INT_INFO("%s: Unknow MS12 property %s \n",__func__, param->profileSettingsName);
            result = IARM_RESULT_INVALID_STATE;
          }
          if(result != IARM_RESULT_SUCCESS)
@@ -5781,12 +5781,12 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
           _hostProperty = _dsGenerateProfileProperty(param->profileName,"SurroundVirtualizer.boost");
        }
        else {
-          printf("%s: Unknow MS12 property %s \n",__func__, param->profileSettingsName);
+          INT_INFO("%s: Unknow MS12 property %s \n",__func__, param->profileSettingsName);
           IARM_BUS_Unlock(lock);
           return result;
        }
        if(strcmp(param->profileState, "ADD") == 0) {
-          printf("%s: Profile %s property %s persist value: %s\n",__func__,param->profileName, param->profileSettingsName , param->profileSettingValue);
+          INT_INFO("%s: Profile %s property %s persist value: %s\n",__func__,param->profileName, param->profileSettingsName , param->profileSettingValue);
           device::HostPersistence::getInstance().persistHostProperty(_hostProperty ,param->profileSettingValue);
        }
        else if(strcmp(param->profileState, "REMOVE") == 0) {
@@ -5796,11 +5796,11 @@ IARM_Result_t _dsSetMS12SetttingsOverride(void *arg)
           catch(...) {
               _value = "0";
           }
-          printf("%s: Profile %s property %s persist value: %s\n",__func__,param->profileName, param->profileSettingsName , _value.c_str());
+          INT_INFO("%s: Profile %s property %s persist value: %s\n",__func__,param->profileName, param->profileSettingsName , _value.c_str());
           device::HostPersistence::getInstance().persistHostProperty(_hostProperty,_value);
        }
        else {
-          printf("%s: Unknow State %s \n",__func__, param->profileState);
+          INT_INFO("%s: Unknow State %s \n",__func__, param->profileState);
           IARM_BUS_Unlock(lock);
           return result;
        }
@@ -5828,15 +5828,15 @@ IARM_Result_t _dsGetSupportedARCTypes(void *arg)
         if (dllib) {
             func = (dsGetSupportedARCTypes_t) dlsym(dllib, "dsGetSupportedARCTypes");
             if (func) {
-                printf("dsGetSupportedARCTypes_t(int, int*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetSupportedARCTypes_t(int, int*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSupportedARCTypes_t(int, int*) is not defined\r\n");
+                INT_INFO("dsGetSupportedARCTypes_t(int, int*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5875,15 +5875,15 @@ IARM_Result_t _dsAudioSetSAD(void *arg)
         if (dllib) {
             func = (dsAudioSetSAD_t) dlsym(dllib, "dsAudioSetSAD");
             if (func) {
-                printf("dsAudioSetSAD_t(int, dsAudioSADList_t) is defined and loaded\r\n");
+                INT_DEBUG("dsAudioSetSAD_t(int, dsAudioSADList_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsAudioSetSAD_t(int, dsAudioSADList_t) is not defined\r\n");
+                INT_INFO("dsAudioSetSAD_t(int, dsAudioSADList_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5925,15 +5925,15 @@ IARM_Result_t _dsAudioEnableARC(void *arg)
         if (dllib) {
             func = (dsAudioEnableARC_t) dlsym(dllib, "dsAudioEnableARC");
             if (func) {
-                printf("dsAudioEnableARC_t(int, dsAudioARCStatus_t) is defined and loaded\r\n");
+                INT_DEBUG("dsAudioEnableARC_t(int, dsAudioARCStatus_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsAudioEnableARC_t(int, dsAudioARCStatus_t) is not defined\r\n");
+                INT_INFO("dsAudioEnableARC_t(int, dsAudioARCStatus_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -5954,16 +5954,16 @@ IARM_Result_t _dsAudioEnableARC(void *arg)
         ret = (dsError_t) dsIsAudioPortEnabled (param->handle, &bAudioPortEnableVerify);
         if(dsERR_NONE == ret) {
             if (bAudioPortEnableVerify != param->arcStatus.status) {
-                printf("Init: %s : %s Audio port status:%s verification failed. bAudioPortEnable: %d bAudioPortEnableVerify:%d\n",
+                INT_INFO("Init: %s : %s Audio port status:%s verification failed. bAudioPortEnable: %d bAudioPortEnableVerify:%d\n",
                         __FUNCTION__, _audoARCPortTypeKey.c_str(), _isEnabledAudoARCPortKey.c_str(), param->arcStatus.status, bAudioPortEnableVerify);
             }
             else {
-                printf("%s : %s Audio port status verification passed. status %d\n", 
+                INT_INFO("%s : %s Audio port status verification passed. status %d\n", 
                        __FUNCTION__, _isEnabledAudoARCPortKey.c_str(), param->arcStatus.status); 
             }
         }
         else {
-            printf("Init: %s : %s Audio port status:%s verification step: dsIsAudioPortEnabled call failed\n", 
+            INT_INFO("Init: %s : %s Audio port status:%s verification step: dsIsAudioPortEnabled call failed\n", 
                     __FUNCTION__, _audoARCPortTypeKey.c_str(), _isEnabledAudoARCPortKey.c_str());
         }
 
@@ -5992,21 +5992,21 @@ IARM_Result_t _dsEnableLEConfig(void *arg)
         if (dllib) {
             func = (dsEnableLEConfig_t) dlsym(dllib, "dsEnableLEConfig");
             if (func) {
-                __TIMESTAMP();printf("dsEnableLEConfig(int, bool) is defined and loaded\r\n");
+                INT_DEBUG("dsEnableLEConfig(int, bool) is defined and loaded\r\n");
             }
             else {
-                __TIMESTAMP();printf("dsEnableLEConfig(int, bool) is not defined\r\n");
+                INT_INFO("dsEnableLEConfig(int, bool) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            __TIMESTAMP();printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
     _dsLEConfigParam_t *param = (_dsLEConfigParam_t *)arg;
     if (func != NULL) {
-        __TIMESTAMP();printf("LE: %s  enable status:%d \r\n",__FUNCTION__,param->enable);
+        INT_DEBUG("LE: %s  enable status:%d \r\n",__FUNCTION__,param->enable);
 
         if(param->enable != m_LEEnabled)
         {
@@ -6024,7 +6024,7 @@ IARM_Result_t _dsEnableLEConfig(void *arg)
         }
         else
         {
-            __TIMESTAMP();printf("LE: %s Current enable status is same as requested:%d \r\n",__FUNCTION__,param->enable);
+            INT_INFO("LE: %s Current enable status is same as requested:%d \r\n",__FUNCTION__,param->enable);
             result = IARM_RESULT_SUCCESS;
         }
     }
@@ -6053,15 +6053,15 @@ IARM_Result_t _dsGetLEConfig(void *arg)
         if (dllib) {
             func = (dsGetLEConfig_t) dlsym(dllib, "dsGetLEConfig");
             if (func) {
-                __TIMESTAMP();printf("dsGetLEConfig(int , bool *) is defined and loaded\r\n");
+                INT_DEBUG("dsGetLEConfig(int , bool *) is defined and loaded\r\n");
             }
             else {
-                __TIMESTAMP();printf("dsGetLEConfig(int , bool *) is not defined\r\n");
+                INT_INFO("dsGetLEConfig(int , bool *) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            __TIMESTAMP();printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -6098,15 +6098,15 @@ static void _GetAudioModeFromPersistent(void *arg)
         if (_APortType == dsAUDIOPORT_TYPE_SPDIF)
         {   
            _AudioModeSettings = device::HostPersistence::getInstance().getProperty("SPDIF0.AudioMode",_AudioModeSettings);
-           __TIMESTAMP();printf("The SPDIF Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
+           INT_INFO("The SPDIF Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
         }
         else if (_APortType == dsAUDIOPORT_TYPE_HDMI) {
             _AudioModeSettings = device::HostPersistence::getInstance().getProperty("HDMI0.AudioMode",_AudioModeSettings);
-            __TIMESTAMP();printf("The HDMI Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
+            INT_INFO("The HDMI Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
         }
 	else if (_APortType == dsAUDIOPORT_TYPE_HDMI_ARC){
 	    _AudioModeSettings = device::HostPersistence::getInstance().getProperty("HDMI_ARC0.AudioMode",_AudioModeSettings);
-	    __TIMESTAMP();printf("The HDMI_ARC Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
+	    INT_INFO("The HDMI_ARC Audio Mode Setting From Persistent is %s \r\n",_AudioModeSettings.c_str());
 	}
 
         if (_AudioModeSettings.compare("SURROUND") == 0)
@@ -6145,15 +6145,15 @@ IARM_Result_t _dsGetAudioCapabilities(void *arg)
         if (dllib) {
             func = (dsGetAudioCapabilitiesFunc_t)dlsym(dllib, "dsGetAudioCapabilities");
             if (func) {
-                printf("dsGetAudioCapabilities() is defined and loaded\r\n");
+                INT_DEBUG("dsGetAudioCapabilities() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetAudioCapabilities() is not defined\r\n");
+                INT_INFO("dsGetAudioCapabilities() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsGetAudioCapabilitiesParam_t *param = (dsGetAudioCapabilitiesParam_t *)arg;
@@ -6182,15 +6182,15 @@ IARM_Result_t _dsGetMS12Capabilities(void *arg)
         if (dllib) {
             func = (dsGetMS12CapabilitiesFunc_t)dlsym(dllib, "dsGetMS12Capabilities");
             if (func) {
-                printf("dsGetMS12Capabilities() is defined and loaded\r\n");
+                INT_DEBUG("dsGetMS12Capabilities() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMS12Capabilities() is not defined\r\n");
+                INT_INFO("dsGetMS12Capabilities() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsGetMS12CapabilitiesParam_t *param = (dsGetMS12CapabilitiesParam_t *)arg;
@@ -6208,7 +6208,7 @@ IARM_Result_t _dsGetMS12Capabilities(void *arg)
 void _dsAudioOutPortConnectCB(dsAudioPortType_t portType, unsigned int uiPortNo, bool isPortConnected)
 {
     IARM_Bus_DSMgr_EventData_t audio_out_hpd_eventData;
-    printf("%s: AudioOutPort type:%d portNo:%d Hotplug happened\r\n", 
+    INT_INFO("%s: AudioOutPort type:%d portNo:%d Hotplug happened\r\n", 
             __FUNCTION__, portType, uiPortNo);
     audio_out_hpd_eventData.data.audio_out_connect.portType = portType;
     audio_out_hpd_eventData.data.audio_out_connect.uiPortNo = uiPortNo;
@@ -6218,42 +6218,42 @@ void _dsAudioOutPortConnectCB(dsAudioPortType_t portType, unsigned int uiPortNo,
                            (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_AUDIO_OUT_HOTPLUG,
                            (void *)&audio_out_hpd_eventData, 
                            sizeof(audio_out_hpd_eventData));
-    printf ("%s portType%d uiPortNo:%d isPortConnected:%d", 
+    INT_INFO("%s portType%d uiPortNo:%d isPortConnected:%d", 
             __FUNCTION__, portType, uiPortNo, isPortConnected);           
 }
 
 static dsError_t _dsAudioOutRegisterConnectCB (dsAudioOutPortConnectCB_t cbFun) {
     dsError_t eRet = dsERR_GENERAL; 
-    printf("%s: %d - Inside \n", __FUNCTION__, __LINE__);
+    INT_DEBUG("%s: %d - Inside \n", __FUNCTION__, __LINE__);
 
     typedef dsError_t (*dsAudioOutRegisterConnectCB_t)(dsAudioOutPortConnectCB_t cbFunArg);
     static dsAudioOutRegisterConnectCB_t dsAudioOutRegisterConnectCBFun = 0;
     if (dsAudioOutRegisterConnectCBFun == 0) {
-        printf("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
+        INT_DEBUG("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
         if (dllib) {
             dsAudioOutRegisterConnectCBFun = (dsAudioOutRegisterConnectCB_t) dlsym(dllib, "dsAudioOutRegisterConnectCB");
             if(dsAudioOutRegisterConnectCBFun == 0) {
-                printf("%s: dsAudioOutRegisterConnectCB (int) is not defined %s\r\n", __FUNCTION__, dlerror());
+                INT_INFO("%s: dsAudioOutRegisterConnectCB (int) is not defined %s\r\n", __FUNCTION__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s: dsAudioOutRegisterConnectCB is loaded\r\n", __FUNCTION__);
+                INT_DEBUG("%s: dsAudioOutRegisterConnectCB is loaded\r\n", __FUNCTION__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n", 
+            INT_ERROR("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n", 
                    __FUNCTION__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsAudioOutRegisterConnectCBFun) { 
         eRet = dsAudioOutRegisterConnectCBFun (cbFun);
-        printf("%s: dsAudioOutRegisterConnectCBFun registered\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioOutRegisterConnectCBFun registered\r\n", __FUNCTION__);
     }
     else {
-        printf("%s: dsAudioOutRegisterConnectCBFun NULL\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioOutRegisterConnectCBFun NULL\r\n", __FUNCTION__);
     }
     return eRet;
 }
@@ -6269,37 +6269,37 @@ IARM_Result_t _dsAudioOutIsConnected (void *arg) {
     bool isConnected = true;
     param->isCon = true;
 
-    printf("%s: %d - Inside \n", __FUNCTION__, __LINE__);
+    INT_DEBUG("%s: %d - Inside \n", __FUNCTION__, __LINE__);
 
     typedef dsError_t (*dsAudioOutIsConnected_t)(intptr_t handleArg, bool* pisConArg);
     static dsAudioOutIsConnected_t dsAudioOutIsConFunc = 0;
     if (dsAudioOutIsConFunc == 0) {
-        printf("%s: %d -  dlerror:%s\n", __FUNCTION__, __LINE__, dlerror());
+        INT_DEBUG("%s: %d -  dlerror:%s\n", __FUNCTION__, __LINE__, dlerror());
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
         if (dllib) {
             dsAudioOutIsConFunc = (dsAudioOutIsConnected_t) dlsym(dllib, "dsAudioOutIsConnected");
             if(dsAudioOutIsConFunc == 0) {
-                printf("%s: dsAudioOutIsConnected is not defined %s\r\n", __FUNCTION__, dlerror());
+                INT_INFO("%s: dsAudioOutIsConnected is not defined %s\r\n", __FUNCTION__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s: dsAudioOutIsConnected is loaded\r\n", __FUNCTION__);
+                INT_DEBUG("%s: dsAudioOutIsConnected is loaded\r\n", __FUNCTION__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n", 
+            INT_ERROR("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n", 
                    __FUNCTION__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsAudioOutIsConFunc) { 
         eRet = dsAudioOutIsConFunc (param->handle, &isConnected);
-        printf("%s: pisCon:%d eRet:%04x\r\n", 
+        INT_INFO("%s: pisCon:%d eRet:%04x\r\n", 
                __FUNCTION__, isConnected, eRet);
     }
     else {
-        printf("%s: dsAudioOutIsConFunc NULL\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioOutIsConFunc NULL\n", __FUNCTION__);
     }
     
     param->result = eRet;
@@ -6316,7 +6316,7 @@ IARM_Result_t _dsAudioOutIsConnected (void *arg) {
 void _dsAudioFormatUpdateCB(dsAudioFormat_t audioFormat)
 {
     IARM_Bus_DSMgr_EventData_t audio_format_event_data;
-    printf("%s: AudioOutPort format:%d \r\n", __FUNCTION__, audioFormat);
+    INT_INFO("%s: AudioOutPort format:%d \r\n", __FUNCTION__, audioFormat);
     audio_format_event_data.data.AudioFormatInfo.audioFormat = audioFormat;
 
     IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
@@ -6327,36 +6327,36 @@ void _dsAudioFormatUpdateCB(dsAudioFormat_t audioFormat)
 
 static dsError_t _dsAudioFormatUpdateRegisterCB (dsAudioFormatUpdateCB_t cbFun) {
     dsError_t eRet = dsERR_GENERAL;
-    printf("%s: %d - Inside \n", __FUNCTION__, __LINE__);
+    INT_DEBUG("%s: %d - Inside \n", __FUNCTION__, __LINE__);
 
     typedef dsError_t (*dsAudioFormatUpdateRegisterCB_t)(dsAudioFormatUpdateCB_t cbFunArg);
     static dsAudioFormatUpdateRegisterCB_t dsAudioFormatUpdateRegisterCBFun = 0;
     if (dsAudioFormatUpdateRegisterCBFun == 0) {
-        printf("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
+        INT_DEBUG("%s: %d - dlerror: %s\n", __FUNCTION__, __LINE__, dlerror());
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
         if (dllib) {
             dsAudioFormatUpdateRegisterCBFun = (dsAudioFormatUpdateRegisterCB_t) dlsym(dllib, "dsAudioFormatUpdateRegisterCB");
             if(dsAudioFormatUpdateRegisterCBFun == 0) {
-                printf("%s: dsAudioFormatUpdateRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
+                INT_INFO("%s: dsAudioFormatUpdateRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s: dsAudioFormatUpdateRegisterCB is loaded\r\n", __FUNCTION__);
+                INT_DEBUG("%s: dsAudioFormatUpdateRegisterCB is loaded\r\n", __FUNCTION__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
+            INT_ERROR("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsAudioFormatUpdateRegisterCBFun) {
         eRet = dsAudioFormatUpdateRegisterCBFun (cbFun);
-        printf("%s: dsAudioFormatUpdateRegisterCBFun registered\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioFormatUpdateRegisterCBFun registered\r\n", __FUNCTION__);
     }
     else {
-        printf("%s: dsAudioFormatUpdateRegisterCBFun NULL\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioFormatUpdateRegisterCBFun NULL\r\n", __FUNCTION__);
     }
 
     return eRet;
@@ -6365,7 +6365,7 @@ static dsError_t _dsAudioFormatUpdateRegisterCB (dsAudioFormatUpdateCB_t cbFun) 
 void _dsAudioAtmosCapsChangeCB(dsATMOSCapability_t atmosCaps, bool status)
 {
     IARM_Bus_DSMgr_EventData_t atmos_caps_change_event_data;
-    printf("%s: Atmos caps changed :%d \r\n", __FUNCTION__, atmosCaps);
+    INT_INFO("%s: Atmos caps changed :%d \r\n", __FUNCTION__, atmosCaps);
     atmos_caps_change_event_data.data.AtmosCapsChange.caps = atmosCaps;
     atmos_caps_change_event_data.data.AtmosCapsChange.status = status;
 
@@ -6377,7 +6377,7 @@ void _dsAudioAtmosCapsChangeCB(dsATMOSCapability_t atmosCaps, bool status)
 
 static dsError_t _dsAudioAtmosCapsChangeRegisterCB (dsAtmosCapsChangeCB_t cbFun) {
     dsError_t eRet = dsERR_GENERAL;
-    printf("%s: %d - Inside \n", __FUNCTION__, __LINE__);
+    INT_DEBUG("%s: %d - Inside \n", __FUNCTION__, __LINE__);
 
 	typedef dsError_t (*dsAudioAtmosCapsChangeRegisterCB_t) (dsAtmosCapsChangeCB_t cbFunc);
     static dsAudioAtmosCapsChangeRegisterCB_t dsAudioAtmosCapsChangeRegisterCBFunc = 0;
@@ -6386,26 +6386,26 @@ static dsError_t _dsAudioAtmosCapsChangeRegisterCB (dsAtmosCapsChangeCB_t cbFun)
         if (dllib) {
             dsAudioAtmosCapsChangeRegisterCBFunc = (dsAudioAtmosCapsChangeRegisterCB_t) dlsym(dllib, "dsAudioAtmosCapsChangeRegisterCB");
             if(dsAudioAtmosCapsChangeRegisterCBFunc == 0) {
-                printf("%s: dsAudioAtmosCapsChangeRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
+                INT_INFO("%s: dsAudioAtmosCapsChangeRegisterCB is not defined %s\r\n", __FUNCTION__, dlerror());
                 eRet = dsERR_GENERAL;
             }
             else {
-                printf("%s: dsAudioAtmosCapsChangeRegisterCB is loaded\r\n", __FUNCTION__);
+                INT_DEBUG("%s: dsAudioAtmosCapsChangeRegisterCB is loaded\r\n", __FUNCTION__);
             }
             dlclose(dllib);
         }
         else {
-            printf("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
+            INT_ERROR("%s: Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
     }
     if (0 != dsAudioAtmosCapsChangeRegisterCBFunc) {
         eRet = dsAudioAtmosCapsChangeRegisterCBFunc (cbFun);
-        printf("%s: dsAudioAtmosCapsChangeRegisterCBFunc registered\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioAtmosCapsChangeRegisterCBFunc registered\r\n", __FUNCTION__);
     }
     else {
-        printf("%s: dsAudioAtmosCapsChangeRegisterCBFunc NULL\r\n", __FUNCTION__);
+        INT_INFO("%s: dsAudioAtmosCapsChangeRegisterCBFunc NULL\r\n", __FUNCTION__);
     }
 
     return eRet;
@@ -6434,15 +6434,15 @@ static IARM_Result_t _resetBassEnhancer(intptr_t handle)
         if (dllib) {
             func = (dsSetBassEnhancer_t) dlsym(dllib, "dsSetBassEnhancer");
             if (func) {
-                printf("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetBassEnhancer_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetBassEnhancer_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -6460,7 +6460,7 @@ static IARM_Result_t _resetBassEnhancer(intptr_t handle)
        m_bassBoost = atoi(_BassBoost.c_str());
 
        if (func(handle,m_bassBoost) == dsERR_NONE) {
-           printf("%s:%s Initialized Bass Boost : %d\n",__func__, _Property.c_str(), m_bassBoost);
+           INT_INFO("%s:%s Initialized Bass Boost : %d\n",__func__, _Property.c_str(), m_bassBoost);
            device::HostPersistence::getInstance().persistHostProperty("audio.BassBoost" ,_BassBoost);
            result = IARM_RESULT_SUCCESS;
        }
@@ -6492,15 +6492,15 @@ static IARM_Result_t _resetVolumeLeveller(intptr_t handle)
         if (dllib) {
             func = (dsSetVolumeLeveller_t) dlsym(dllib, "dsSetVolumeLeveller");
             if (func) {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
+                INT_INFO("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
@@ -6521,7 +6521,7 @@ static IARM_Result_t _resetVolumeLeveller(intptr_t handle)
        m_volumeLeveller.mode = atoi(_volLevellerMode.c_str());
        m_volumeLeveller.level = atoi(_volLevellerLevel.c_str());
        if (func(handle, m_volumeLeveller) == dsERR_NONE) {
-          printf("%s %s %s Default Volume Leveller : Mode: %d, Level: %d\n",__func__,_PropertyMode.c_str(),_Propertylevel.c_str(), m_volumeLeveller.mode, m_volumeLeveller.level);
+          INT_INFO("%s %s %s Default Volume Leveller : Mode: %d, Level: %d\n",__func__,_PropertyMode.c_str(),_Propertylevel.c_str(), m_volumeLeveller.mode, m_volumeLeveller.level);
           device::HostPersistence::getInstance().persistHostProperty(_PropertyMode ,_volLevellerMode);
           device::HostPersistence::getInstance().persistHostProperty(_Propertylevel ,_volLevellerLevel);
           result = IARM_RESULT_SUCCESS;
@@ -6554,15 +6554,15 @@ static IARM_Result_t _resetSurroundVirtualizer(intptr_t handle)
         if (dllib) {
             func = (dsSetSurroundVirtualizer_t) dlsym(dllib, "dsSetSurroundVirtualizer");
             if (func) {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
+                INT_INFO("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
   }
 #ifdef DS_AUDIO_SETTINGS_PERSISTENCE
@@ -6583,7 +6583,7 @@ static IARM_Result_t _resetSurroundVirtualizer(intptr_t handle)
        m_virtualizer.mode = atoi(_SVMode.c_str());
        m_virtualizer.boost = atoi(_SVBoost.c_str());
        if (func(handle, m_virtualizer) == dsERR_NONE) {
-           printf("%s %s %s Default Surround Virtualizer : Mode: %d, Boost : %d\n",__func__,_PropertyMode.c_str(),_Propertylevel.c_str(), m_virtualizer.mode, m_virtualizer.boost);
+           INT_INFO("%s %s %s Default Surround Virtualizer : Mode: %d, Boost : %d\n",__func__,_PropertyMode.c_str(),_Propertylevel.c_str(), m_virtualizer.mode, m_virtualizer.boost);
            device::HostPersistence::getInstance().persistHostProperty(_PropertyMode ,_SVMode);
            device::HostPersistence::getInstance().persistHostProperty(_Propertylevel ,_SVBoost);
            result = IARM_RESULT_SUCCESS;
@@ -6615,15 +6615,15 @@ static IARM_Result_t  _resetDialogEnhancerLevel(intptr_t handle)
      if (dllib) {
         func = (dsSetDialogEnhancement_t) dlsym(dllib, "dsSetDialogEnhancement");
         if (func) {
-           printf("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
+           INT_DEBUG("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
         }
         else {
-           printf("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
+           INT_INFO("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
         }
         dlclose(dllib);
      }
      else {
-        printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+        INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
      }
   }
 
@@ -6640,7 +6640,7 @@ static IARM_Result_t  _resetDialogEnhancerLevel(intptr_t handle)
      }
      m_enhancerLevel = atoi(_EnhancerLevel.c_str());
      if (func(handle, m_enhancerLevel) == dsERR_NONE) {
-         printf("%s %s Default dialog enhancement level : %d\n",__func__,_Property.c_str(), m_enhancerLevel);
+         INT_INFO("%s %s Default dialog enhancement level : %d\n",__func__,_Property.c_str(), m_enhancerLevel);
          device::HostPersistence::getInstance().persistHostProperty(_Property ,_EnhancerLevel);
          result = IARM_RESULT_SUCCESS;
      }
@@ -6658,9 +6658,9 @@ std::string _dsGetCurrentProfileProperty(std::string property)
    }
    catch(...) {
         _AProfileSupport = "FALSE";
-        printf("audio.MS12Profile.supported setting not found in hostDataDeafult \r\n");
+        INT_INFO("audio.MS12Profile.supported setting not found in hostDataDeafult \r\n");
    }
-   printf(" audio.MS12Profile.supported = %s ..... \r\n",_AProfileSupport.c_str());
+   INT_INFO(" audio.MS12Profile.supported = %s ..... \r\n",_AProfileSupport.c_str());
 
    if(_AProfileSupport == "TRUE") {
       try {
@@ -6668,7 +6668,7 @@ std::string _dsGetCurrentProfileProperty(std::string property)
       }
       catch(...) {
          try {
-             printf("audio.MS12Profile not found in persistence store. Try system default\n");
+             INT_DEBUG("audio.MS12Profile not found in persistence store. Try system default\n");
             _AProfile = device::HostPersistence::getInstance().getDefaultProperty("audio.MS12Profile");
         }
         catch(...) {
@@ -6703,15 +6703,15 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
        if (dllib) {
           dsSetDialogEnhancementfunc = (dsSetDialogEnhancement_t) dlsym(dllib, "dsSetDialogEnhancement");
           if (dsSetDialogEnhancementfunc) {
-             printf("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
+             INT_DEBUG("dsSetDialogEnhancement_t(int, int) is defined and loaded\r\n");
           }
           else {
-             printf("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
+             INT_INFO("dsSetDialogEnhancement_t(int, int ) is not defined\r\n");
           }
           dlclose(dllib);
        }
        else {
-          printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+          INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
        }
     }
 
@@ -6724,7 +6724,7 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
        }
        catch(...) {
             try {
-                printf("audio.EnhancerLevel not found in persistence store. Try system default\n");
+                INT_DEBUG("audio.EnhancerLevel not found in persistence store. Try system default\n");
                 _EnhancerLevel = device::HostPersistence::getInstance().getDefaultProperty(_Property);
             }
             catch(...) {
@@ -6734,7 +6734,7 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
        m_enhancerLevel = atoi(_EnhancerLevel.c_str());
        if (dsSetDialogEnhancementfunc(handle, m_enhancerLevel) == dsERR_NONE) {
            device::HostPersistence::getInstance().persistHostProperty(_Property ,_EnhancerLevel);
-           printf("%s: persist enhancer level: %d\n",__func__,m_enhancerLevel );
+           INT_INFO("%s: persist enhancer level: %d\n",__func__,m_enhancerLevel );
        }
     }
  
@@ -6745,15 +6745,15 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         if (dllib) {
             dsSetBassEnhancerFunc = (dsSetBassEnhancer_t) dlsym(dllib, "dsSetBassEnhancer");
             if (dsSetBassEnhancerFunc) {
-                printf("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
+                INT_DEBUG("dsSetBassEnhancer_t(int, int) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetBassEnhancer_t(int, int) is not defined\r\n");
+                INT_INFO("dsSetBassEnhancer_t(int, int) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-           printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+           INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     if (dsSetBassEnhancerFunc != 0)
@@ -6766,7 +6766,7 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         }
         catch(...) {
             try {
-                printf("audio.EnhancerLevel not found in persistence store. Try system default\n");
+                INT_DEBUG("audio.EnhancerLevel not found in persistence store. Try system default\n");
                 _BassBoost = device::HostPersistence::getInstance().getDefaultProperty(_Property);
             }
             catch(...) {
@@ -6776,7 +6776,7 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         m_bassBoost = atoi(_BassBoost.c_str());
         if (dsSetBassEnhancerFunc(handle, m_bassBoost) == dsERR_NONE)
         {
-            printf("%s: persist boost value: %d\n",__func__, m_bassBoost);
+            INT_INFO("%s: persist boost value: %d\n",__func__, m_bassBoost);
             device::HostPersistence::getInstance().persistHostProperty("audio.BassBoost" ,_BassBoost);
         }
     }
@@ -6788,15 +6788,15 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         if (dllib) {
             dsSetVolumeLevellerfunc = (dsSetVolumeLeveller_t) dlsym(dllib, "dsSetVolumeLeveller");
             if (dsSetVolumeLevellerfunc) {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
+                INT_INFO("dsSetVolumeLeveller_t(int, dsVolumeLeveller_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-              printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+              INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -6825,9 +6825,9 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         m_volumeLeveller.level = atoi(_volLevellerLevel.c_str());
         if (dsSetVolumeLevellerfunc(handle, m_volumeLeveller) == dsERR_NONE)
         {
-            printf("%s: persist volume leveller mode: %d\n",__func__, m_volumeLeveller.mode);
+            INT_INFO("%s: persist volume leveller mode: %d\n",__func__, m_volumeLeveller.mode);
             device::HostPersistence::getInstance().persistHostProperty(_PropertyMode,_volLevellerMode);
-            printf("%s: persist volume leveller value: %d\n",__func__, m_volumeLeveller.level);
+            INT_INFO("%s: persist volume leveller value: %d\n",__func__, m_volumeLeveller.level);
             device::HostPersistence::getInstance().persistHostProperty(_PropertyLevel,_volLevellerLevel);
         }
     }   
@@ -6839,15 +6839,15 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
         if (dllib) {
         dsSetSurroundVirtualizerfunc = (dsSetSurroundVirtualizer_t) dlsym(dllib, "dsSetSurroundVirtualizer");
             if (dsSetSurroundVirtualizerfunc) {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
+                INT_DEBUG("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is defined and loaded\r\n");
             }
             else {
-                printf("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
+                INT_INFO("dsSetSurroundVirtualizer_t(int, dsSurroundVirtualizer_t) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-              printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+              INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -6877,9 +6877,9 @@ void _dsMS12ProfileSettingOverride(intptr_t handle)
 
         if (dsSetSurroundVirtualizerfunc(handle,m_virtualizer) == dsERR_NONE)
         {
-            printf("%s: persist surround virtualizer mode: %d\n",__func__, m_virtualizer.mode);
+            INT_INFO("%s: persist surround virtualizer mode: %d\n",__func__, m_virtualizer.mode);
             device::HostPersistence::getInstance().persistHostProperty(_PropertyMode,_SVMode);
-            printf("%s: persist surround virtualizer boost value: %d\n",__func__, m_virtualizer.boost);
+            INT_INFO("%s: persist surround virtualizer boost value: %d\n",__func__, m_virtualizer.boost);
             device::HostPersistence::getInstance().persistHostProperty(_PropertyBoost,_SVBoost);
  
         }
@@ -6895,15 +6895,15 @@ bool _dsMs12ProfileSupported(intptr_t handle,std::string profile)
         if (dllib) {
             func = (dsGetMS12AudioProfileList_t) dlsym(dllib, "dsGetMS12AudioProfileList");
             if (func) {
-                printf("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is defined and loaded\r\n");
+                INT_DEBUG("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is defined and loaded\r\n");
             }
             else {
-                printf("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is not defined\r\n");
+                INT_INFO("dsGetMS12AudioProfileList_t(int, dsMS12AudioProfileList_t*) is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -6942,7 +6942,7 @@ IARM_Result_t _dsGetHDMIARCPortId(void *arg)
             _HDMIARCPortId = "-1";
     }
     param->portId = atoi(_HDMIARCPortId.c_str());
-    printf("The HDMI ARC Port Id is %d \r\n",param->portId);
+    INT_DEBUG("The HDMI ARC Port Id is %d \r\n",param->portId);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
 }
@@ -6951,7 +6951,7 @@ IARM_Result_t _dsGetHDMIARCPortId(void *arg)
 
 static void* persist_audioLevel_timer_threadFunc(void* arg) {
 	float prev_audioLevel_spdif = 0.0, prev_audioLevel_speaker = 0.0, prev_audioLevel_hdmi = 0.0, prev_audioLevel_headphone = 0.0;
-	printf("%s Audio level persistence update timer thread running...\n",__func__);
+	INT_DEBUG("%s Audio level persistence update timer thread running...\n",__func__);
 	    while(1){
               // wait for 3 sec, then update the latest audio level from cache variable
 
@@ -6963,27 +6963,27 @@ static void* persist_audioLevel_timer_threadFunc(void* arg) {
               sleep(3);
 
               if(float(audioLevel_cache_spdif) != prev_audioLevel_spdif){
-                printf("%s: port: %s ,persist audio level: %f\n",__func__,"SPDIF0.audio.Level",float(audioLevel_cache_spdif));
+                INT_INFO("%s: port: %s ,persist audio level: %f\n",__func__,"SPDIF0.audio.Level",float(audioLevel_cache_spdif));
                 device::HostPersistence::getInstance().persistHostProperty("SPDIF0.audio.Level",std::to_string(audioLevel_cache_spdif));
                 prev_audioLevel_spdif = float(audioLevel_cache_spdif);
               }
               if(float(audioLevel_cache_hdmi) != prev_audioLevel_hdmi){
-                printf("%s: port: %s ,persist audio level: %f\n",__func__,"HDMI0.audio.Level",float(audioLevel_cache_hdmi));
+                INT_INFO("%s: port: %s ,persist audio level: %f\n",__func__,"HDMI0.audio.Level",float(audioLevel_cache_hdmi));
                 device::HostPersistence::getInstance().persistHostProperty("HDMI0.audio.Level",std::to_string(audioLevel_cache_hdmi));
                 prev_audioLevel_hdmi = float(audioLevel_cache_hdmi);
               }
               if(float(audioLevel_cache_speaker) != prev_audioLevel_speaker){
-                printf("%s: port: %s ,persist audio level: %f\n",__func__,"SPEAKER0.audio.Level",float(audioLevel_cache_speaker));
+                INT_INFO("%s: port: %s ,persist audio level: %f\n",__func__,"SPEAKER0.audio.Level",float(audioLevel_cache_speaker));
                 device::HostPersistence::getInstance().persistHostProperty("SPEAKER0.audio.Level",std::to_string(audioLevel_cache_speaker));
                 prev_audioLevel_speaker = float(audioLevel_cache_speaker);
               }
               if(float(audioLevel_cache_headphone) != prev_audioLevel_headphone){
-                printf("%s: port: %s ,persist audio level: %f\n",__func__,"HEADPHONE0.audio.Level",float(audioLevel_cache_headphone));
+                INT_INFO("%s: port: %s ,persist audio level: %f\n",__func__,"HEADPHONE0.audio.Level",float(audioLevel_cache_headphone));
                 device::HostPersistence::getInstance().persistHostProperty("HEADPHONE0.audio.Level",std::to_string(audioLevel_cache_headphone));
                 prev_audioLevel_headphone = float(audioLevel_cache_headphone);
               }
               else{
-                printf("%s Audio level is same as last set value.Not updating persistence\n",__func__);
+                INT_INFO("%s Audio level is same as last set value.Not updating persistence\n",__func__);
               }
 
               audioLevel_timer_set = false;

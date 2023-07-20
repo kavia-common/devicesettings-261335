@@ -99,7 +99,7 @@ IARM_Result_t dsVideoDeviceMgr_init()
 	}
 	catch(...) 
 	{
-		printf("Exception in Getting the Zoom settings on Startup..... \r\n");
+		INT_INFO("Exception in Getting the Zoom settings on Startup..... \r\n");
 	}
 
 	try
@@ -113,16 +113,16 @@ IARM_Result_t dsVideoDeviceMgr_init()
 		else
 		{
 			force_disable_hdr = true;
-			printf("HDR support in disabled configuration.\n");
+			INT_INFO("HDR support in disabled configuration.\n");
 		}
 	}
 	catch(...) 
 	{
-		printf("Exception in getting force-disable-HDR setting at start up.\r\n");
+		INT_INFO("Exception in getting force-disable-HDR setting at start up.\r\n");
 	}
 
 	enableHDRDVStatus = get_HDR_DV_RFC_config();
-	printf("HDR DV support status is: %s.\n", (true == enableHDRDVStatus? "enabled" : "disabled"));
+	INT_INFO("HDR DV support status is: %s.\n", (true == enableHDRDVStatus? "enabled" : "disabled"));
 
 
     if (!m_isPlatInitialized) {
@@ -166,12 +166,12 @@ IARM_Result_t _dsVideoDeviceInit(void *arg)
                         if (dllib) {
                                 frameratePreChangeCB = (_dsFramerateStatusPreChangeCB_t) dlsym(dllib, "dsRegisterFrameratePreChangeCB");
                                 if(frameratePreChangeCB == 0) {
-                                        printf("dsRegisterFrameratePreChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
+                                        INT_DEBUG("dsRegisterFrameratePreChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
                                 }
                                 dlclose(dllib);
                         }
                         else {
-                                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                         }
                 }
 
@@ -186,12 +186,12 @@ IARM_Result_t _dsVideoDeviceInit(void *arg)
                         if (dllib) {
                                 frameratePostChangeCB = (dsRegisterFrameratePostChangeCB_t) dlsym(dllib, "dsRegisterFrameratePostChangeCB");
                                 if(frameratePostChangeCB == 0) {
-                                        printf("dsRegisterFrameratePostChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
+                                        INT_DEBUG("dsRegisterFrameratePostChangeCB(dsHdmiInStatusChangeCB_t) is not defined\r\n");
                                 }
                                 dlclose(dllib);
                         }
                         else {
-                                printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                                INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
                         }
                 }
 
@@ -244,7 +244,7 @@ IARM_Result_t _dsSetDFC(void *arg)
 		{
 			if(param->dfc == dsVIDEO_ZOOM_NONE)
 			{
-				printf("\n Call Zoom setting NONE\n");
+				INT_DEBUG("\n Call Zoom setting NONE\n");
 				dsSetDFC(param->handle,param->dfc);
 				eventData.data.dfc.zoomsettings = dsVIDEO_ZOOM_NONE;
 				srv_dfc = param->dfc;
@@ -253,7 +253,7 @@ IARM_Result_t _dsSetDFC(void *arg)
 			}
 			else if(param->dfc == dsVIDEO_ZOOM_FULL)
 			{
-				printf("\n Call Zoom setting FULL\n");
+				INT_DEBUG("\n Call Zoom setting FULL\n");
 				dsSetDFC(param->handle,param->dfc);
 				eventData.data.dfc.zoomsettings =  dsVIDEO_ZOOM_FULL;
 				srv_dfc = param->dfc;
@@ -263,7 +263,7 @@ IARM_Result_t _dsSetDFC(void *arg)
 			}
 			else if(param->dfc == dsVIDEO_ZOOM_16_9_ZOOM)
 			{
-				printf("\n Call Zoom setting dsVIDEO_ZOOM_16_9_ZOOM\n");
+				INT_DEBUG("\n Call Zoom setting dsVIDEO_ZOOM_16_9_ZOOM\n");
 				dsSetDFC(param->handle,param->dfc);
 				eventData.data.dfc.zoomsettings =  dsVIDEO_ZOOM_FULL;
 				srv_dfc = param->dfc;
@@ -272,7 +272,7 @@ IARM_Result_t _dsSetDFC(void *arg)
 			}
 			else
 			{
-				printf("\n ERROR: unsupported Zoom setting %d\n", param->dfc);
+				INT_INFO("\n ERROR: unsupported Zoom setting %d\n", param->dfc);
 			}
 
 #ifdef HAS_HDMI_IN_SUPPORT
@@ -281,7 +281,7 @@ IARM_Result_t _dsSetDFC(void *arg)
 		}
 		catch(...) 
 		{
-			printf("Error in Setting the Video Resolution..... \r\n");
+			INT_ERROR("Error in Setting the Video Resolution..... \r\n");
 		}
 		
 	}
@@ -344,15 +344,15 @@ IARM_Result_t _dsGetHDRCapabilities(void *arg)
         if (dllib) {
             func = (dsGetHDRCapabilitiesFunc_t)dlsym(dllib, "dsGetHDRCapabilities");
             if (func) {
-                printf("dsGetHDRCapabilities() is defined and loaded\r\n");
+                INT_DEBUG("dsGetHDRCapabilities() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetHDRCapabilities() is not defined\r\n");
+                INT_INFO("dsGetHDRCapabilities() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsGetHDRCapabilitiesParam_t *param = (dsGetHDRCapabilitiesParam_t *)arg;
@@ -361,7 +361,7 @@ IARM_Result_t _dsGetHDRCapabilities(void *arg)
         if((param->capabilities & dsHDRSTANDARD_DolbyVision) && (enableHDRDVStatus == false))
         {
             param->capabilities &= ~dsHDRSTANDARD_DolbyVision;
-            printf("dsGetHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
+            INT_INFO("dsGetHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
         }
     }
     else {
@@ -385,15 +385,15 @@ IARM_Result_t _dsGetSupportedVideoCodingFormats(void *arg)
         if (dllib) {
             func = (dsGetSupportedVideoCodingFormatsFunc_t)dlsym(dllib, "dsGetSupportedVideoCodingFormats");
             if (func) {
-                printf("dsGetSupportedVideoCodingFormats() is defined and loaded\r\n");
+                INT_DEBUG("dsGetSupportedVideoCodingFormats() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetSupportedVideoCodingFormats() is not defined\r\n");
+                INT_INFO("dsGetSupportedVideoCodingFormats() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     dsGetSupportedVideoCodingFormatsParam_t *param = (dsGetSupportedVideoCodingFormatsParam_t *)arg;
@@ -421,15 +421,15 @@ IARM_Result_t _dsGetVideoCodecInfo(void *arg)
         if (dllib) {
             func = (dsGetVideoCodecInfoFunc_t)dlsym(dllib, "dsGetVideoCodecInfo");
             if (func) {
-                printf("dsGetVideoCodecInfo() is defined and loaded\r\n");
+                INT_DEBUG("dsGetVideoCodecInfo() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetVideoCodecInfo() is not defined\r\n");
+                INT_INFO("dsGetVideoCodecInfo() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 
@@ -458,15 +458,15 @@ IARM_Result_t _dsForceDisableHDR(void *arg)
         if (dllib) {
             func = (dsDisableHDRSupportFunc_t)dlsym(dllib, "dsForceDisableHDRSupport");
             if (func) {
-                printf("dsForceDisableHDRSupport() is defined and loaded\r\n");
+                INT_DEBUG("dsForceDisableHDRSupport() is defined and loaded\r\n");
             }
             else {
-                printf("dsForceDisableHDRSupport() is not defined\r\n");
+                INT_INFO("dsForceDisableHDRSupport() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("dsForceDisableHDRSupport() Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("dsForceDisableHDRSupport() Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     
@@ -476,7 +476,7 @@ IARM_Result_t _dsForceDisableHDR(void *arg)
     if(0 != func )
     {
         param->result = func(param->handle, param->disable);
-        printf("dsForceDisableHDRSupport() enable:%d \n",param->disable);
+        INT_INFO("dsForceDisableHDRSupport() enable:%d \n",param->disable);
     }
     else {
         param->disable = 0;
@@ -502,18 +502,18 @@ static bool get_HDR_DV_RFC_config()
     bool is_enabled = false;
     const char * cmd = "tr181Set -g Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.DolbyVision.Enable 2>&1 1>/dev/null";
     /*Note: the above redirection is necessary because tr181 prints the value of parameter to stderr instead of stdout. */
-    printf("%s: getting RFC config using command \"%s\"\n", __FUNCTION__, cmd);
+    INT_DEBUG("%s: getting RFC config using command \"%s\"\n", __FUNCTION__, cmd);
     FILE * pipe = popen(cmd, "r");
     if(pipe)
     {
         char buffer[RFC_BUFFER_SIZE];
         if(NULL == fgets(buffer, RFC_BUFFER_SIZE, pipe))
         {
-            printf("%s: could not parse output of command <%s>.\n", __FUNCTION__, cmd);
+            INT_INFO("%s: could not parse output of command <%s>.\n", __FUNCTION__, cmd);
         }
         else
         {
-            printf("%s: read output \"%s\"\n", __FUNCTION__, buffer);
+            INT_DEBUG("%s: read output \"%s\"\n", __FUNCTION__, buffer);
             if(0 == strncasecmp(buffer, "true", 4))
             {
                 is_enabled = true;
@@ -521,7 +521,7 @@ static bool get_HDR_DV_RFC_config()
         }
 	pclose(pipe);  //CID:154209 - Forward Null
     }
-    printf("%s: the feature is %s.\n", __FUNCTION__, (true == is_enabled? "enabled" : "disabled"));
+    INT_INFO("%s: the feature is %s.\n", __FUNCTION__, (true == is_enabled? "enabled" : "disabled"));
     return is_enabled;
 }
 
@@ -538,15 +538,15 @@ IARM_Result_t _dsSetFRFMode(void *arg)
             if (dllib) {
                     func = (dsSetFRFModeFunc_t)dlsym(dllib, "dsSetFRFMode");
                     if (func) {
-                            printf("dsSetFRFMode is defined and loaded\r\n");
+                            INT_DEBUG("dsSetFRFMode is defined and loaded\r\n");
                     }
                     else {
-                            printf("dsSetFRFMode is not defined\r\n");
+                            INT_INFO("dsSetFRFMode is not defined\r\n");
                     }
                     dlclose(dllib);
             }
             else {
-                    printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+                    INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
             }
     }
     dsFRFParam_t *param = (dsFRFParam_t *)arg;
@@ -570,15 +570,15 @@ IARM_Result_t _dsGetFRFMode(void *arg)
                 if (dllib) {
                         func = (dsGetFRFModeFunc_t)dlsym(dllib, "dsGetFRFMode");
                         if (func) {
-                                printf("dsGetFRFMode() is defined and loaded\r\n");
+                                INT_DEBUG("dsGetFRFMode() is defined and loaded\r\n");
                         }
             else {
-                printf("dsGetFRFMode() is not defined\r\n");
+                INT_INFO("dsGetFRFMode() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
 	dsFRFParam_t *param = (dsFRFParam_t *)arg;
@@ -603,15 +603,15 @@ IARM_Result_t _dsGetCurrentDisframerate(void *arg)
         if (dllib) {
             func = (dsGetCurrentDisframerateFunc_t)dlsym(dllib, "dsGetCurrentDisplayframerate");
             if (func) {
-                printf("dsGetCurrentDisframerate() is defined and loaded\r\n");
+                INT_DEBUG("dsGetCurrentDisframerate() is defined and loaded\r\n");
             }
             else {
-                printf("dsGetCurrentDisframerate() is not defined\r\n");
+                INT_INFO("dsGetCurrentDisframerate() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
     
@@ -637,15 +637,15 @@ IARM_Result_t _dsSetDisplayframerate(void *arg)
         if (dllib) {
             func = (dsSetDisplayframerateFunc_t)dlsym(dllib, "dsSetDisplayframerate");
             if (func) {
-                printf("dsSetDisplayframerate() is defined and loaded\r\n");
+                INT_DEBUG("dsSetDisplayframerate() is defined and loaded\r\n");
             }
             else {
-                printf("dsSetDisplayframerate() is not defined\r\n");
+                INT_INFO("dsSetDisplayframerate() is not defined\r\n");
             }
             dlclose(dllib);
         }
         else {
-            printf("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
+            INT_ERROR("Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
         }
     }
  	
@@ -661,8 +661,8 @@ IARM_Result_t _dsSetDisplayframerate(void *arg)
 void _dsFramerateStatusPreChangeCB(unsigned int inputStatus)
 {
     IARM_Bus_DSMgr_EventData_t _eventData;
-    __TIMESTAMP();
-    printf("%s:%d - Framerate status prechange update!!!!!! \r\n", __PRETTY_FUNCTION__,__LINE__);
+
+    INT_INFO("%s:%d - Framerate status prechange update!!!!!! \r\n", __PRETTY_FUNCTION__,__LINE__);
 
     IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
                                 (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_DISPLAY_FRAMRATE_PRECHANGE,
@@ -674,8 +674,8 @@ void _dsFramerateStatusPreChangeCB(unsigned int inputStatus)
 void _dsFramerateStatusPostChangeCB(unsigned int inputStatus)
 {
     IARM_Bus_DSMgr_EventData_t _eventData;
-    __TIMESTAMP();
-    printf("%s:%d - Framerate status changed update!!!!!! \r\n", __PRETTY_FUNCTION__,__LINE__);
+
+    INT_INFO("%s:%d - Framerate status changed update!!!!!! \r\n", __PRETTY_FUNCTION__,__LINE__);
 
     IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
                                 (IARM_EventId_t)IARM_BUS_DSMGR_EVENT_DISPLAY_FRAMRATE_POSTCHANGE,
