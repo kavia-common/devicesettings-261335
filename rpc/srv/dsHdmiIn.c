@@ -84,7 +84,7 @@ static int m_isInitialized = 0;
 static int m_isPlatInitialized=0;
 static pthread_mutex_t fpLock = PTHREAD_MUTEX_INITIALIZER;
 static int m_edidversion[dsHDMI_IN_PORT_MAX];
-
+static bool m_edidallmsupport[dsHDMI_IN_PORT_MAX];
 IARM_Result_t dsHdmiInMgr_init();
 IARM_Result_t dsHdmiInMgr_term();
 IARM_Result_t _dsHdmiInInit(void *arg);
@@ -108,7 +108,10 @@ IARM_Result_t _dsGetEdidVersion (void *arg);
 IARM_Result_t _dsGetAllmStatus (void *arg);
 IARM_Result_t _dsGetSupportedGameFeaturesList (void *arg);
 IARM_Result_t _dsGetAVLatency (void *arg);
+IARM_Result_t _dsSetEdid2AllmSupport (void *arg);
+IARM_Result_t _dsGetEdid2AllmSupport (void *arg);
 
+static dsError_t setEdid2AllmSupport (int iHdmiPort, bool allmSupport);
 void _dsHdmiInConnectCB(dsHdmiInPort_t port, bool isPortConnected);
 void _dsHdmiInSignalChangeCB(dsHdmiInPort_t port, dsHdmiInSignalStatus_t sigStatus);
 void _dsHdmiInStatusChangeCB(dsHdmiInStatus_t inputStatus);
@@ -261,6 +264,7 @@ static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
+
     if (0 != dsSetEdidVersionFunc) {
         eRet = dsSetEdidVersionFunc (iHdmiPort, iEdidVersion);
         if (eRet == dsERR_NONE) {
@@ -278,6 +282,12 @@ static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
                     INT_DEBUG("Port %s: Persist EDID Version: %d\n", "HDMI2", iEdidVersion);
                     break;
             }
+    		// Whenever there is a change in edid version to 2.0, ensure the edid allm support is updated with latest value
+	if(iEdidVersion == HDMI_EDID_VER_20)
+    	{
+        	INT_INFO("As the version is changed to 2.0, we are updating the allm bit in edid\n");
+		setEdid2AllmSupport(iHdmiPort,m_edidallmsupport[iHdmiPort]);
+    	}
         }
         INT_INFO("[srv] %s: dsSetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
@@ -583,6 +593,8 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetAllmStatus,               _dsGetAllmStatus);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetSupportedGameFeaturesList,_dsGetSupportedGameFeaturesList);
 	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetAVLatency,  _dsGetAVLatency);
+        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetEdid2AllmSupport,  _dsSetEdid2AllmSupport);
+        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetEdid2AllmSupport,  _dsGetEdid2AllmSupport);
 
         int itr = 0;
         bool isARCCapable = false;
@@ -592,7 +604,51 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             hdmiInCap_gs.isPortArcCapable[itr] = isARCCapable; 
         }
 
-        std::string _EdidVersion("1");
+        // Getting the edidallmEnable value from persistence upon bootup
+        std::string _EdidAllmSupport("TRUE");
+        try {
+            _EdidAllmSupport = device::HostPersistence::getInstance().getProperty("HDMI0.edidallmEnable");
+            if(_EdidAllmSupport == "TRUE")
+                m_edidallmsupport[dsHDMI_IN_PORT_0] =  true;
+            else
+                m_edidallmsupport[dsHDMI_IN_PORT_0] =  false;
+
+            INT_INFO("Port %s: _EdidAllmSupport: %s , m_edidallmsupport: %d\n", "HDMI0", _EdidAllmSupport.c_str(), m_edidallmsupport[0]);
+        }
+        catch(...) {
+            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID allm support from persistence storage..... \r\n", "HDMI0");
+            m_edidallmsupport[dsHDMI_IN_PORT_0] = true;
+        }
+       	
+	try {
+            _EdidAllmSupport = device::HostPersistence::getInstance().getProperty("HDMI1.edidallmEnable");
+            if(_EdidAllmSupport == "TRUE")
+                m_edidallmsupport[dsHDMI_IN_PORT_1] =  true;
+            else
+                m_edidallmsupport[dsHDMI_IN_PORT_1] =  false;
+
+            INT_INFO("Port %s: _EdidAllmSupport: %s , m_edidallmsupport: %d\n", "HDMI1", _EdidAllmSupport.c_str(), m_edidallmsupport[1]);
+        }
+        catch(...) {
+            INT_INFO("Port %s: Exception in Getting the HDMI1 EDID allm support from persistence storage..... \r\n", "HDMI1");
+            m_edidallmsupport[dsHDMI_IN_PORT_1] = true;
+        }
+
+        try {
+            _EdidAllmSupport = device::HostPersistence::getInstance().getProperty("HDMI2.edidallmEnable");
+            if(_EdidAllmSupport == "TRUE")
+                m_edidallmsupport[dsHDMI_IN_PORT_2] =  true;
+            else
+                m_edidallmsupport[dsHDMI_IN_PORT_2] =  false;
+
+            INT_INFO("Port %s: _EdidAllmSupport: %s , m_edidallmsupport: %d\n", "HDMI2", _EdidAllmSupport.c_str(), m_edidallmsupport[2]);
+        }
+        catch(...) {
+            INT_INFO("Port %s: Exception in Getting the HDMI2 EDID allm support from persistence storage..... \r\n", "HDMI2");
+            m_edidallmsupport[dsHDMI_IN_PORT_2] = true;
+        }
+       	
+	std::string _EdidVersion("1");
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI0.edidversion");
             m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
@@ -620,6 +676,7 @@ IARM_Result_t _dsHdmiInInit(void *arg)
             INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI2");
             m_edidversion[dsHDMI_IN_PORT_2] = HDMI_EDID_VER_20;
         }
+	
         for (itr = 0; itr < dsHDMI_IN_PORT_MAX; itr++) {
             if (setEdidVersion (itr, m_edidversion[itr]) >= 0) {
                 INT_INFO("Port HDMI%d: Initialized EDID Version : %d\n", itr, m_edidversion[itr]);
@@ -963,6 +1020,7 @@ IARM_Result_t _dsSetEdidVersion (void *arg)
     dsEdidVersionParam_t *param = (dsEdidVersionParam_t *) arg;
     IARM_BUS_Lock(lock);
     param->result = setEdidVersion (param->iHdmiPort, param->iEdidVersion);
+    m_edidversion[param->iHdmiPort]=param->iEdidVersion;
     INT_INFO("[srv] %s: dsSetEdidVersion Port: %d EDID: %d eRet: %d\r\n", __FUNCTION__, param->iHdmiPort,  param->iEdidVersion, param->result);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
@@ -1030,5 +1088,93 @@ IARM_Result_t _dsGetAVLatency (void *arg)
     return IARM_RESULT_SUCCESS;
 }
 
+void updateEdidAllmBitValuesInPersistence(int iHdmiPort, bool allmSupport)
+{
+      INT_INFO("[srv]: Updating values of edid allm bit in persistence\n");
+      switch(iHdmiPort){
+                case dsHDMI_IN_PORT_0:
+                    device::HostPersistence::getInstance().persistHostProperty("HDMI0.edidallmEnable", allmSupport ? "TRUE" : "FALSE");
+                    INT_INFO("Port %s: Persist EDID Allm Bit: %d\n", "HDMI0", allmSupport);
+                    break;
+                case dsHDMI_IN_PORT_1:
+                    device::HostPersistence::getInstance().persistHostProperty("HDMI1.edidallmEnable", allmSupport ? "TRUE" : "FALSE");
+                    INT_INFO("Port %s: Persist EDID Allm Bit: %d\n", "HDMI1", allmSupport);
+                    break;
+                case dsHDMI_IN_PORT_2:
+                    device::HostPersistence::getInstance().persistHostProperty("HDMI2.edidallmEnable", allmSupport ? "TRUE" : "FALSE");
+                    INT_INFO("Port %s: Persist EDID Allm Bit: %d\n", "HDMI2", allmSupport);
+                    break;
+      }
+}
+
+static dsError_t setEdid2AllmSupport (int iHdmiPort, bool allmSupport) {
+    dsError_t eRet = dsERR_GENERAL;
+    typedef dsError_t (*dsSetEdid2AllmSupport_t)(int iHdmiPort, bool allmSupport);
+    static dsSetEdid2AllmSupport_t dsSetEdid2AllmSupportFunc = 0;
+
+    if (dsSetEdid2AllmSupportFunc == 0) {
+       void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
+       if (dllib) {
+            dsSetEdid2AllmSupportFunc = (dsSetEdid2AllmSupport_t) dlsym(dllib, "dsSetEdid2AllmSupport");
+            if(dsSetEdid2AllmSupportFunc == 0) {
+                INT_INFO("%s:%d dsSetEdid2AllmSupport (int,bool) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+            }
+            else {
+                INT_DEBUG("%s:%d dsSetEdid2AllmSupport loaded\r\n", __FUNCTION__, __LINE__);
+            }
+            dlclose(dllib);
+        }
+        else {
+            INT_ERROR("%s:%d dsSetEdid2AllmSupport  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+                   __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
+        }
+    }
+    INT_INFO("setEdid2AllmSupport to ds-hal:  EDID Allm Bit: %d\n", allmSupport);
+    if (0 != dsSetEdid2AllmSupportFunc) {
+        eRet = dsSetEdid2AllmSupportFunc (iHdmiPort, allmSupport);
+        INT_INFO("[srv] %s: dsSetEdid2AllmSupportFunc eRet: %d \r\n", __FUNCTION__, eRet);
+    }
+    else {
+        INT_INFO("%s:  dsSetEdid2AllmSupportFunc = %p\n", __FUNCTION__, dsSetEdid2AllmSupportFunc);
+    }
+    return eRet;
+}
+
+IARM_Result_t _dsSetEdid2AllmSupport (void *arg)
+{
+    _DEBUG_ENTER();
+
+    dsEdidAllmSupportParam_t *param = (dsEdidAllmSupportParam_t *) arg;
+    param->result = dsERR_NONE;
+    INT_INFO("[srv] :  In _dsSetEdid2AllmSupport, checking m_ediversion of port %d : %d\n",param->iHdmiPort,m_edidversion[param->iHdmiPort]);
+    IARM_BUS_Lock(lock);
+    if(m_edidversion[param->iHdmiPort] == HDMI_EDID_VER_20)//if the edidver is 2.0, then only set the allm bit in edid
+    {
+        param->result = setEdid2AllmSupport (param->iHdmiPort, param->allmSupport);
+    }
+    INT_INFO("[srv] %s: dsSetEdid2AllmSupport Port: %d AllmSupport: %d eRet: %d\r\n", __FUNCTION__, param->iHdmiPort,  param->allmSupport, param->result);
+    if(param->result == dsERR_NONE) 
+    {
+        updateEdidAllmBitValuesInPersistence(param->iHdmiPort,param->allmSupport);
+        m_edidallmsupport[param->iHdmiPort] = param->allmSupport;
+    }   
+    IARM_BUS_Unlock(lock);
+    return IARM_RESULT_SUCCESS;
+}
+
+IARM_Result_t _dsGetEdid2AllmSupport (void *arg)
+{
+    _DEBUG_ENTER();
+    bool allmSupport = false;
+    dsEdidAllmSupportParam_t *param = (dsEdidAllmSupportParam_t *) arg;
+    IARM_BUS_Lock(lock);
+    param->result =  dsERR_NONE;
+    // getEdid2AllmSupport will return the latest allm bit value of the specified port(which is written to persistence)
+    // irrespective of the edid version, the latest value is returned.
+    param->allmSupport = m_edidallmsupport[param->iHdmiPort];
+    INT_INFO("[srv] %s: dsGetEdid2AllmSupport : %d for port %d\r\n", __FUNCTION__, param->allmSupport,param->iHdmiPort);
+    IARM_BUS_Unlock(lock);
+    return IARM_RESULT_SUCCESS;
+}
 /** @} */
 /** @} */

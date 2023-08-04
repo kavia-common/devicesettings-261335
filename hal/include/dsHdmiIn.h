@@ -385,6 +385,8 @@ dsError_t dsGetEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *length);
 dsError_t dsGetHDMISPDInfo (int iHdmiPort, unsigned char **data);
 dsError_t dsSetEdidVersion (int iHdmiPort, int iEdidVersion);
 dsError_t dsGetEdidVersion (int iHdmiPort, int *iEdidVersion);
+dsError_t dsSetEdid2AllmSupport (int iHdmiPort, bool allmSupport);
+dsError_t dsGetEdid2AllmSupport (int iHdmiPort, bool *allmSupport);
 dsError_t dsGetAllmStatus (int iHdmiPort, bool *allmStatus);
 dsError_t dsGetSupportedGameFeaturesList (dsSupportedGameFeatureList_t* features);
 dsError_t dsGetAVLatency(int *audio_latency, int *video_latency);

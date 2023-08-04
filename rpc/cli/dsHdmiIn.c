@@ -456,5 +456,51 @@ dsError_t dsGetAVLatency (int *audio_latency, int *video_latency)
     printf("%s:%d - dsERR_GENERAL\n", __FUNCTION__,__LINE__);
     return dsERR_GENERAL;
 }
+
+
+dsError_t dsSetEdid2AllmSupport (int iHdmiPort, bool allm_support)
+{
+    _DEBUG_ENTER();
+
+    dsEdidAllmSupportParam_t param;
+    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
+    param.iHdmiPort = iHdmiPort;
+    param.allmSupport = allm_support;
+    rpcRet = IARM_Bus_Call (IARM_BUS_DSMGR_NAME,
+                            (char *)IARM_BUS_DSMGR_API_dsSetEdid2AllmSupport,
+                            (void *)&param,
+                            sizeof(param));
+
+    printf("[cli]: dsSetEdid2AllmSupport port :%d, allmsupport :%d\n",param.iHdmiPort,param.allmSupport);
+    if (IARM_RESULT_SUCCESS == rpcRet)
+    {
+        printf ("[cli] %s: dsSetEdid2AllmSupport eRet: %d \r\n", __FUNCTION__, param.result);
+        return param.result;
+    }
+    printf("%s:%d - dsERR_GENERAL\n", __PRETTY_FUNCTION__,__LINE__);
+    return dsERR_GENERAL;
+}
+
+dsError_t dsGetEdid2AllmSupport (int iHdmiPort, bool *allm_support)
+{
+    _DEBUG_ENTER();
+
+    dsEdidAllmSupportParam_t param;
+    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
+    param.iHdmiPort = iHdmiPort;
+    rpcRet = IARM_Bus_Call (IARM_BUS_DSMGR_NAME,
+                            (char *)IARM_BUS_DSMGR_API_dsGetEdid2AllmSupport,
+                            (void *)&param,
+                            sizeof(param));
+
+    if (IARM_RESULT_SUCCESS == rpcRet)
+    {
+        *allm_support =  param.allmSupport;
+        printf ("[cli] %s: dsGetEdid2AllmSupport: %d \r\n", __FUNCTION__, param.allmSupport);
+        return param.result;
+    }
+    printf("%s:%d - dsERR_GENERAL\n", __PRETTY_FUNCTION__,__LINE__);
+    return dsERR_GENERAL;
+}
 /** @} */
 /** @} */

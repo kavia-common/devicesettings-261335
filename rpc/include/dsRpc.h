@@ -235,6 +235,8 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetHDMISPDInfo             "dsGetHDMISPDInfo"
 #define IARM_BUS_DSMGR_API_dsSetEdidVersion             "dsSetEdidVersion"
 #define IARM_BUS_DSMGR_API_dsGetEdidVersion             "dsGetEdidVersion"
+#define IARM_BUS_DSMGR_API_dsSetEdid2AllmSupport            "dsSetEdid2AllmSupport"
+#define IARM_BUS_DSMGR_API_dsGetEdid2AllmSupport            "dsGetEdid2AllmSupport"
 #define IARM_BUS_DSMGR_API_dsGetAllmStatus              "dsGetAllmStatus"
 #define IARM_BUS_DSMGR_API_dsGetSupportedGameFeaturesList              "dsGetSupportedGameFeaturesList"
 #define IARM_BUS_DSMGR_API_dsGetAVLatency   		"dsGetAVLatency"
@@ -976,6 +978,13 @@ typedef struct _dsEdidVersionParam_t
     int                     iHdmiPort;
     int                     iEdidVersion;
 }dsEdidVersionParam_t;
+
+typedef struct _dsEdidAllmSupportParam_t
+{
+    dsError_t               result;
+    int                     iHdmiPort;
+    bool                    allmSupport;
+}dsEdidAllmSupportParam_t;
 
 typedef struct _dsGetHDMIARCPortIdParam_t {
         dsError_t result;

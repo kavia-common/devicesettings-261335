@@ -633,6 +633,28 @@ void HdmiInput::getAVLatency (int *audio_output_delay,int *video_latency) {
     }
 }
 
+void HdmiInput::setEdid2AllmSupport(int iHdmiPort,bool allmSupport)
+{
+    printf ("HdmiInput::setEdid2AllmSupport \r\n");
+    dsError_t ret = dsSetEdid2AllmSupport (iHdmiPort, allmSupport);
+    if (ret != dsERR_NONE)
+    {
+        throw Exception(ret);
+    }
+    printf ("%s:%d - Set EDID Allm Support = %d\n", __PRETTY_FUNCTION__, __LINE__, allmSupport);
+
+}
+
+void HdmiInput::getEdid2AllmSupport (int iHdmiPort, bool *allmSupport) {
+    printf ("HdmiInput::getEdid2AllmSupport \r\n");
+    dsError_t ret = dsGetEdid2AllmSupport (iHdmiPort, allmSupport);
+    if (ret != dsERR_NONE)
+    {
+        throw Exception(ret);
+    }
+    printf ("%s:%d - EDID allm Support = %d\n", __PRETTY_FUNCTION__, __LINE__, *allmSupport);
+}
+
 }
 
 
