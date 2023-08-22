@@ -46,6 +46,7 @@
 #include "dsserverlogger.h"
 #include "hostPersistence.hpp"
 #include <dlfcn.h>
+#include "safec_lib.h"
 #ifdef HAS_HDMI_IN_SUPPORT
 #include "dsHdmiIn.h"
 #endif
@@ -74,6 +75,8 @@ IARM_Result_t _dsSetFRFMode(void *arg);
 IARM_Result_t _dsGetFRFMode(void *arg);
 IARM_Result_t _dsGetCurrentDisframerate(void *arg);
 IARM_Result_t _dsSetDisplayframerate(void *arg);
+
+static int _dsSendDisplayFrameRateStatusChangeEventCallBack(dsFramerateParam_t *displayframerate, IARM_Bus_DSMgr_EventId_t _eventId, dsError_t result);
 
 void _dsFramerateStatusPostChangeCB(unsigned int inputStatus);
 void _dsFramerateStatusPreChangeCB(unsigned int inputStatus);
@@ -630,6 +633,8 @@ IARM_Result_t _dsSetDisplayframerate(void *arg)
 
     IARM_BUS_Lock(lock);
 
+    dsError_t result = dsERR_NONE;
+
     typedef dsError_t (*dsSetDisplayframerateFunc_t)(intptr_t handle, char *frfmode);
     static dsSetDisplayframerateFunc_t func = 0;
     if (func == 0) {
@@ -650,12 +655,38 @@ IARM_Result_t _dsSetDisplayframerate(void *arg)
     }
  	
     dsFramerateParam_t *param = (dsFramerateParam_t *)arg;
+
+    _dsSendDisplayFrameRateStatusChangeEventCallBack(param, IARM_BUS_DSMGR_EVENT_DISPLAY_FRAMRATE_PRECHANGE, result);
+
     if(0 != func) {
-        func(param->handle, param->framerate);
+        result = func(param->handle, param->framerate);
     }
+
+    _dsSendDisplayFrameRateStatusChangeEventCallBack(param, IARM_BUS_DSMGR_EVENT_DISPLAY_FRAMRATE_POSTCHANGE, result);
 
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
+}
+
+static int _dsSendDisplayFrameRateStatusChangeEventCallBack(dsFramerateParam_t *displayframerate, IARM_Bus_DSMgr_EventId_t _eventId, dsError_t result)
+{
+    IARM_Bus_DSMgr_EventData_t _eventData;
+    dsError_t ret = result;
+
+    if ((strcmp(displayframerate->framerate,"") == 0) || ret == dsERR_INVALID_PARAM)
+    {
+        ret = dsERR_INVALID_PARAM;
+        return ret;
+    }
+
+    memmove(_eventData.data.DisplayFrameRateChange.framerate, displayframerate->framerate, sizeof(_eventData.data.DisplayFrameRateChange));
+    __TIMESTAMP();
+    printf("%s:%d - Framerate status change update!!!!!! \r\n", __PRETTY_FUNCTION__,__LINE__);
+    IARM_Bus_BroadcastEvent(IARM_BUS_DSMGR_NAME,
+                            (IARM_EventId_t)_eventId,
+                            (void *)&_eventData,
+                            sizeof(_eventData));
+    return ret;
 }
 
 void _dsFramerateStatusPreChangeCB(unsigned int inputStatus)

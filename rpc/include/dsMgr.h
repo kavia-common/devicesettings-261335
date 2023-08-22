@@ -234,6 +234,10 @@ typedef struct _DSMgr_EventData_t {
             bool status;
         }AtmosCapsChange;
 
+	struct _DISPLAY_FRAMERATE_CHANGE {
+            char framerate[20];
+        }DisplayFrameRateChange;
+
     } data;
 }IARM_Bus_DSMgr_EventData_t;
 
