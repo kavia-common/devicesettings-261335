@@ -734,6 +734,9 @@ typedef struct _dsHdmiInSelectPortParam_t
 {
     dsError_t       result;
     dsHdmiInPort_t  port;
+    bool requestAudioMix;
+    bool topMostPlane;
+    dsVideoPlaneType_t videoPlaneType;
 } dsHdmiInSelectPortParam_t;
 
 typedef struct _dsHdmiInScaleVideoParam_t

@@ -64,10 +64,10 @@ int main(int argc, char *argv[])
          int selectedPort = atoi(portId);
          if(selectedPort < numInputs) {
              printf("Start HDMI port, press ENTER to stop\r\n");
-             device::HdmiInput::getInstance().selectPort(selectedPort);
+             device::HdmiInput::getInstance().selectPort(selectedPort,true,dsVideoPlane_PRIMARY,false);
              getc(stdin);
              printf("Stop  HDMI port \r\n");
-             device::HdmiInput::getInstance().selectPort(HDMI_IN_PORT_NONE);
+             device::HdmiInput::getInstance().selectPort(HDMI_IN_PORT_NONE,true,dsVideoPlane_PRIMARY,false);
          }
          else {
              printf("Wrong input port number %d\r\n", selectedPort);

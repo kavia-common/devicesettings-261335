@@ -1170,6 +1170,12 @@ typedef enum dsAviContentType {
   dsAVICONTENT_TYPE_GAME,
   dsAVICONTENT_TYPE_INVALID,
 }dsAviContentType_t;
+
+typedef enum dsVideoPlaneType {
+    dsVideoPlane_PRIMARY,
+    dsVideoPlane_SECONDARY,
+    dsVideoPlane_INVALID
+}dsVideoPlaneType_t;
   /** @addtogroup DSHAL_VERSION_TYPES Device Settings HAL VERSION Definitions
  *  @ingroup DSHAL_VERSION
  *  @{

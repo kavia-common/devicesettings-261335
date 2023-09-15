@@ -79,7 +79,7 @@ public:
     bool    isActivePort             (int8_t Port) const;
     int8_t  getActivePort            () const;
     bool    isPortConnected          (int8_t Port) const;
-    void    selectPort               (int8_t Port) const;
+    void    selectPort               (int8_t Port, bool requestAudioMix = false, int videoPlaneType = dsVideoPlane_PRIMARY, bool topMost = false) const;
     void    scaleVideo               (int32_t x, int32_t y, int32_t width, int32_t height) const;
     void    selectZoomMode           (int8_t zoomMode) const;
     void    pauseAudio               () const;

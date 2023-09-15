@@ -149,12 +149,15 @@ dsError_t dsHdmiInGetStatus (dsHdmiInStatus_t *pStatus)
 	return dsERR_GENERAL;
 }
 
-dsError_t dsHdmiInSelectPort (dsHdmiInPort_t ePort)
+dsError_t dsHdmiInSelectPort (dsHdmiInPort_t ePort, bool audioMix,dsVideoPlaneType_t evideoPlaneType,bool topMost)
 {
     _DEBUG_ENTER();
 
     dsHdmiInSelectPortParam_t param;
     param.port = ePort;
+    param.requestAudioMix = audioMix;
+    param.videoPlaneType = evideoPlaneType;
+    param.topMostPlane = topMost;
 
     IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
 

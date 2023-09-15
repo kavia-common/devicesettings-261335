@@ -147,11 +147,14 @@ dsError_t dsHdmiInGetStatus (dsHdmiInStatus_t *pStatus);
  * 
  * This function is used to select the HDMI Input port for presentation.
  *
- * @param [in]ePort       HDMI Input port to be presented,
+ * @param [in]ePort       	HDMI Input port to be presented,
+ * @param [in]audioMix    	whether the audio mix is true or false
+ * @param [in]evideoPlaneType 	video plane to be selected
+ * @param [in]topMost 	        input port should be over/under the selected plane
  * @return Device Settings error code
  * @retval    ::dsError_t
  */
-dsError_t dsHdmiInSelectPort (dsHdmiInPort_t Port);
+dsError_t dsHdmiInSelectPort (dsHdmiInPort_t Port, bool audioMix, dsVideoPlaneType_t evideoPlaneType,bool topMost);
 
 /**
  * @brief Scale the HDMI In video

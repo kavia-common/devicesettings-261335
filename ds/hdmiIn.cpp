@@ -243,9 +243,9 @@ bool HdmiInput::isPortConnected(int8_t Port) const
  * @return None
  * @callergraph
  */
-void HdmiInput::selectPort (int8_t Port) const
+void HdmiInput::selectPort (int8_t Port,bool requestAudioMix, int videoPlaneType,bool topMost) const
 {
-    dsError_t eError = dsHdmiInSelectPort ((dsHdmiInPort_t)Port);
+	dsError_t eError = dsHdmiInSelectPort ((dsHdmiInPort_t)Port, requestAudioMix ,(dsVideoPlaneType_t)videoPlaneType,topMost);
 
 	// Throw an exception if there was an error
 	if (dsERR_NONE != eError) 
@@ -254,6 +254,7 @@ void HdmiInput::selectPort (int8_t Port) const
 	}
 	
 }
+
 
 /**
  * @fn  HdmiInput::scaleVideo()

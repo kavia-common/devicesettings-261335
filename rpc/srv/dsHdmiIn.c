@@ -776,7 +776,7 @@ IARM_Result_t _dsHdmiInSelectPort(void *arg)
     IARM_BUS_Lock(lock);
 
 #ifdef HAS_HDMI_IN_SUPPORT
-    param->result = dsHdmiInSelectPort(param->port);
+    param->result = dsHdmiInSelectPort(param->port,param->requestAudioMix, param->videoPlaneType,param->topMostPlane);
 #else
     param->result = dsERR_GENERAL;
 #endif
