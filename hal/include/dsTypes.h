@@ -483,13 +483,16 @@ typedef enum _dsTVResolution_t{
     dsTV_RESOLUTION_1080p = 0x00100,      /**< 1080p Resolution.                       */
     dsTV_RESOLUTION_1080p24 = 0x00200,      /**< 1080p24 Resolution.                     */
     dsTV_RESOLUTION_1080i25 = 0x00400,      /**< 1080i25 Resolution.                     */
-    dsTV_RESOLUTION_1080p30 = 0x00800,      /**< 1080p30 Resolution.                     */
-    dsTV_RESOLUTION_1080i50 = 0x01000,      /**< 1080i50 Resolution.                     */
-    dsTV_RESOLUTION_1080p50 = 0x02000,      /**< 1080p50 Resolution.                     */
-    dsTV_RESOLUTION_1080p60 = 0x04000,      /**< 1080p60 Resolution.                     */
-    dsTV_RESOLUTION_2160p30 = 0x08000,      /**< 2160p30 Resolution.                   */
-    dsTV_RESOLUTION_2160p50 = 0x10000,      /**< 2160p30 Resolution.                   */
-    dsTV_RESOLUTION_2160p60 = 0x20000,      /**< 2160p60 Resolution.                   */ 
+    dsTV_RESOLUTION_1080p25 = 0x00800,      /**< 1080p25 Resolution.                     */
+    dsTV_RESOLUTION_1080p30 = 0x01000,      /**< 1080p30 Resolution.                     */
+    dsTV_RESOLUTION_1080i50 = 0x02000,      /**< 1080i50 Resolution.                     */
+    dsTV_RESOLUTION_1080p50 = 0x04000,      /**< 1080p50 Resolution.                     */
+    dsTV_RESOLUTION_1080p60 = 0x08000,      /**< 1080p60 Resolution.                     */
+    dsTV_RESOLUTION_2160p24 = 0x10000,      /**< 2160p24 Resolution.                   */
+    dsTV_RESOLUTION_2160p25 = 0x20000,      /**< 2160p25 Resolution.                   */
+    dsTV_RESOLUTION_2160p30 = 0x40000,      /**< 2160p30 Resolution.                   */
+    dsTV_RESOLUTION_2160p50 = 0x80000,      /**< 2160p50 Resolution.                   */
+    dsTV_RESOLUTION_2160p60 = 0x100000,      /**< 2160p60 Resolution.                   */
 }dsTVResolution_t;
 
 /**
