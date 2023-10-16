@@ -42,7 +42,7 @@
 #include "dsTypes.h"
 #include "stdlib.h"
 
-#include "safec_lib.h"
+#include "safec_lib.h" 
 
 dsError_t dsDisplayInit()
 {
@@ -146,7 +146,7 @@ dsError_t dsGetEDID(intptr_t handle, dsDisplayEDID_t *edid)
 	return dsERR_GENERAL ;
 }
 
-dsError_t dsGetEDIDBytes(intptr_t handle, unsigned char **edid, int *length)
+dsError_t dsGetEDIDBytes(intptr_t handle, unsigned char *edid, int *length)
 {
     errno_t rc = -1;
     IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
@@ -154,7 +154,6 @@ dsError_t dsGetEDIDBytes(intptr_t handle, unsigned char **edid, int *length)
 	_DEBUG_ENTER();
 
     dsDisplayGetEDIDBytesParam_t param;
-
     param.handle = handle;
     
     printf("dsCLI::getEDIDBytes \r\n");
@@ -168,9 +167,8 @@ dsError_t dsGetEDIDBytes(intptr_t handle, unsigned char **edid, int *length)
 	{
         if (param.result == dsERR_NONE) {
             printf("dsCLI ::getEDIDBytes returns %d bytes\r\n", param.length);
-            *edid = (unsigned char *)malloc(param.length);
-            if (*edid) {
-                rc = memcpy_s(*edid,param.length, param.bytes, param.length);
+            if (edid) {
+                memcpy_s(edid, *length, param.bytes, param.length);
                 if(rc!=EOK)
                 {
                         ERR_CHK(rc);

@@ -185,7 +185,6 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsResetOutputToSDR "dsResetOutputToSDR"
 #define IARM_BUS_DSMGR_API_dsSetHdmiPreference "dsSetHdmiPreference"
 #define IARM_BUS_DSMGR_API_dsGetHdmiPreference "dsGetHdmiPreference"
-#define IARM_BUS_DSMGR_API_dsSetScartParameter     "dsSetScartParameter"
 #define IARM_BUS_DSMGR_API_dsGetVideoEOTF           "dsGetVideoEOTF"
 #define IARM_BUS_DSMGR_API_dsGetMatrixCoefficients  "dsGetMatrixCoefficients"
 #define IARM_BUS_DSMGR_API_dsGetColorDepth          "dsGetColorDepths"
@@ -261,7 +260,6 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetPreferredSleepMode  "dsGetPreferredSleepMode"
 #define IARM_BUS_DSMGR_API_dsGetCPUTemperature 		"dsGetCPUTemperature"
 #define IARM_BUS_DSMGR_API_dsGetVersion				"dsGetVersion"
-#define IARM_BUS_DSMGR_API_dsSetVersion				"dsSetVersion"
 #define IARM_BUS_DSMGR_API_dsGetSocIDFromSDK               "dsGetSocIDFromSDK"
 #define IARM_BUS_DSMGR_API_dsGetHostEDID               "dsGetHostEDID"
 #define IARM_BUS_DSMGR_API_dsGetMS12ConfigType         "dsGetMS12ConfigType"
@@ -281,6 +279,8 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_SetRebootConfig         "SetRebootConfig"
 #define DSMGR_MAX_VIDEO_PORT_NAME_LENGTH 16
 #define PWRMGR_MAX_REBOOT_REASON_LENGTH 100
+
+#define MS12_CONFIG_BUF_SIZE 16
 
 typedef struct _dsMgrStandbyVideoStateParam_t{
      char port[DSMGR_MAX_VIDEO_PORT_NAME_LENGTH]; 
@@ -695,6 +695,18 @@ typedef struct _dsEnableHDCPParam
     dsError_t rpcResult;
 } dsEnableHDCPParam_t;
 
+typedef enum _dsSleepMode_t{
+    dsHOST_SLEEP_MODE_LIGHT,       /**< Light sleep mode.                                */
+    dsHOST_SLEEP_MODE_DEEP,        /**< Deep sleep mode.                                 */
+    dsHOST_SLEEP_MODE_MAX,         /**< Maximum index for sleep modes                    */
+} dsSleepMode_t;
+
+/**
+ * Sleep mode validation check.
+ */
+#define dsSleepMode_isValid(t)  (((t)  >= dsHOST_SLEEP_MODE_LIGHT) && ((t) < dsHOST_SLEEP_MODE_MAX))
+
+
 typedef struct _dsPreferredSleepMode
 {
     dsSleepMode_t mode;
@@ -951,7 +963,7 @@ typedef struct _dsAudioOutIsConnectedParam_t
 typedef struct _dsGetEDIDBytesInfoParam_t
 {
     dsError_t               result;
-    int                     iHdmiPort;
+    dsHdmiInPort_t          iHdmiPort;
     unsigned char           edid [MAX_EDID_BYTES_LEN];
     int                     length;
 }dsGetEDIDBytesInfoParam_t;
@@ -959,7 +971,7 @@ typedef struct _dsGetEDIDBytesInfoParam_t
 typedef struct _dsGetHDMISPDInfoParam_t
 {
     dsError_t               result;
-    int                     iHdmiPort;
+    dsHdmiInPort_t          iHdmiPort;
     unsigned char           spdInfo [1024];
 }dsGetHDMISPDInfoParam_t;
 
@@ -978,14 +990,14 @@ typedef struct
 typedef struct _dsEdidVersionParam_t
 {
     dsError_t               result;
-    int                     iHdmiPort;
-    int                     iEdidVersion;
+    dsHdmiInPort_t          iHdmiPort;
+    tv_hdmi_edid_version_t  iEdidVersion;
 }dsEdidVersionParam_t;
 
 typedef struct _dsEdidAllmSupportParam_t
 {
     dsError_t               result;
-    int                     iHdmiPort;
+    dsHdmiInPort_t          iHdmiPort;
     bool                    allmSupport;
 }dsEdidAllmSupportParam_t;
 
@@ -997,7 +1009,7 @@ typedef struct _dsGetHDMIARCPortIdParam_t {
 typedef struct _dsAllmStatusParam_t
 {
     dsError_t               result;
-    int                     iHdmiPort;
+    dsHdmiInPort_t          iHdmiPort;
     bool                    allmStatus;
 }dsAllmStatusParam_t;
 

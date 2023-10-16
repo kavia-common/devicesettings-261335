@@ -50,6 +50,7 @@
 #include <sstream>
 #include <thread>
 #include <chrono>
+#include "dsInternal.h"
 using namespace std;
 
 
@@ -161,7 +162,7 @@ VideoOutputPort::VideoOutputPort(const int type, const int index, const int id, 
 
 bool VideoOutputPort::setScartParameter(const std::string parameter, const std::string value)
 {
-	return dsSetScartParameter(_handle, parameter.c_str(), value.c_str()) == dsERR_NONE;
+	return false;
 }
 
 int VideoOutputPort::getVideoEOTF() const
@@ -476,7 +477,7 @@ void VideoOutputPort::setResolution(const std::string &resolutionName, bool pers
         {
                 ERR_CHK(rc);
         }
-       dsError_t ret = dsSetResolution(_handle, &resolution, persist);
+       dsError_t ret = dsVideoPortSetResolution(_handle, &resolution, persist);
 
 	if (ret != dsERR_NONE) {
 		throw Exception(ret);
@@ -487,7 +488,7 @@ void VideoOutputPort::setResolution(const std::string &resolutionName, bool pers
 
 void VideoOutputPort::setPreferredColorDepth(const unsigned int colordepth, bool persist/* = true*/)
 {
-    dsError_t ret = dsSetPreferredColorDepth (_handle, (dsDisplayColorDepth_t)colordepth, persist);
+    dsError_t ret = dsVideoPortSetPreferredColorDepth (_handle, (dsDisplayColorDepth_t)colordepth, persist);
 
     if (ret != dsERR_NONE) {
         throw Exception(ret);
@@ -497,7 +498,7 @@ void VideoOutputPort::setPreferredColorDepth(const unsigned int colordepth, bool
 const unsigned int VideoOutputPort::getPreferredColorDepth(bool persist/* = true*/)
 {
     dsDisplayColorDepth_t colordepth = dsDISPLAY_COLORDEPTH_AUTO;
-    dsError_t ret = dsGetPreferredColorDepth (_handle,&colordepth, persist);
+    dsError_t ret = dsVideoPortGetPreferredColorDepth (_handle,&colordepth, persist);
     if (ret != dsERR_NONE) {
         throw Exception(ret);
     }
@@ -586,7 +587,8 @@ VideoOutputPort::Display::Display(VideoOutputPort &vPort) :
                                                           _hdmiDeviceType(true), _isSurroundCapable(false),
                                                           _isDeviceRepeater(false), _aspectRatio(0),
                                                           _physicalAddressA(1), _physicalAddressB(0),
-                                                          _physicalAddressC(0), _physicalAddressD(0)
+                                                          _physicalAddressC(0), _physicalAddressD(0),
+                                                          _handle(-1)
 {
 	dsError_t ret = dsERR_NONE;
 	ret = dsGetDisplay((dsVideoPortType_t)vPort.getType().getId(), vPort.getIndex(), &_handle);
@@ -679,16 +681,7 @@ void VideoOutputPort::Display::getEDIDBytes(std::vector<uint8_t> &edid) const
     dsError_t ret = dsERR_NONE;
     int length = 0;
 
-    struct MemGuard {
-        MemGuard() : edidBytes(NULL) {}
-        ~MemGuard() {
-            if (edidBytes) {
-                free(edidBytes);
-                edidBytes = NULL;
-            }
-        }
-        unsigned char *edidBytes;
-    } memguard;
+    unsigned char edidBytes[512] = {0};
 
     const auto reading_edid_start = system_clock::now();
     const char* exceptionstr = "";
@@ -696,15 +689,15 @@ void VideoOutputPort::Display::getEDIDBytes(std::vector<uint8_t> &edid) const
     do {
         retry_get_edid = false;
         const auto get_edid_bytes_start = system_clock::now();
-        ret = dsGetEDIDBytes(_handle, &memguard.edidBytes, &length);
+        ret = dsGetEDIDBytes(_handle, edidBytes, &length);
 
         printf("VideoOutputPort::Display::getEDIDBytes has ret %d\r\n", ret);
         if (ret == dsERR_NONE) {
             if (length <= 1024) {
                 printf("VideoOutputPort::Display::getEDIDBytes has %d bytes\r\n", length);
-                if (edid_parser::EDID_STATUS_OK == edid_parser::EDID_Verify(memguard.edidBytes, length)) {
+                if (edid_parser::EDID_STATUS_OK == edid_parser::EDID_Verify(edidBytes, length)) {
                     edid.clear();
-                    edid.insert(edid.begin(), memguard.edidBytes, memguard.edidBytes + length);
+                    edid.insert(edid.begin(), edidBytes, edidBytes + length);
                 } else {
                     ret = dsERR_GENERAL;
                     exceptionstr = "EDID verification failed";

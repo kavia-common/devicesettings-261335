@@ -45,6 +45,7 @@
 #include "dsTypes.h"
 #include "unsupportedOperationException.hpp"
 #include "hostEDID.hpp"
+#include "dsInternal.h"
 
 /**
  * @file host.cpp
@@ -488,19 +489,7 @@ namespace device
         dsGetVersion(&versionNumber);
         return versionNumber;
     }
-
-    /**
-    * @fn Host::SetVersion()
-    * @brief Allows the application to set the runtime version of the dsHAL 
-    *
-    * @param[out] New 4 Bytes versionNumber of DS HAL
-    * @return None. 
-    */
-    void Host::setVersion(uint32_t versionNumber)
-    {
-        dsSetVersion(versionNumber);
-    }
-
+  
 /**
  * @fn  void Host::getHostEDID(std::vector<uint8_t> &edid) const
  * @brief This function is used to get the EDID information of the host device.

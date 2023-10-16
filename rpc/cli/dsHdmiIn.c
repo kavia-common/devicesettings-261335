@@ -53,6 +53,7 @@
 #include "iarmUtil.h"
 #include "libIARM.h"
 #include "libIBus.h"
+#include "safec_lib.h" 
 
 
 dsError_t dsHdmiInInit (void)
@@ -225,50 +226,6 @@ dsError_t dsHdmiInSelectZoomMode (dsVideoZoom_t requestedZoomMode)
 	return dsERR_GENERAL;
 }
 
-dsError_t dsHdmiInPauseAudio ()
-{
-    _DEBUG_ENTER();
-
-    dsError_t param;
-    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
-
-	rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
-                            (char *)IARM_BUS_DSMGR_API_dsHdmiInPauseAudio,
-                            (void *)&param,
-                            sizeof(param));
-
-	if (IARM_RESULT_SUCCESS == rpcRet)
-	{
-        printf("%s:%d - %d\n", __PRETTY_FUNCTION__,__LINE__, param);
-        return param;
-	}
-
-    printf("%s:%d - dsERR_GENERAL\n", __PRETTY_FUNCTION__,__LINE__);
-	return dsERR_GENERAL;
-}
-
-dsError_t dsHdmiInResumeAudio ()
-{
-    _DEBUG_ENTER();
-
-    dsError_t param;
-    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
-
-	rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
-                            (char *)IARM_BUS_DSMGR_API_dsHdmiInResumeAudio,
-                            (void *)&param,
-                            sizeof(param));
-
-	if (IARM_RESULT_SUCCESS == rpcRet)
-	{
-        printf("%s:%d - %d\n", __PRETTY_FUNCTION__,__LINE__, param);
-        return param;
-	}
-
-    printf("%s:%d - dsERR_GENERAL\n", __PRETTY_FUNCTION__,__LINE__);
-	return dsERR_GENERAL;
-}
-
 dsError_t dsHdmiInGetCurrentVideoMode (dsVideoPortResolution_t *resolution)
 {
     _DEBUG_ENTER();
@@ -296,7 +253,7 @@ dsError_t dsHdmiInGetCurrentVideoMode (dsVideoPortResolution_t *resolution)
 	return dsERR_GENERAL;
 }
 
-dsError_t dsGetEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *length)
+dsError_t dsGetEDIDBytesInfo (dsHdmiInPort_t iHdmiPort, unsigned char *edid, int *length)
 {
     _DEBUG_ENTER();
     _RETURN_IF_ERROR(edid != NULL, dsERR_INVALID_PARAM);
@@ -314,7 +271,7 @@ dsError_t dsGetEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *length)
     if (IARM_RESULT_SUCCESS == rpcRet)
     {
         *length = param.length;
-        *edid = param.edid;
+        memcpy_s(edid, *length, param.edid, param.length);
         printf("[cli] %s: dsGetEDIDBytesInfo eRet: %d data len: %d \r\n", __FUNCTION__, param.result, *length);
         return param.result;
     }
@@ -322,7 +279,7 @@ dsError_t dsGetEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *length)
     return dsERR_GENERAL;
 }
 
-dsError_t dsGetHDMISPDInfo (int iHdmiPort, unsigned char **spdInfo)
+dsError_t dsGetHDMISPDInfo (dsHdmiInPort_t iHdmiPort, unsigned char *spdInfo)
 {
     _DEBUG_ENTER();
 
@@ -339,7 +296,7 @@ dsError_t dsGetHDMISPDInfo (int iHdmiPort, unsigned char **spdInfo)
 
     if (IARM_RESULT_SUCCESS == rpcRet)
     {
-        *spdInfo = param.spdInfo;
+        memcpy_s(spdInfo,sizeof(sizeof(spdinfo)), param.spdInfo, sizeof(sizeof(param.spdInfo)));
         printf("[cli] %s: dsGetHDMISPDInfo eRet: %d \r\n", __FUNCTION__, param.result);
         return param.result;
     }
@@ -347,7 +304,7 @@ dsError_t dsGetHDMISPDInfo (int iHdmiPort, unsigned char **spdInfo)
     return dsERR_GENERAL;
 }
 
-dsError_t dsSetEdidVersion (int iHdmiPort, int iEdidVersion)
+dsError_t dsSetEdidVersion (dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_t iEdidVersion)
 {
     _DEBUG_ENTER();
 
@@ -369,7 +326,7 @@ dsError_t dsSetEdidVersion (int iHdmiPort, int iEdidVersion)
     return dsERR_GENERAL;
 }
 
-dsError_t dsGetEdidVersion (int iHdmiPort, int *iEdidVersion)
+dsError_t dsGetEdidVersion (dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_t *iEdidVersion)
 {
     _DEBUG_ENTER();
 
@@ -391,7 +348,7 @@ dsError_t dsGetEdidVersion (int iHdmiPort, int *iEdidVersion)
     return dsERR_GENERAL;
 }
 
-dsError_t dsGetAllmStatus (int iHdmiPort, bool *allmStatus)
+dsError_t dsGetAllmStatus (dsHdmiInPort_t iHdmiPort, bool *allmStatus)
 {
     _DEBUG_ENTER();
 
@@ -461,7 +418,7 @@ dsError_t dsGetAVLatency (int *audio_latency, int *video_latency)
 }
 
 
-dsError_t dsSetEdid2AllmSupport (int iHdmiPort, bool allm_support)
+dsError_t dsSetEdid2AllmSupport (dsHdmiInPort_t iHdmiPort, bool allm_support)
 {
     _DEBUG_ENTER();
 
@@ -484,7 +441,7 @@ dsError_t dsSetEdid2AllmSupport (int iHdmiPort, bool allm_support)
     return dsERR_GENERAL;
 }
 
-dsError_t dsGetEdid2AllmSupport (int iHdmiPort, bool *allm_support)
+dsError_t dsGetEdid2AllmSupport (dsHdmiInPort_t iHdmiPort, bool *allm_support)
 {
     _DEBUG_ENTER();
 

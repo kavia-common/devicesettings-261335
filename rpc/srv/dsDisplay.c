@@ -180,7 +180,7 @@ IARM_Result_t _dsGetEDIDBytes(void *arg)
 
     INT_DEBUG("dsSRV::getEDIDBytes \r\n");
 
-    typedef dsError_t (*dsGetEDIDBytes_t)(intptr_t handle, unsigned char **edid, int *length);
+    typedef dsError_t (*dsGetEDIDBytes_t)(intptr_t handle, unsigned char *edid, int *length);
     static dsGetEDIDBytes_t func = 0;
     if (func == 0) {
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -202,18 +202,16 @@ IARM_Result_t _dsGetEDIDBytes(void *arg)
     dsDisplayGetEDIDBytesParam_t *param = (dsDisplayGetEDIDBytesParam_t *)arg;
 
     if (func != 0) {
-        unsigned char *edid = NULL;
+        unsigned char edid[512] = {0};
         int length = 0;
-        dsError_t ret = func(param->handle, &edid, &length);
+        dsError_t ret = func(param->handle, edid, &length);
         if (ret == dsERR_NONE && length <= 1024) {
-            INT_INFO("dsSRV ::getEDIDBytes returns %d bytes\r\n", length);
             rc = memcpy_s(param->bytes,sizeof(param->bytes),edid,length);
             if(rc!=EOK)
             {
                     ERR_CHK(rc);
             }
      	    param->length = length;
-            free(edid);
         }
         param->result = ret;
     }

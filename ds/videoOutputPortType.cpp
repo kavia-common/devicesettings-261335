@@ -78,8 +78,6 @@ namespace {
 
 namespace device {
 
-typedef int _SafetyCheck[(dsUTL_DIM(_names) == dsVIDEOPORT_TYPE_MAX) ? 1 : -1];
-
 const int VideoOutputPortType::kRF 			= dsVIDEOPORT_TYPE_RF;
 const int VideoOutputPortType::kBaseband 	= dsVIDEOPORT_TYPE_BB;
 const int VideoOutputPortType::kSVideo 		= dsVIDEOPORT_TYPE_SVIDEO;
@@ -88,7 +86,6 @@ const int VideoOutputPortType::kDVI 		= dsVIDEOPORT_TYPE_DVI;
 const int VideoOutputPortType::kComponent 	= dsVIDEOPORT_TYPE_COMPONENT;
 const int VideoOutputPortType::kHDMI 		= dsVIDEOPORT_TYPE_HDMI;
 const int VideoOutputPortType::kInternal 	= dsVIDEOPORT_TYPE_INTERNAL;
-const int VideoOutputPortType::kScart 	= dsVIDEOPORT_TYPE_SCART;
 const int VideoOutputPortType::kMax 		= dsVIDEOPORT_TYPE_MAX;
 
 

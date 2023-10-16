@@ -52,7 +52,7 @@
 #include "dsserverlogger.h"
 #include "dsTypes.h"
 #include "dsVideoPortSettings.h"
-
+#include "dsInternal.h"
 #include "safec_lib.h"
 
 #ifdef DEVICESETTINGS_DEFAULT_RESOLUTION
@@ -102,7 +102,6 @@ IARM_Result_t _dsGetTVHDRCapabilities(void *arg);
 IARM_Result_t _dsSupportedTvResolutions(void *arg);
 IARM_Result_t _dsSetForceDisable4K(void *arg);
 IARM_Result_t _dsGetForceDisable4K(void *arg);
-IARM_Result_t _dsSetScartParameter(void *arg);
 IARM_Result_t _dsIsOutputHDR(void *arg);
 IARM_Result_t _dsResetOutputToSDR(void *arg);
 IARM_Result_t _dsSetHdmiPreference(void *arg);
@@ -251,7 +250,6 @@ IARM_Result_t _dsVideoPortInit(void *arg)
 		IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetSupportedTVResolution,_dsSupportedTvResolutions);
 		IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetForceDisable4K, _dsSetForceDisable4K); 
 		IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetForceDisable4K, _dsGetForceDisable4K); 
-        	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetScartParameter,_dsSetScartParameter);
                 IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsIsOutputHDR,_dsIsOutputHDR);
                 IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsResetOutputToSDR,_dsResetOutputToSDR);
                 IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetHdmiPreference,_dsSetHdmiPreference);
@@ -332,11 +330,6 @@ IARM_Result_t _dsIsVideoPortActive(void *arg)
 	{
 		param->active = true;
         param->result =  dsERR_NONE;
-	}
-	else if (_VPortType == dsVIDEOPORT_TYPE_SCART)
-	{
-		param->active = true;
-		param->result = dsERR_NONE;
 	}
 
     IARM_BUS_Unlock(lock);
@@ -893,7 +886,7 @@ IARM_Result_t _dsSetResolution(void *arg)
 		_dsVideoPortPreResolutionCall(&param->resolution);
 
 		/*!< Set Platform Resolution  */
-		ret = dsSetResolution(param->handle, &param->resolution, param->toPersist);
+		ret = dsSetResolution(param->handle, &param->resolution);
 		
 		/*!< Resolution Post Change Event  - IARM_BUS_DSMGR_EVENT_RES_POSTCHANGE */
 		_dsSendVideoPortPostResolutionCall(&param->resolution);
@@ -934,7 +927,7 @@ dsError_t handleDsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t 
 #endif
 
     dsError_t ret = dsERR_GENERAL;
-    typedef dsError_t (*dsGetPreferredColorDepth_t)(intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist);
+    typedef dsError_t (*dsGetPreferredColorDepth_t)(intptr_t handle, dsDisplayColorDepth_t *colorDepth);
     static dsGetPreferredColorDepth_t func = 0;
     if (func == 0) {
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -955,7 +948,7 @@ dsError_t handleDsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t 
 
 
     if (func != 0) {
-        ret = func(handle, colorDepth, persist);
+        ret = func(handle, colorDepth);
     }
     else {
         INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
@@ -1043,7 +1036,7 @@ dsError_t handleDsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t c
 #endif
 
     dsError_t ret = dsERR_GENERAL;
-    typedef dsError_t (*dsSetPreferredColorDepth_t)(intptr_t handle,dsDisplayColorDepth_t colorDepth, bool persist);
+    typedef dsError_t (*dsSetPreferredColorDepth_t)(intptr_t handle,dsDisplayColorDepth_t colorDepth);
     static dsSetPreferredColorDepth_t func = 0;
     if (func == 0) {
         void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -1064,7 +1057,7 @@ dsError_t handleDsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t c
 
 
     if (func != 0) {
-        ret = func(handle, colorDepth, persist);
+        ret = func(handle, colorDepth);
     }
     else {
         INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
@@ -1933,47 +1926,6 @@ IARM_Result_t _dsGetForceDisable4K(void *arg)
 	param->disable = force_disable_4K;
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
-}
-
-IARM_Result_t _dsSetScartParameter(void *arg)
-{
-    dsScartParamParam_t *param = (dsScartParamParam_t *)arg;
-    _DEBUG_ENTER();
-    IARM_BUS_Lock(lock);
-
-    INT_DEBUG("dsSRV::_dsSetScartParameter\r\n");
-
-    typedef dsError_t (*dsScartParamFunc_t)(intptr_t handle, const char* parameter_str, const char* value_str);
-    static dsScartParamFunc_t func = NULL;
-    if (func == NULL) {
-        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
-        if (dllib != NULL) {
-            func = (dsScartParamFunc_t) dlsym(dllib, "dsSetScartParameter");
-            if (func != NULL) {
-                INT_DEBUG("dsSRV: dsSetScartParameter(int,const char*,const char*) is defined and loaded\r\n");
-            }
-            else {
-                INT_INFO("dsSRV: dsSetScartParameter(int,const char*,const char*) is not defined\r\n");
-            }
-	    dlclose(dllib);  //CID:87033 - Resource leak
-        }
-        else {
-            INT_ERROR("dsSRV: Opening RDK_DSHAL_NAME [%s] failed\r\n", RDK_DSHAL_NAME);
-        }
-    }
-
-    if (param != NULL) {
-        param->result = dsERR_GENERAL;
-
-        if (func != NULL) {
-            param->result = func(param->handle, param->param_bytes, param->value_bytes);
-        }
-    }
-
-    IARM_BUS_Unlock(lock);
-
-    return IARM_RESULT_SUCCESS;
-
 }
 
 IARM_Result_t _dsIsOutputHDR(void *arg)

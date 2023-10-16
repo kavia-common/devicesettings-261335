@@ -40,6 +40,7 @@
 #include "dslogger.h"
 #include <vector>
 #include "list.hpp"
+#include "dsRpc.h"
 
 namespace {
 	const char *_names[] = {

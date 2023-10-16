@@ -45,6 +45,7 @@
 #include "dslogger.h"
 #include "dsError.h"
 #include "dsTypes.h"
+#include "dsInternal.h"
 
 using namespace std;
 

@@ -46,6 +46,7 @@
 #include "dsError.h"
 #include "dslogger.h"
 #include "hdmiIn.hpp"
+#include "dsInternal.h"
 
 /**
  * @file audioOutputPort.cpp

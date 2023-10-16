@@ -16,364 +16,624 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
 */
- 
+
 /**
- * @file dsFPD.h
+ * @addtogroup HPK Hardware Porting Kit
+ * @{
+ * @par The Hardware Porting Kit
+ * HPK is the next evolution of the well-defined Hardware Abstraction Layer
+ * (HAL), but augmented with more comprehensive documentation and test suites
+ * that OEM or SOC vendors can use to self-certify their ports before taking
+ * them to RDKM for validation or to an operator for final integration and
+ * deployment. The Hardware Porting Kit effectively enables an OEM and/or SOC
+ * vendor to self-certify their own Video Accelerator devices, with minimal RDKM
+ * assistance.
+ *
+ */
+
+/**
+ * @addtogroup Device_Settings Device Settings Module
+ * @{
+ */
+
+/**
+ * @addtogroup Device_Settings_HAL Device Settings HAL
+ * @par Application API Specification
+ * Described herein are the DeviceSettings HAL types and functions that are part of
+ * the FPD subsystem. The FPD subsystem manages system-specific HAL operations.
+ *  @{
+ */
+
+/**
+ * @defgroup dsFPD_HAL DS Front Panel Display HAL
+ *  @{
+ * @par Application API Specification
+ * dsFPD HAL provides an interface for managing Front Panel Display settings
+ */
+
+/**
+ * @defgroup DSHAL_FPD_API DS HAL Front Panel Display Public APIs
+ *  @{
+ */
+
+/**
+ * Describe the details about Device Settings HAL API specifications.
+ *
+ * <b> Following abbreviations present in Device Settings Front Panel Display API </b>
+ *
+ * @par Abbreviations
+ * - DS  : Device Settings
+ * - FPD : Front-Panel Display
+ * - HAL : Hardware Abstraction Layer
+ * - LED : Light-Emitting Diode
+ * - SoC : System-On-Chip
+ * - ms  : miliseconds
+ *
  */
 
 
+#ifndef __DS_FPD_H__
+#define __DS_FPD_H__
 
-/**
-* @defgroup devicesettings
-* @{
-* @defgroup hal
-* @{
-**/
-
-
-#ifndef _DS_FPD_H_
-#define _DS_FPD_H_
-
-#include <sys/types.h>
 #include "dsError.h"
-#include "dsTypes.h"
+#include "dsFPDTypes.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-
-/** @addtogroup DSHAL_FPD_API Device Settings HAL Front Panel Display (FPD) Public API
- *  @ingroup devicesettingshalapi
- *  @{
- */
-
 /**
- * @brief This function is used to initialize the underlying front panel display sub-system.
+ * @brief Initializes the Front Panel Display (FPD) sub-module of Device Settings HAL
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsFPInit API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * This function allocates required resources for Front Panel and is required to be called before the other APIs in this module.
+ * 
+ * @todo Proper prefix for all enums and APIs to be added in next phase ie DS_FPD_*
+ *
+ * @return dsError_t                  -  Status
+ * @retval dsERR_NONE                 -  Success
+ * @retval dsERR_ALREADY_INITIALIZED  -  Function is already initialized
+ * @retval dsERR_GENERAL              -  Underlying undefined platform error
+ * 
+ * @todo Remove dsERR_GENERAL and add specific error codes in next phase
+ *
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsFPTerm()
+ * 
  */
 dsError_t dsFPInit (void);
 
 /**
- * @brief Set LED blinking mode.
+ * @brief Sets blink pattern of specified Front Panel Display LED
  * 
- * This function is used to set the individual discrete LEDs to blink for a specified
- * number of times at the specified blink interval.
+ * This function is used to set the individual discrete LED to blink for a specified number of iterations with blink interval.
+ * This function must return dsERR_OPERATION_NOT_SUPPORTED if FP State is "OFF". 
  *
- * @param [in] eIndicator        FPD Indicator index (Power LED, Record LED, etc.).
- * @param [in] uBlinkDuration    Blink interval. The percentage of time the text display will remain on during one blink iteration.
- * @param [in] uBlinkIterations  Number of times for the given LED to blink. The number of times per minute data will blink across all of the LEDs.
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPBlink API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @param[in] eIndicator        -  FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[in] uBlinkDuration    -  Blink interval. The time in ms the text display will remain ON 
+ *                                   during one blink iteration.
+ * @param[in] uBlinkIterations  -  The number of iterations per minute data will blink
+ * 
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
  */
 dsError_t dsSetFPBlink (dsFPDIndicator_t eIndicator, unsigned int uBlinkDuration, unsigned int uBlinkIterations);
 
 /**
- * @brief Set LED brightness level.
+ * @brief Sets the brightness level of specified Front Panel Display LED
  * 
- * This function will set the brightness of the specified discrete LEDs on the Front
- * Panel Display to the specified brightness level. The Power LED brightness setting
- * will also be adjusted to this setting. 
+ * This function will set the brightness of the specified discrete LED on the Front
+ * Panel Display to the specified brightness level. This function must return dsERR_OPERATION_NOT_SUPPORTED
+ * if the FP State is "OFF". 
  *
- * @param[in] eIndicator FPD Indicator index (Power LED, Record LED, and so on).
- * @param[in] eBrightness The brightness value for the specified indicator.
+ * @param[in] eIndicator  - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[in] eBrightness - The brightness value(0 to 100) for the specified indicator.
+ *                            Please refer ::dsFPDBrightness_t
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ c
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPBrightness()
+ * 
  */
 dsError_t dsSetFPBrightness (dsFPDIndicator_t eIndicator, dsFPDBrightness_t eBrightness);
 
-
 /**
- * @brief This function will Get the ON or OFF state of Specified LEDs
+ * @brief Gets the brightness level of specified Front Panel Display LED
  * 
+ * This function returns the brightness level of the specified discrete LED on the Front
+ * Panel. This function must return dsERR_OPERATION_NOT_SUPPORTED if FP State is "OFF". 
  *
- * @param[in] eIndicator FPD Indicator index (Power LED, Record LED and so on).
- * @param[out] state Pointer to hold the state of the specified indicator.
+ * @param[in]  eIndicator  - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[out] pBrightness - current brightness value(0 to 100) of the specified indicator
+ *                             Please refer ::dsFPDBrightness_t
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsGetFPState API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
- */
-dsError_t dsGetFPState(dsFPDIndicator_t eIndicator, dsFPDState_t* state);
-
-
-/**
- * @brief This function will enable or disable the specified discrete LED on the front
- * panel display.
- *
- * @param[in] eIndicator FPD Indicator index (Power LED, Record LED and so on).
- * @param[in] state Indicates ON or OFF state for the indicator.(ON = 1 and OFF = 0).
- *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPState API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
- */
-dsError_t dsSetFPState(dsFPDIndicator_t eIndicator, dsFPDState_t state);
-
-/**
- * @brief Get the brightness level for Front Panel Display LEDs.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
  * 
- * This function returns the brightness level of the specified discrete LEDs on the front
- * panel.
- *
- * @param [in]   eIndicator      FPD Indicator index (Power LED, Record LED, etc.).
- * @param [out] *pBrightness     The address of a location to hold the brightness value
- *                               for the specified indicator on return.
-* @return Device Settings error code
- * @retval dsERR_NONE Indicates dsGetFPBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe.
+ * 
+ * @see dsSetFPBrightness()
+ * 
  */
 dsError_t dsGetFPBrightness (dsFPDIndicator_t eIndicator, dsFPDBrightness_t *pBrightness);
 
-
 /**
- * @brief Get LED color.
+ * @brief Sets the indicator state of specified discrete Front Panel Display LED
  * 
- * This function Gets the color of the specified front panel indicator LED, if the
- * indicator supports it (i.e. is multi-colored). It must return
- * ::dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored.
+ * It must return
+ * dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored or if the FP State is "OFF".
  *
- * @param [in]   eIndicator      FPD Indicator index (Power LED, Record LED, etc.).
- * @param [in]   *pColor          The address of a location to hold the color value
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsGetFPColor API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @param[in] eIndicator - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[in] state      - Indicates the state of the indicator to be set. Please refer ::dsFPDState_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPState()
+ * 
  */
-dsError_t dsGetFPColor (dsFPDIndicator_t eIndicator, dsFPDColor_t *pColor);
+dsError_t dsSetFPState (dsFPDIndicator_t eIndicator, dsFPDState_t state);
 
 /**
- * @brief Set LED color.
+ * @brief Gets the indicator state of specified discrete Front Panel Display LED
  * 
- * This function sets the color of the specified front panel indicator LED, if the
- * indicator supports it (i.e. is multi-colored). It must return
- * ::dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored.
+ * It must return
+ * dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored or if the FP State is "OFF".
+ * 
+ * @param[in]  eIndicator - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[out] state      - current state of the specified indicator. Please refer ::dsFPDState_t
  *
- * @param [in]   eIndicator      FPD Indicator index (Power LED, Record LED, etc.).
- * @param [in]   eColor          The color index for the specified indicator.
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPColor API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsSetFPState()
+ * 
+ */
+dsError_t dsGetFPState (dsFPDIndicator_t eIndicator, dsFPDState_t* state);
+
+/**
+ * @brief Sets the color of specified Front Panel Display LED
+ * 
+ * This function sets the color of the specified Front Panel Indicator LED, if the 
+ * indicator supports it (i.e. is multi-colored). It must return
+ * dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored or if the FP State is "OFF". 
+ *
+ * @param[in] eIndicator    - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[in] eColor        - The color index for the specified indicator. Please refer ::dsFPDColor_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPColor()
+ * 
  */
 dsError_t dsSetFPColor (dsFPDIndicator_t eIndicator, dsFPDColor_t eColor);
 
 /**
- * @brief Set time on 7-Segment Display.
+ * @brief  Gets the color of specified Front Panel Display LED
  * 
- * This function sets the 7-segment display LEDs to show the time. The format
- * (12/24-hour) must be specified. If there are no 7-Segment display LEDs present on the
- * device then ::dsERR_OPERATION_NOT_SUPPORTED must be returned.
- * The function shall return ::dsERR_INVALID_PARAM if the format and hours values do not agree,
- * or if the hours/minutes are invalid.
+ * This function gets the color of the specified Front Panel Indicator LED, if the
+ * indicator supports it (i.e. is multi-colored). It must return
+ * dsERR_OPERATION_NOT_SUPPORTED if the indicator is single-colored or if the FP State is "OFF". 
  *
- * @param [in] eTimeFormat   Time format (12 or 24 hrs).
- * @param [in] uHour         Hour information.
- * @param [in] uMinutes      Minutes information.
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPTime API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @param[in] eIndicator - FPD indicator index. Please refer ::dsFPDIndicator_t
+ * @param[out] pColor    - current color value of the specified indicator. Please refer ::dsFPDColor_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsSetFPColor()
+ * 
+ */
+dsError_t dsGetFPColor (dsFPDIndicator_t eIndicator, dsFPDColor_t *pColor);
+
+/**
+ * @brief Sets the time on 7-Segment Front Panel Display LEDs
+ * 
+ * This function sets the 7-segment display LEDs to show the time in specified format.
+ * The format (12/24-hour) has to be specified. If there are no 7-Segment display LEDs present on the
+ * device or if the FP State is "OFF" then dsERR_OPERATION_NOT_SUPPORTED must be returned.
+ * It must return dsERR_INVALID_PARAM if the format and hours values do not agree,
+ * or if the hours/minutes are invalid.
+ * The FP Display Mode must be dsFPD_MODE_CLOCK/dsFPD_MODE_ANY. Please refer ::dsFPDMode_t
+ * 
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ *
+ * @param[in] eTimeFormat   - Time format (12 or 24 hrs). Please refer ::dsFPDTimeFormat_t
+ * @param[in] uHour         - Hour information
+ * @param[in] uMinutes      - Minutes information
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPTimeFormat()
+ * 
  */
 dsError_t dsSetFPTime (dsFPDTimeFormat_t eTimeFormat, const unsigned int uHour, const unsigned int uMinutes);
 
 /**
- * @brief Set text on 7-Segment Display.
+ * @brief Displays the specified text on 7-segment Front Panel Display LEDs
  * 
- * This function is used to set the 7-segment display LEDs to show the given text. The
- * supported format of text is specified. If there are no 7-Segment display LEDs present
- * on the device then ::dsERR_OPERATION_NOT_SUPPORTED must be returned.
+ * This function is used to set the 7-segment display LEDs to show the given text.  
+ * If there are no 7-Segment display LEDs present on the device or if the FP State is "OFF",
+ * then dsERR_OPERATION_NOT_SUPPORTED must be returned. Please refer ::dsFPDState_t.
+ * The FP Display Mode must be dsFPD_MODE_TEXT/dsFPD_MODE_ANY. Please refer ::dsFPDMode_t
  * 
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPText API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @param[in] pText - Text to be displayed. Maximum length of Text is 10 characters.
+ * 
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsSetFPTextBrightness() 
+ * 
  */
 dsError_t dsSetFPText(const char* pText);
 
 /**
- * @brief Set brightness level of 7-Segment Display.
+ * @brief Sets the brightness level of 7-segment Front Panel Display LEDs
  * 
- * This function will set the brightness of the specified 7-Segment Display LEDs on the Front
- * Panel Display to the specified brightness level.   
+ * This function will set the brightness of the specified 7-segment display LEDs on the Front
+ * Panel Display to the specified brightness level. If there are no 7-Segment display LEDs present
+ * on the device or if the FP State is "OFF" then dsERR_OPERATION_NOT_SUPPORTED must be returned.
+ * The FP Display Mode must be dsFPD_MODE_TEXT/dsFPD_MODE_ANY. Please refer ::dsFPDMode_t
  *
- * @param [in] eIndicator        FPD Indicator index (Clock LED).
- * @param [in] eBrightness       The brightness value for the specified indicator.
-* @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPTextBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[in] eIndicator    - FPD Text indicator index. Please refer ::dsFPDTextDisplay_t
+ * @param[in] eBrightness   - The brightness value for the specified indicator. Valid range is from 0 to 100
+ *                              Please refer ::dsFPDBrightness_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPTextBrightness(), dsSetFPText()
+ * 
  */
 dsError_t dsSetFPTextBrightness (dsFPDTextDisplay_t eIndicator, dsFPDBrightness_t eBrightness);
 
-
 /**
- * @brief Get the brightness of  7-Segment Display LEDs
+ * @brief Gets the brightness of 7-segment Front Panel Display LEDs
  * 
- * This function will Get the brightness of the specified 7-Segment Display LEDs on the Front
- * Panel Text Display .   
+ * This function will get the brightness of the specified 7-segment display LEDs on the Front
+ * Panel Text Display. If there are no 7-segment display LEDs present or if the FP State is "OFF"
+ * then dsERR_OPERATION_NOT_SUPPORTED must be returned. 
+ * The FP Display Mode must be dsFPD_MODE_CLOCK/dsFPD_MODE_ANY. Please refer ::dsFPDMode_t
+ *  *
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[in] eIndicator    - FPD Text indicator index. Please refer ::dsFPDTextDisplay_t
+ * @param[out] eBrightness  - Brightness value. Valid range is from 0 to 100. Please refer ::dsFPDBrightness_t.
  *
- * @param [in] eIndicator        FPD Indicator index (CLock Led.).
- * @param [in] eBrightness       The address of a location to hold the brightness value
- *                               for the specified indicator on return.
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsGetFPTextBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsSetFPTextBrightness()
+ * 
  */
 dsError_t dsGetFPTextBrightness (dsFPDTextDisplay_t eIndicator, dsFPDBrightness_t *eBrightness);
 
-
 /**
- * @brief Use disable and enable display of clock
+ * @brief Enables/Disables the clock display of Front Panel Display LEDs
  * 
- * This function will enable or disable displaying of clock.   
+ * This function will enable or disable displaying of clock. It will return dsERR_OPERATION_NOT_SUPPORTED
+ * if Clock display is not available
  *
- * @param[in] enable Indicates the clock to be enabled or disabled.
- * (TRUE = enable clock and FALSE = disable clock).
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template_template file.
+ * 
+ * @param[in] enable    - Indicates the clock to be enabled or disabled. 
+ *                          1 if enabled, 0 if disabled.
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsFPEnableCLockDisplay API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t / If Clock display is not available
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
  */
 dsError_t dsFPEnableCLockDisplay (int enable);
 
 /**
- * @brief Scroll text on 7-Segment Display.
+ * @brief Enables Text Scrolling on 7-segment Front Panel Display LEDs
  * 
- * This function scrolls the text in the 7-segment LEDs for the given number of iterations.
+ * This function scrolls the text in the 7-segment display LEDs for the given number of iterations.
+ * If there are no 7-segment display LEDs present or if the FP State is "OFF" then
+ * dsERR_OPERATION_NOT_SUPPORTED must be returned.
+ * Horizontal and Vertical scroll cannot work at the same time. If both values are non-zero values
+ * it should return dsERR_OPERATION_NOT_SUPPORTED.
  *
- * @param [in] uScrollHoldOnDur          Duration for the scroll to hold each character before scrolling 
- *                                       it to the next position during one scroll iteration.
- * @param [in] uHorzScrollIterations     Number of iterations for which to scroll horizontally.
- * @param [in] uVertScrollIterations     Number of iterations for which to scroll vertically.
-* @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPScroll API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[in] uScrollHoldOnDur       - Duration in ms to hold each char before scrolling to the next position 
+ *                                       during one scroll iteration
+ * @param[in] uHorzScrollIterations  - Number of iterations to scroll horizontally
+ * @param[in] uVertScrollIterations  - Number of iterations to scroll vertically
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
  */
 dsError_t dsSetFPScroll(unsigned int uScrollHoldOnDur, unsigned int uHorzScrollIterations, unsigned int uVertScrollIterations);
 
 /**
- * @brief Terminate the the Front Panel Display sub-system.
+ * @brief Terminates the the Front Panel Display sub-module
  * 
- * This function resets any data structures used within the platform front-panel module,
- * and releases the front-panel specific device handles.
+ * This function resets any data structures used within Front Panel sub-module,
+ * and releases all the resources allocated during the init function.
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsFPTerm API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning This API is Not thread safe
+ * 
+ * @see dsFPInit()
+ * 
  */
 dsError_t dsFPTerm(void);
 
 /**
- * @brief This function will set the brightness of the specified discrete LED on the front
- * panel display to the specified brightness level in multi-app mode using iarmbus call.
- * The brightness level shall be persisted if the input parameter toPersist passed is TRUE.
+ * @brief Sets the current time format on the 7-segment Front Panel Display LEDs
  *
- * @param[in] eIndicator FPD Indicator index (Power LED, Record LED, and so on).
- * @param[in] eBrightness The brightness value for the specified indicator.
- * @param[in] toPersist If set to TRUE, the brightness value shall be persisted.
+ * This function sets the 7-segment display LEDs to show the
+ * specified time in specified format. It must return dsERR_OPERATION_NOT_SUPPORTED 
+ * if the underlying hardware does not have support for clock.
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
- */
-dsError_t dsSetFPDBrightness(dsFPDIndicator_t eIndicator, dsFPDBrightness_t eBrightness,bool toPersist);
-
-/**
- * @brief This function sets the color of the specified LED on the front panel in
- * multi-app mode using iarmbus call. The color of the LED shall be persisted if the
- * input parameter toPersist is set to TRUE.
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[in] eTimeFormat   -  Indicates the time format (12 hour or 24 hour). 
+ *                               Please refer ::dsFPDTimeFormat_t
  *
- * @param[in] eIndicator FPD Indicator index (Power LED, Record LED and so on).
- * @param[in] eColor Indicates the RGB color to be set for the specified LED.
- * @param[in] toPersist Indicates whether to persist the specified LED color or not.
- * (If TRUE persists the LED color else doesn't persist it)
- *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPColor API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
- */
-dsError_t dsSetFPDColor (dsFPDIndicator_t eIndicator, dsFPDColor_t eColor,bool toPersist);
-
-
-/**
- * @brief This function sets the 7-segment display LEDs to show the specified time in specified format.
- *
- * @param[in] eTimeFormat Indicates the time format (12 hour or 24 hour).
- *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPTime API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @note The time display should also change according to the new format set
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsGetFPTimeFormat()
+ * 
  */
 dsError_t dsSetFPTimeFormat (dsFPDTimeFormat_t eTimeFormat);
 
  /**
- * @brief This function get the Current time zone format set on 7-segment display LEDs panel.
+ * @brief Gets the current time format on the 7-segment Front Panel Display LEDs
  *
- * @param[in] None.
- * @param[out] pTimeFormat Pointer to hold the Current time format  value .
+ * This function gets the current time format set on 7-segment display LEDs panel.
+ * It must return dsERR_OPERATION_NOT_SUPPORTED if the underlying hardware does not 
+ * have support for clock.
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsGetFPBrightness API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[out] pTimeFormat      - Current time format value (12 hour or 24 hour). 
+ *                                  Please refer ::dsFPDTimeFormat_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsSetFPTimeFormat()
+ * 
  */
-
 dsError_t dsGetFPTimeFormat (dsFPDTimeFormat_t *pTimeFormat);
 
 /**
- * @brief This function sets the display mode of the FPD text display
+ * @brief Sets the display mode of the Front Panel Display LEDs
  *
- * @param[in] eMode Indicates the mode (any, clock or text)
+ * This function sets the display mode (clock or text or both) for FPD.
+ * It must return dsERR_OPERATION_NOT_SUPPORTED if the underlying hardware does not 
+ * have support for Text or Clock.
  *
- * @return Device Settings error code
- * @retval dsERR_NONE Indicates dsSetFPDMode API was successfully called using iarmbus call.
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @note Whether this device has a 7-Segment display LEDs should be within the dsFPDSettings_template file.
+ * 
+ * @param[in] eMode - Indicates the mode. Please refer ::dsFPDMode_t
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported/FP State is "OFF". Please refer ::dsFPDState_t
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called and FP State must be "ON" before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
  */
 dsError_t dsSetFPDMode (dsFPDMode_t eMode);
 
 /**
- * @brief This function returns the supported led states
+ * @brief Gets the current power Front Panel Display LED state
+ * 
+ * This function gets the current power LED state
  *
- * @param[out] return the bitwise value of all supported led states by the platform
+ * @param[out] state - Current LED state. Please refer ::dsFPDLedState_t
  *
- * @return front panel error code
- * @retval dsERR_NONE Indicates api was successful
- * @retval dsERR_GENERAL Indicates error due to general failure.
- */
-dsError_t dsFPGetSupportedLEDStates (unsigned int* states);
-
-/**
- * @brief This function returns the current led state
- *
- * @param[out] returns current led state
- *
- * @return front panel error code
- * @retval dsERR_NONE Indicates api was successful
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsFPSetLEDState()
  */
 dsError_t dsFPGetLEDState (dsFPDLedState_t* state);
 
 /**
- * @brief This function sets the led state
+ * @brief Sets the current power Front Panel Display LED state
+ * 
+ * This function sets the current power LED state
  *
- * @param[in] let state to set
+ * @param[in] state - LED state. Please refer ::dsFPDLedState_t
  *
- * @return front panel error code
- * @retval dsERR_NONE Indicates api was successful
- * @retval dsERR_GENERAL Indicates error due to general failure.
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
+ * 
+ * @see dsFPGetLEDState()
  */
 dsError_t dsFPSetLEDState (dsFPDLedState_t state);
+
 /**
- * @}
+ * @brief Gets the supported led states
+ * 
+ * This function gets the supported led states
+ *
+ * @param[out] states - The bitwise value of all supported led states by the platform. refer ::dsFPDLedState_t
+ *      e.g. *states = ((1<<dsFPD_LED_DEVICE_ACTIVE)|\(1<<dsFPD_LED_DEVICE_STANDBY))
+ *
+ * @return dsError_t                      -  Status
+ * @retval dsERR_NONE                     -  Success
+ * @retval dsERR_NOT_INITIALIZED          -  Module is not initialised
+ * @retval dsERR_INVALID_PARAM            -  Parameter passed to this function is invalid
+ * @retval dsERR_OPERATION_NOT_SUPPORTED  -  The attempted operation is not supported
+ * @retval dsERR_GENERAL                  -  Underlying undefined platform error
+ * 
+ * @pre dsFPInit() must be called before calling this API
+ * 
+ * @warning  This API is Not thread safe
  */
+dsError_t dsFPGetSupportedLEDStates (unsigned int* states);
 
 
 #ifdef __cplusplus
 }
 #endif
-#endif /* _DS_FPD_H_ */
+#endif /* __DS_FPD_H__ */
 
-
-/** @} */
-/** @} */
+/** @} */ // End of DSHAL FPD API
+/** @} */ // End of DS FPD HAL
+/** @} */ // End of Device Settings HAL
+/** @} */ // End of Device Settings Module
+/** @} */ // End of HPK

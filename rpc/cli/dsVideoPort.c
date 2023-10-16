@@ -39,6 +39,7 @@
 #include "libIARM.h"
 #include "dsTypes.h"
 #include "dsclientlogger.h"
+#include "dsInternal.h"
 
 #include "safec_lib.h"
 
@@ -377,36 +378,7 @@ dsError_t  dsGetResolution(intptr_t handle, dsVideoPortResolution_t *resolution)
 	return dsERR_GENERAL ;
 }
 
-dsError_t dsSetScartParameter(intptr_t handle, const char* parameter_str, const char* value_str)
-{
-	_DEBUG_ENTER();
-	if ((value_str == NULL) || (parameter_str == NULL))
-	{
-		return dsERR_INVALID_PARAM;
-	}
-
-	dsScartParamParam_t param;
-
-	memset(&param, 0, sizeof(param));
-	param.handle = handle;
-	param.result = dsERR_NONE;
-	strncpy(param.param_bytes, parameter_str, DSSCART_PARAM_LEN_MAX -1);
-	strncpy(param.value_bytes, value_str, DSSCART_VALUE_LEN_MAX - 1);
-	IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
-	rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
-							(char *)IARM_BUS_DSMGR_API_dsSetScartParameter,
-							(void *)&param,
-							sizeof(param));
-
-	if ((IARM_RESULT_SUCCESS == rpcRet) && (dsERR_NONE == param.result))
-	{
-		return dsERR_NONE;
-	}
-
-	return dsERR_GENERAL;
-}
-
-dsError_t  dsSetResolution(intptr_t handle, dsVideoPortResolution_t *resolution, bool persist)
+dsError_t  dsVideoPortSetResolution(intptr_t handle, dsVideoPortResolution_t *resolution, bool persist)
 {
     _DEBUG_ENTER();
     _RETURN_IF_ERROR(resolution != NULL, dsERR_INVALID_PARAM);
@@ -433,7 +405,7 @@ dsError_t  dsSetResolution(intptr_t handle, dsVideoPortResolution_t *resolution,
 	return dsERR_GENERAL ;
 }
 
-dsError_t  dsGetPreferredColorDepth (intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist)
+dsError_t  dsVideoPortGetPreferredColorDepth (intptr_t handle, dsDisplayColorDepth_t *colorDepth, bool persist)
 {
     _DEBUG_ENTER();
     _RETURN_IF_ERROR(colorDepth != NULL, dsERR_INVALID_PARAM);
@@ -460,7 +432,7 @@ dsError_t  dsGetPreferredColorDepth (intptr_t handle, dsDisplayColorDepth_t *col
     return dsERR_GENERAL ;
 }
 
-dsError_t  dsSetPreferredColorDepth (intptr_t handle, dsDisplayColorDepth_t colorDepth, bool persist)
+dsError_t  dsVideoPortSetPreferredColorDepth (intptr_t handle, dsDisplayColorDepth_t colorDepth, bool persist)
 {
     _DEBUG_ENTER();
 

@@ -82,7 +82,6 @@ namespace device {
 
 const int FrontPanelTextDisplay::kModeClock12Hr = dsFPD_TIME_12_HOUR;
 const int FrontPanelTextDisplay::kModeClock24Hr = dsFPD_TIME_24_HOUR;
-const int FrontPanelTextDisplay::kModeString    = dsFPD_TIME_STRING;
 const char * FrontPanelTextDisplay::kPropertyBrightness = ".brightness";
 
 /**

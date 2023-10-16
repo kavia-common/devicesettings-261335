@@ -28,6 +28,7 @@
 
 
 #include "dsAudio.h"
+#include "dsInternal.h"
 
 #include <sys/types.h>
 #include <stdint.h>

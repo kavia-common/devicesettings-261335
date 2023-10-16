@@ -46,21 +46,11 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 	device::Manager::Initialize();
-
+  
+  
 	versionNumber = device::Host::getInstance().getVersion();
 	printf("DS HAL Version Number before setting is: 0x%08X \r\n",versionNumber);
 	printf("DS HAL Version before setting is - %d.%d \r\n",dsHAL_APIVER_MAJOR(versionNumber),dsHAL_APIVER_MINOR(versionNumber));
-
-   
-   	versionNumber = 0x20000;
-	device::Host::getInstance().setVersion(versionNumber);
-	printf("DS HAL Version Number Updated to: 0x%08X \r\n",versionNumber);
-	printf("DS HAL Version Updated to- %d.%d \r\n",dsHAL_APIVER_MAJOR(versionNumber),dsHAL_APIVER_MINOR(versionNumber));
-
-
-	versionNumber = device::Host::getInstance().getVersion();
-	printf("DS HAL Version Number after setting is: 0x%08X \r\n",versionNumber);
-	printf("DS HAL Version after settings is - %d.%d \r\n",dsHAL_APIVER_MAJOR(versionNumber),dsHAL_APIVER_MINOR(versionNumber));
 
     
     device::Manager::DeInitialize();

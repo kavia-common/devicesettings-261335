@@ -31,6 +31,7 @@
 #define RPDSMGR_H_
 #include "libIARM.h"
 #include "dsTypes.h"
+#include "dsRpc.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -78,7 +79,11 @@ typedef enum _DSMgr_EventId_t {
         IARM_BUS_DSMGR_EVENT_MAX,					       /*!< Max Event  */
 } IARM_Bus_DSMgr_EventId_t;
 
-
+typedef enum _dsAudioPortState {
+   dsAUDIOPORT_STATE_UNINITIALIZED,
+   dsAUDIOPORT_STATE_INITIALIZED,
+   dsAUDIOPORT_STATE_MAX
+} dsAudioPortState_t;
 
 /*! DS Manager  Event Data */
 typedef struct _DSMgr_EventData_t {

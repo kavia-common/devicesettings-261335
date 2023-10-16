@@ -83,7 +83,7 @@ static bool isDalsEnabled = false;
 static int m_isInitialized = 0;
 static int m_isPlatInitialized=0;
 static pthread_mutex_t fpLock = PTHREAD_MUTEX_INITIALIZER;
-static int m_edidversion[dsHDMI_IN_PORT_MAX];
+static tv_hdmi_edid_version_t m_edidversion[dsHDMI_IN_PORT_MAX];
 static bool m_edidallmsupport[dsHDMI_IN_PORT_MAX];
 IARM_Result_t dsHdmiInMgr_init();
 IARM_Result_t dsHdmiInMgr_term();
@@ -98,8 +98,6 @@ IARM_Result_t _dsHdmiInLoadEdidData(void *arg);
 IARM_Result_t _dsHdmiInSetRepeater(void *arg);
 IARM_Result_t _dsHdmiInScaleVideo(void *arg);
 IARM_Result_t _dsHdmiInSelectZoomMode(void *arg);
-IARM_Result_t _dsHdmiInPauseAudio(void *arg);
-IARM_Result_t _dsHdmiInResumeAudio(void *arg);
 IARM_Result_t _dsHdmiInGetCurrentVideoMode(void *arg);
 IARM_Result_t _dsGetEDIDBytesInfo (void *arg);
 IARM_Result_t _dsGetHDMISPDInfo (void *arg);
@@ -111,7 +109,7 @@ IARM_Result_t _dsGetAVLatency (void *arg);
 IARM_Result_t _dsSetEdid2AllmSupport (void *arg);
 IARM_Result_t _dsGetEdid2AllmSupport (void *arg);
 
-static dsError_t setEdid2AllmSupport (int iHdmiPort, bool allmSupport);
+static dsError_t setEdid2AllmSupport (dsHdmiInPort_t iHdmiPort, bool allmSupport);
 void _dsHdmiInConnectCB(dsHdmiInPort_t port, bool isPortConnected);
 void _dsHdmiInSignalChangeCB(dsHdmiInPort_t port, dsHdmiInSignalStatus_t sigStatus);
 void _dsHdmiInStatusChangeCB(dsHdmiInStatus_t inputStatus);
@@ -146,7 +144,7 @@ void getDynamicAutoLatencyConfig()
 static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
     dsError_t eRet = dsERR_GENERAL; 
 
-    typedef bool (*dsIsHdmiARCPort_t)(int iPortArg);
+    typedef bool (*dsIsHdmiARCPort_t)(int iPortArg, bool *boolArg);
     static dsIsHdmiARCPort_t dsIsHdmiARCPortFunc = 0;
     if (dsIsHdmiARCPortFunc == 0) {
        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -168,7 +166,7 @@ static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
         }
     }
     if (0 != dsIsHdmiARCPortFunc) { 
-        *isArcEnabled = dsIsHdmiARCPortFunc (iPort);
+        dsIsHdmiARCPortFunc (iPort, isArcEnabled);
         INT_INFO("%s: dsIsHdmiARCPort port %d isArcEnabled:%d\r\n", __FUNCTION__, iPort, *isArcEnabled);
     }
     else {
@@ -177,9 +175,9 @@ static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
     return eRet;
 }
 
-static dsError_t getEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *length) {
+static dsError_t getEDIDBytesInfo (dsHdmiInPort_t iHdmiPort, unsigned char *edid, int *length) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsGetEDIDBytesInfo_t)(int iHdmiPort, unsigned char **edid, int *length);
+    typedef dsError_t (*dsGetEDIDBytesInfo_t)(dsHdmiInPort_t iHdmiPort, unsigned char *edid, int *length);
     static dsGetEDIDBytesInfo_t dsGetEDIDBytesInfoFunc = 0;
     if (dsGetEDIDBytesInfoFunc == 0) {
        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -190,7 +188,7 @@ static dsError_t getEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *len
                 eRet = dsERR_GENERAL;
             }
             else {
-                INT_DEBUG("%s:%d dsGetEDIDBytesInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
+                INT_INFO("%s:%d dsGetEDIDBytesInfoFunc loaded\r\n", __FUNCTION__,__LINE__);
             }
             dlclose(dllib);
         }
@@ -201,15 +199,16 @@ static dsError_t getEDIDBytesInfo (int iHdmiPort, unsigned char **edid, int *len
         }
     }
     if (0 != dsGetEDIDBytesInfoFunc) {
+        INT_INFO("%s:%d Entering dsGetEDIDBytesInfoFunc\r\n", __FUNCTION__,__LINE__);
         eRet = dsGetEDIDBytesInfoFunc (iHdmiPort, edid, length);
         INT_INFO("[srv] %s: dsGetEDIDBytesInfoFunc eRet: %d data len: %d \r\n", __FUNCTION__,eRet, *length);
     }
     return eRet;
 }
 
-static dsError_t getHDMISPDInfo (int iHdmiPort, unsigned char **spd) {
+static dsError_t getHDMISPDInfo (dsHdmiInPort_t iHdmiPort, unsigned char *spd) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsGetHDMISPDInfo_t)(int iHdmiPort, unsigned char **data);
+    typedef dsError_t (*dsGetHDMISPDInfo_t)(dsHdmiInPort_t iHdmiPort, unsigned char *data);
     static dsGetHDMISPDInfo_t dsGetHDMISPDInfoFunc = 0;
     if (dsGetHDMISPDInfoFunc == 0) {
        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -240,9 +239,9 @@ static dsError_t getHDMISPDInfo (int iHdmiPort, unsigned char **spd) {
     return eRet;
 }
 
-static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
+static dsError_t setEdidVersion (dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_t iEdidVersion) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsSetEdidVersion_t)(int iHdmiPort, int iEdidVersion);
+    typedef dsError_t (*dsSetEdidVersion_t)(dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_t iEdidVersion);
     static dsSetEdidVersion_t dsSetEdidVersionFunc = 0;
     char edidVer[2];
     sprintf(edidVer,"%d\0",iEdidVersion);
@@ -297,9 +296,9 @@ static dsError_t setEdidVersion (int iHdmiPort, int iEdidVersion) {
     return eRet;
 }
 
-static dsError_t getEdidVersion (int iHdmiPort, int *iEdidVersion) {
+static dsError_t getEdidVersion (dsHdmiInPort_t iHdmiPort, int *iEdidVersion) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsGetEdidVersion_t)(int iHdmiPort, int *iEdidVersion);
+    typedef dsError_t (*dsGetEdidVersion_t)(dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_t *iEdidVersion);
     static dsGetEdidVersion_t dsGetEdidVersionFunc = 0;
     if (dsGetEdidVersionFunc == 0) {
        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -319,7 +318,10 @@ static dsError_t getEdidVersion (int iHdmiPort, int *iEdidVersion) {
         }
     }
     if (0 != dsGetEdidVersionFunc) {
-        eRet = dsGetEdidVersionFunc (iHdmiPort, iEdidVersion);
+        tv_hdmi_edid_version_t EdidVersion;
+        eRet = dsGetEdidVersionFunc (iHdmiPort, &EdidVersion);
+        int tmp = static_cast<int>(EdidVersion);
+        *iEdidVersion = tmp;
         INT_INFO("[srv] %s: dsGetEdidVersionFunc eRet: %d \r\n", __FUNCTION__, eRet);
     }
     else {
@@ -328,9 +330,9 @@ static dsError_t getEdidVersion (int iHdmiPort, int *iEdidVersion) {
     return eRet;
 }
 
-static dsError_t getAllmStatus (int iHdmiPort, bool *allmStatus) {
+static dsError_t getAllmStatus (dsHdmiInPort_t iHdmiPort, bool *allmStatus) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsGetAllmStatus_t)(int iHdmiPort, bool *allmStatus);
+    typedef dsError_t (*dsGetAllmStatus_t)(dsHdmiInPort_t iHdmiPort, bool *allmStatus);
     static dsGetAllmStatus_t dsGetAllmStatusFunc = 0;
     if (dsGetAllmStatusFunc == 0) {
        void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
@@ -583,8 +585,6 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInSelectPort,            _dsHdmiInSelectPort);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInScaleVideo,            _dsHdmiInScaleVideo);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInSelectZoomMode,        _dsHdmiInSelectZoomMode);
-        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInPauseAudio,            _dsHdmiInPauseAudio);
-        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInResumeAudio,           _dsHdmiInResumeAudio);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsHdmiInGetCurrentVideoMode,   _dsHdmiInGetCurrentVideoMode);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetEDIDBytesInfo,              _dsGetEDIDBytesInfo);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetHDMISPDInfo,              _dsGetHDMISPDInfo);
@@ -651,13 +651,13 @@ IARM_Result_t _dsHdmiInInit(void *arg)
 	std::string _EdidVersion("1");
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI0.edidversion");
-            m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
+            m_edidversion[dsHDMI_IN_PORT_0] = static_cast<tv_hdmi_edid_version_t>(atoi (_EdidVersion.c_str()));
         }
         catch(...) {
             try {
                 INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage. Try system default...\r\n", "HDMI0");
                 _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.edidversion");
-                m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
+                m_edidversion[dsHDMI_IN_PORT_0] = static_cast<tv_hdmi_edid_version_t>(atoi (_EdidVersion.c_str()));
             }
             catch(...) {
                 INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from system default..... \r\n", "HDMI0");
@@ -666,13 +666,13 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI1.edidversion");
-            m_edidversion[dsHDMI_IN_PORT_1] = atoi (_EdidVersion.c_str());
+            m_edidversion[dsHDMI_IN_PORT_1] = static_cast<tv_hdmi_edid_version_t>(atoi (_EdidVersion.c_str()));
         }
         catch(...) {
             try {
                 INT_INFO("Port %s: Exception in Getting the HDMI1 EDID version from persistence storage. Try system default...\r\n", "HDMI1");
                 _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI1.edidversion");
-                m_edidversion[dsHDMI_IN_PORT_1] = atoi (_EdidVersion.c_str());
+                m_edidversion[dsHDMI_IN_PORT_1] = static_cast<tv_hdmi_edid_version_t>(atoi (_EdidVersion.c_str()));
             }
             catch(...) {
                 INT_INFO("Port %s: Exception in Getting the HDMI1 EDID version from system default..... \r\n", "HDMI1");
@@ -681,13 +681,13 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI2.edidversion");
-            m_edidversion[dsHDMI_IN_PORT_2] = atoi (_EdidVersion.c_str());
+            m_edidversion[dsHDMI_IN_PORT_2] = static_cast<tv_hdmi_edid_version_t>((atoi (_EdidVersion.c_str())));
         }
         catch(...) {
             try {
                 INT_INFO("Port %s: Exception in Getting the HDMI2 EDID version from persistence storage. Try system default...\r\n", "HDMI2");
                 _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI2.edidversion");
-                m_edidversion[dsHDMI_IN_PORT_2] = atoi (_EdidVersion.c_str());
+                m_edidversion[dsHDMI_IN_PORT_2] = static_cast<tv_hdmi_edid_version_t>(atoi (_EdidVersion.c_str()));
             }
             catch(...) {
                 INT_INFO("Port %s: Exception in Getting the HDMI2 EDID version from system default..... \r\n", "HDMI2");
@@ -696,7 +696,7 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         }
 	
         for (itr = 0; itr < dsHDMI_IN_PORT_MAX; itr++) {
-            if (setEdidVersion (itr, m_edidversion[itr]) >= 0) {
+            if (setEdidVersion (static_cast<dsHdmiInPort_t>(itr), m_edidversion[itr]) >= 0) {
                 INT_INFO("Port HDMI%d: Initialized EDID Version : %d\n", itr, m_edidversion[itr]);
             }
         }
@@ -814,42 +814,6 @@ IARM_Result_t _dsHdmiInSelectZoomMode(void *arg)
     param->result = dsHdmiInSelectZoomMode(param->zoomMode);
 #else
     param->result = dsERR_GENERAL;
-#endif
-
-    IARM_BUS_Unlock(lock);
-
-    return IARM_RESULT_SUCCESS;
-}
-
-IARM_Result_t _dsHdmiInPauseAudio(void *arg)
-{
-    _DEBUG_ENTER();
-
-    IARM_BUS_Lock(lock);
-    dsError_t *param = (dsError_t *)arg;
-
-#ifdef HAS_HDMI_IN_SUPPORT
-    *param = dsHdmiInPauseAudio();
-#else
-    *param = dsERR_GENERAL;
-#endif
-
-    IARM_BUS_Unlock(lock);
-
-    return IARM_RESULT_SUCCESS;
-}
-
-IARM_Result_t _dsHdmiInResumeAudio(void *arg)
-{
-    _DEBUG_ENTER();
-
-    IARM_BUS_Lock(lock);
-    dsError_t *param = (dsError_t *)arg;
-
-#ifdef HAS_HDMI_IN_SUPPORT
-    *param = dsHdmiInResumeAudio();
-#else
-    *param = dsERR_GENERAL;
 #endif
 
     IARM_BUS_Unlock(lock);
@@ -988,9 +952,9 @@ IARM_Result_t _dsGetEDIDBytesInfo (void *arg)
 
     dsGetEDIDBytesInfoParam_t *param = (dsGetEDIDBytesInfoParam_t *) arg;
     memset (param->edid, '\0', MAX_EDID_BYTES_LEN);
-    unsigned char *edidArg = NULL;
+    unsigned char edidArg[MAX_EDID_BYTES_LEN] = {0};
     IARM_BUS_Lock(lock);
-    eRet = getEDIDBytesInfo (param->iHdmiPort, (unsigned char **)(&edidArg), &(param->length));
+    eRet = getEDIDBytesInfo (param->iHdmiPort, edidArg, &(param->length));
     param->result = eRet;
     INT_INFO("[srv] %s: getEDIDBytesInfo eRet: %d\r\n", __FUNCTION__, param->result);
     if (edidArg != NULL) {
@@ -1015,8 +979,8 @@ IARM_Result_t _dsGetHDMISPDInfo(void *arg)
     IARM_BUS_Lock(lock);
 
     memset (param->spdInfo, '\0', sizeof(struct dsSpd_infoframe_st));
-    unsigned char *spdArg = NULL;
-    param->result = getHDMISPDInfo(param->iHdmiPort, (unsigned char **)(&spdArg));
+    unsigned char spdArg[sizeof(struct dsSpd_infoframe_st)] = {0};
+    param->result = getHDMISPDInfo(param->iHdmiPort, spdArg);
     INT_INFO("[srv] %s: dsGetHDMISPDInfo eRet: %d\r\n", __FUNCTION__, param->result);
     if (spdArg != NULL) {
             rc = memcpy_s(param->spdInfo,sizeof(param->spdInfo), spdArg, sizeof(struct dsSpd_infoframe_st));
@@ -1052,7 +1016,7 @@ IARM_Result_t _dsGetEdidVersion (void *arg)
     dsEdidVersionParam_t *param = (dsEdidVersionParam_t *) arg;
     IARM_BUS_Lock(lock);
     param->result = getEdidVersion (param->iHdmiPort, &edidVer);
-    param->iEdidVersion = edidVer;
+    param->iEdidVersion = static_cast<tv_hdmi_edid_version_t>(edidVer);
     INT_INFO("[srv] %s: dsGetEdidVersion edidVer: %d\r\n", __FUNCTION__, param->iEdidVersion);
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
@@ -1106,7 +1070,7 @@ IARM_Result_t _dsGetAVLatency (void *arg)
     return IARM_RESULT_SUCCESS;
 }
 
-void updateEdidAllmBitValuesInPersistence(int iHdmiPort, bool allmSupport)
+void updateEdidAllmBitValuesInPersistence(dsHdmiInPort_t iHdmiPort, bool allmSupport)
 {
       INT_INFO("[srv]: Updating values of edid allm bit in persistence\n");
       switch(iHdmiPort){
@@ -1125,9 +1089,9 @@ void updateEdidAllmBitValuesInPersistence(int iHdmiPort, bool allmSupport)
       }
 }
 
-static dsError_t setEdid2AllmSupport (int iHdmiPort, bool allmSupport) {
+static dsError_t setEdid2AllmSupport (dsHdmiInPort_t iHdmiPort, bool allmSupport) {
     dsError_t eRet = dsERR_GENERAL;
-    typedef dsError_t (*dsSetEdid2AllmSupport_t)(int iHdmiPort, bool allmSupport);
+    typedef dsError_t (*dsSetEdid2AllmSupport_t)(dsHdmiInPort_t iHdmiPort, bool allmSupport);
     static dsSetEdid2AllmSupport_t dsSetEdid2AllmSupportFunc = 0;
 
     if (dsSetEdid2AllmSupportFunc == 0) {

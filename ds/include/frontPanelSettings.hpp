@@ -44,38 +44,6 @@
 #define _MAX_VERT_ITER  0
 #define _DEFAULT_COLOR_MODE 0
 
-
-typedef struct _dsFPDColorConfig_t {
-    int id;
-	dsFPDColor_t color;
-}dsFPDColorConfig_t;
-
-
-typedef struct _dsFPDIndicatorConfig_t {
-	dsFPDIndicator_t 		id;
-	dsFPDColorConfig_t *	supportedColors;
-	int						maxBrightness;
-	int 					maxCycleRate;
-    int                     minBrightness;
-    int                     levels;
-    int 					colorMode;
-} dsFPDIndicatorConfig_t;
-
-typedef struct _dsFPDTextDisplayConfig_t {
-	dsFPDTextDisplay_t 		id;
-	const char * 			name;
-	dsFPDColorConfig_t *	supportedColors;
-	int						maxBrightness;
-	int 					maxCycleRate;
-	const char *			supportedCharacters;
-	int 					columns;
-	int 					rows;
-	int						maxHorizontalIterations;
-	int 					maxVerticalIterations;
-    int                     levels;
-    int 					colorMode;
-} dsFPDTextDisplayConfig_t;
-
 static   dsFPDColorConfig_t  kIndicatorColors[dsFPD_COLOR_MAX] = {
 	{
 		/*.Id = */ 0,

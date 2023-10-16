@@ -300,47 +300,6 @@ void HdmiInput::selectZoomMode (int8_t zoomMode) const
 	}
 }
 
-/**
- * @fn  HdmiInput::pauseAudio()
- * @brief This API is used to select the HDMI In video zoom mode
- *
- * @param[in] None
- *
- * @return None
- * @callergraph
- */
-void HdmiInput::pauseAudio () const
-{
-    dsError_t eError = dsHdmiInPauseAudio ();
-
-	// Throw an exception if there was an error
-	if (dsERR_NONE != eError)
-	{
-		throw Exception(eError);
-	}
-}
-
-/**
- * @fn  HdmiInput::resumeAudio()
- * @brief This API is used to select the HDMI In video zoom mode
- *
- * @param[in] None
- *
- * @return None
- * @callergraph
- */
-void HdmiInput::resumeAudio () const
-{
-    dsError_t eError = dsHdmiInResumeAudio ();
-
-	// Throw an exception if there was an error
-	if (dsERR_NONE != eError)
-	{
-		throw Exception(eError);
-	}
-}
-
-
 static std::string getResolutionStr (dsVideoResolution_t resolution)
 {
     std::string resolutionStr;
@@ -503,10 +462,10 @@ void HdmiInput::getEDIDBytesInfo (int iHdmiPort, std::vector<uint8_t> &edidArg) 
 
     dsError_t ret = dsERR_NONE;
     int length = 0;
-    unsigned char* edid = NULL;
+    unsigned char edid[512] = {0};
 
     const char* exceptionstr = "";
-    ret = dsGetEDIDBytesInfo (iHdmiPort, (unsigned char**)(&edid), &length);
+    ret = dsGetEDIDBytesInfo (static_cast<dsHdmiInPort_t>(iHdmiPort), edid, &length);
     if (NULL == edid) {
         printf("HdmiInput::getEDIDBytesInfo dsGetEDIDBytesInfo returned NULL \r\n");
         exceptionstr = "EDID is NULL";
@@ -540,9 +499,9 @@ void HdmiInput::getEDIDBytesInfo (int iHdmiPort, std::vector<uint8_t> &edidArg) 
 void HdmiInput::getHDMISPDInfo (int iHdmiPort, std::vector<uint8_t> &data) {
     printf("HdmiInput::getHDMISPDInfo \r\n");
 
-    unsigned char* spdinfo = NULL;
+    unsigned char spdinfo[sizeof(struct dsSpd_infoframe_st)] = {0};
     const char* exceptionstr = "";
-    dsError_t ret = dsGetHDMISPDInfo (iHdmiPort, (unsigned char**)(&spdinfo));
+    dsError_t ret = dsGetHDMISPDInfo (static_cast<dsHdmiInPort_t>(iHdmiPort), spdinfo);
     if (NULL == spdinfo) {
         printf("HdmiInput::dsGetHDMISPDInfo returned NULL \r\n");
         exceptionstr = "SPDInfo is NULL";
@@ -576,7 +535,7 @@ void HdmiInput::getHDMISPDInfo (int iHdmiPort, std::vector<uint8_t> &data) {
 
 void HdmiInput::setEdidVersion (int iHdmiPort, int iEdidVersion) {
     printf ("HdmiInput::setEdidVersion \r\n");
-    dsError_t ret = dsSetEdidVersion (iHdmiPort, iEdidVersion);
+    dsError_t ret = dsSetEdidVersion (static_cast<dsHdmiInPort_t>(iHdmiPort), static_cast<tv_hdmi_edid_version_t>(iEdidVersion));
     if (ret != dsERR_NONE)
     {
         throw Exception(ret);
@@ -586,17 +545,20 @@ void HdmiInput::setEdidVersion (int iHdmiPort, int iEdidVersion) {
 
 void HdmiInput::getEdidVersion (int iHdmiPort, int *iEdidVersion) {
     printf ("HdmiInput::getEdidVersion \r\n");
-    dsError_t ret = dsGetEdidVersion (iHdmiPort, iEdidVersion);
+    tv_hdmi_edid_version_t EdidVersion;
+    dsError_t ret = dsGetEdidVersion (static_cast<dsHdmiInPort_t>(iHdmiPort), &EdidVersion);
     if (ret != dsERR_NONE)
     {
         throw Exception(ret);
     }
+    int tmp = static_cast<int>(EdidVersion);
+    *iEdidVersion = tmp;
     printf ("%s:%d - EDID Version = %d\n", __PRETTY_FUNCTION__, __LINE__, *iEdidVersion);
 }
 
 void HdmiInput::getHdmiALLMStatus (int iHdmiPort, bool *allmStatus) {
     printf ("HdmiInput::getHdmiALLMStatus \r\n");
-    dsError_t ret = dsGetAllmStatus (iHdmiPort, allmStatus);
+    dsError_t ret = dsGetAllmStatus (static_cast<dsHdmiInPort_t>(iHdmiPort), allmStatus);
     if (ret != dsERR_NONE)
     {
         throw Exception(ret);
@@ -641,7 +603,7 @@ void HdmiInput::getAVLatency (int *audio_output_delay,int *video_latency) {
 void HdmiInput::setEdid2AllmSupport(int iHdmiPort,bool allmSupport)
 {
     printf ("HdmiInput::setEdid2AllmSupport \r\n");
-    dsError_t ret = dsSetEdid2AllmSupport (iHdmiPort, allmSupport);
+    dsError_t ret = dsSetEdid2AllmSupport (static_cast<dsHdmiInPort_t>(iHdmiPort), allmSupport);
     if (ret != dsERR_NONE)
     {
         throw Exception(ret);
@@ -652,7 +614,7 @@ void HdmiInput::setEdid2AllmSupport(int iHdmiPort,bool allmSupport)
 
 void HdmiInput::getEdid2AllmSupport (int iHdmiPort, bool *allmSupport) {
     printf ("HdmiInput::getEdid2AllmSupport \r\n");
-    dsError_t ret = dsGetEdid2AllmSupport (iHdmiPort, allmSupport);
+    dsError_t ret = dsGetEdid2AllmSupport (static_cast<dsHdmiInPort_t>(iHdmiPort), allmSupport);
     if (ret != dsERR_NONE)
     {
         throw Exception(ret);

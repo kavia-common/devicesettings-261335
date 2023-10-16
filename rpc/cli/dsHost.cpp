@@ -37,6 +37,7 @@
 #include "libIARM.h"
 #include "libIBus.h"
 #include "dsHost.h"
+#include "dsInternal.h"
 
 #include "safec_lib.h"
 
@@ -133,29 +134,6 @@ dsError_t dsGetVersion(uint32_t *versionNumber)
 
     *versionNumber = param.versionNumber;
    
-    return dsERR_NONE;
-}
-
-dsError_t dsSetVersion(uint32_t versionNumber)
-{
-    _DEBUG_ENTER();
-    
-    dsVesrionParam param;
-   
-    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
-
-    param.versionNumber = versionNumber;
-    
-    rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
-                (char *)IARM_BUS_DSMGR_API_dsSetVersion,
-                (void *)&param,
-                sizeof(param));
-
-    if (IARM_RESULT_SUCCESS != rpcRet)
-    {
-        return dsERR_GENERAL ;
-    }
-
     return dsERR_NONE;
 }
 

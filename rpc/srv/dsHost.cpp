@@ -46,6 +46,7 @@
 #include "dsHost.h"
 #include "dsserverlogger.h"
 #include <dlfcn.h>
+#include "dsInternal.h"
 
 #include "safec_lib.h"
 #include "dsMgr.h"
@@ -61,7 +62,6 @@ IARM_Result_t _dsGetPreferredSleepMode(void *arg);
 IARM_Result_t _dsSetPreferredSleepMode(void *arg);
 IARM_Result_t _dsGetCPUTemperature(void *arg);
 IARM_Result_t _dsGetVersion(void *arg);
-IARM_Result_t _dsSetVersion(void *arg);
 IARM_Result_t _dsGetSocIDFromSDK(void *arg);
 IARM_Result_t _dsGetHostEDID(void *arg);
 IARM_Result_t _dsGetMS12ConfigType(void *arg);
@@ -99,17 +99,13 @@ IARM_Result_t dsHostMgr_init()
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetPreferredSleepMode,_dsSetPreferredSleepMode);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetCPUTemperature,_dsGetCPUTemperature);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetVersion,_dsGetVersion);
-        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetVersion,_dsSetVersion);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetSocIDFromSDK,_dsGetSocIDFromSDK);
 	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetHostEDID,_dsGetHostEDID);
 	IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetMS12ConfigType,_dsGetMS12ConfigType);
 
         
         uint32_t  halVersion = 0x10000;
-        if (dsERR_NONE != dsGetVersion(&halVersion))
-        {
-            halVersion =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
-        }
+        halVersion =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
         INT_INFO("DS HAL Version is - %d.%d \r\n",dsHAL_APIVER_MAJOR(halVersion),dsHAL_APIVER_MINOR(halVersion));
       
         m_isInitialized = 1;
@@ -236,44 +232,12 @@ IARM_Result_t _dsGetVersion(void *arg)
     dsVesrionParam *param = (dsVesrionParam *)arg;
     uint32_t  ver = 0x10000;
  
-    retValue = dsGetVersion(&ver);
-    if (retValue == dsERR_NONE)
-    {
-        param->versionNumber = ver;
-    }
-    else
-    {
-        param->versionNumber =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
-    }
+    param->versionNumber =  dsHAL_APIVER(DSHAL_API_VERSION_MAJOR_DEFAULT, DSHAL_API_VERSION_MINOR_DEFAULT);
           
     INT_INFO("DS HAL Version - %d.%d \r\n",dsHAL_APIVER_MAJOR(param->versionNumber),dsHAL_APIVER_MINOR(param->versionNumber));
    
     IARM_BUS_Unlock(lock);
 
-    return ret;
-}
-
-
-IARM_Result_t _dsSetVersion(void *arg)
-{
-   
-    _DEBUG_ENTER();
-
-    IARM_BUS_Lock(lock);
-
-    IARM_Result_t ret = IARM_RESULT_SUCCESS;
-    
-    dsError_t retValue = dsERR_NONE;
-    dsVesrionParam *param = (dsVesrionParam *)arg;
-
-    retValue = dsSetVersion(param->versionNumber);
-    if (retValue != dsERR_NONE)
-    {
-       INT_ERROR("Error in Setting versionNumber: 0x%08X \r\n",param->versionNumber);
-    }
-
-    IARM_BUS_Unlock(lock);
-        
     return ret;
 }
 
