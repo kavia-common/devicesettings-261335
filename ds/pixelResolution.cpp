@@ -41,35 +41,35 @@
 #include "dslogger.h"
 
 namespace {
-	const char *_names[] = {
-			"720x480",
-			"720x576",
-			"1280x720",
-			"1920x1080",
-
+    const char *_names[] = {
+            "720x480",
+            "720x576",
+            "1280x720",
+            "1366x768",
+            "1920x1080",
             "3840x2160",
             "4096x2160",
 
     };
 
-	inline const bool isValid(int id) {
-		return dsVideoPortPixelResolution_isValid(id);
-	}
+    inline const bool isValid(int id) {
+        return dsVideoPortPixelResolution_isValid(id);
+    }
 }
 
 
 namespace device {
 typedef int _SafetyCheck[(dsUTL_DIM(_names) == dsVIDEO_PIXELRES_MAX) ? 1 : -1];
 
-const int PixelResolution::k720x480 			= dsVIDEO_PIXELRES_720x480;
-const int PixelResolution::k720x576 			= dsVIDEO_PIXELRES_720x576;
-const int PixelResolution::k1280x720 			= dsVIDEO_PIXELRES_1280x720;
-const int PixelResolution::k1920x1080 			= dsVIDEO_PIXELRES_1920x1080;
+const int PixelResolution::k720x480             = dsVIDEO_PIXELRES_720x480;
+const int PixelResolution::k720x576             = dsVIDEO_PIXELRES_720x576;
+const int PixelResolution::k1280x720            = dsVIDEO_PIXELRES_1280x720;
+const int PixelResolution::k1366x768            = dsVIDEO_PIXELRES_1366x768;
+const int PixelResolution::k1920x1080           = dsVIDEO_PIXELRES_1920x1080;
+const int PixelResolution::k3840x2160           = dsVIDEO_PIXELRES_3840x2160;
+const int PixelResolution::k4096x2160           = dsVIDEO_PIXELRES_4096x2160;
 
-const int PixelResolution::k3840x2160 			= dsVIDEO_PIXELRES_3840x2160;
-const int PixelResolution::k4096x2160 			= dsVIDEO_PIXELRES_4096x2160;
-
-const int PixelResolution::kMax 				= dsVIDEO_PIXELRES_MAX;
+const int PixelResolution::kMax                 = dsVIDEO_PIXELRES_MAX;
 
 
 /**

@@ -55,6 +55,7 @@ public:
     static const int k720x480;    //!< Indicates 720x480 video resolution.
     static const int k720x576;    //!< Indicates 720x576 video resolution.
     static const int k1280x720;   //!< Indicates 1280x720 video resolution.
+    static const int k1366x768;   //!< Indicates 1366x768 video resolution.
     static const int k1920x1080;  //!< Indicates 1920x1080 video resolution.
 
     static const int k3840x2160; //!< Indicates 3840x2160 video resolution.

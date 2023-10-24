@@ -358,6 +358,10 @@ static std::string getResolutionStr (dsVideoResolution_t resolution)
             resolutionStr = "720";
             break;
 
+        case dsVIDEO_PIXELRES_1366x768:
+            resolutionStr = "1366x768";
+            break;
+
         case dsVIDEO_PIXELRES_1920x1080:
             resolutionStr = "1080";
             break;
