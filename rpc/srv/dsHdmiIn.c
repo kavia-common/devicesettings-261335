@@ -652,29 +652,47 @@ IARM_Result_t _dsHdmiInInit(void *arg)
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI0.edidversion");
             m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
-            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI0", _EdidVersion.c_str(), m_edidversion[0]);
         }
         catch(...) {
-            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI0");
-            m_edidversion[dsHDMI_IN_PORT_0] = HDMI_EDID_VER_20;
+            try {
+                INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage. Try system default...\r\n", "HDMI0");
+                _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI0.edidversion");
+                m_edidversion[dsHDMI_IN_PORT_0] = atoi (_EdidVersion.c_str());
+            }
+            catch(...) {
+                INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from system default..... \r\n", "HDMI0");
+                m_edidversion[dsHDMI_IN_PORT_0] = HDMI_EDID_VER_20;
+            }
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI1.edidversion");
             m_edidversion[dsHDMI_IN_PORT_1] = atoi (_EdidVersion.c_str());
-            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI1", _EdidVersion.c_str(), m_edidversion[1]);
         }
         catch(...) {
-            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI1");
-            m_edidversion[dsHDMI_IN_PORT_1] = HDMI_EDID_VER_20;
+            try {
+                INT_INFO("Port %s: Exception in Getting the HDMI1 EDID version from persistence storage. Try system default...\r\n", "HDMI1");
+                _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI1.edidversion");
+                m_edidversion[dsHDMI_IN_PORT_1] = atoi (_EdidVersion.c_str());
+            }
+            catch(...) {
+                INT_INFO("Port %s: Exception in Getting the HDMI1 EDID version from system default..... \r\n", "HDMI1");
+                m_edidversion[dsHDMI_IN_PORT_1] = HDMI_EDID_VER_20;
+            }
         }
         try {
             _EdidVersion = device::HostPersistence::getInstance().getProperty("HDMI2.edidversion");
             m_edidversion[dsHDMI_IN_PORT_2] = atoi (_EdidVersion.c_str());
-            INT_INFO("Port %s: _EdidVersion: %s , m_edidversion: %d\n", "HDMI2", _EdidVersion.c_str(), m_edidversion[2]);
         }
         catch(...) {
-            INT_INFO("Port %s: Exception in Getting the HDMI0 EDID version from persistence storage..... \r\n", "HDMI2");
-            m_edidversion[dsHDMI_IN_PORT_2] = HDMI_EDID_VER_20;
+            try {
+                INT_INFO("Port %s: Exception in Getting the HDMI2 EDID version from persistence storage. Try system default...\r\n", "HDMI2");
+                _EdidVersion = device::HostPersistence::getInstance().getDefaultProperty("HDMI2.edidversion");
+                m_edidversion[dsHDMI_IN_PORT_2] = atoi (_EdidVersion.c_str());
+            }
+            catch(...) {
+                INT_INFO("Port %s: Exception in Getting the HDMI2 EDID version from system default..... \r\n", "HDMI2");
+                m_edidversion[dsHDMI_IN_PORT_2] = HDMI_EDID_VER_20;
+            }
         }
 	
         for (itr = 0; itr < dsHDMI_IN_PORT_MAX; itr++) {
