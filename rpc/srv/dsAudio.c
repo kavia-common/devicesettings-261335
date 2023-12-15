@@ -2136,7 +2136,11 @@ IARM_Result_t dsAudioMgr_init()
    try
 	{
 		/* Get the AudioModesettings FOR HDMI from Persistence */
+#ifdef IGNORE_EDID_LOGIC
+		std::string _AudioModeSettings("SURROUND");
+#else
 		std::string _AudioModeSettings("STEREO");
+#endif     
 		_AudioModeSettings = device::HostPersistence::getInstance().getProperty("HDMI0.AudioMode",_AudioModeSettings);
 		INT_DEBUG("The HDMI Audio Mode Setting on startup  is %s \r\n",_AudioModeSettings.c_str());
 		if (_AudioModeSettings.compare("SURROUND") == 0)
@@ -2154,6 +2158,10 @@ IARM_Result_t dsAudioMgr_init()
                 else if (_AudioModeSettings.compare("DOLBYDIGITALPLUS") == 0)
                 {
                         _srv_HDMI_Audiomode = dsAUDIO_STEREO_DDPLUS;
+                }
+                else if (_AudioModeSettings.compare("STEREO") == 0)
+                {
+                        _srv_HDMI_Audiomode = dsAUDIO_STEREO_STEREO;
                 }
                 else
                 {
@@ -2223,11 +2231,14 @@ IARM_Result_t dsAudioMgr_init()
 	    }
         else
         {
-#ifdef IGNORE_EDID_LOGIC
-          _srv_AudioAuto = 1;
-#else
-          _srv_AudioAuto = 0;
-#endif
+          if(_srv_HDMI_Audiomode == dsAUDIO_STEREO_SURROUND)
+          {
+              _srv_AudioAuto = 1;
+          }
+          else
+          {
+              _srv_AudioAuto = 0;
+          }
         }
         INT_DEBUG("The HDMI Audio Auto Setting on startup  is %s \r\n",_AudioModeAuto.c_str());
         INT_DEBUG("The HDMI ARC Audio Auto Setting on startup  is %s \r\n",_ARCAudioModeAuto.c_str());
