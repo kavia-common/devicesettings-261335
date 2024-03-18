@@ -903,6 +903,17 @@ namespace device
        return strDefaultAudioPortName;
    }
 
+   void Host::setAudioMixerLevels (dsAudioInput_t aInput, int volume) {
+    // the mixer level change is not port specific, so handle is set to NULL
+    dsError_t ret = dsSetAudioMixerLevels(NULL,aInput, volume);
+        if (ret != dsERR_NONE)
+    {
+        throw Exception(ret);
+    }
+    printf ("%s:%d - Set Audio Mixer levels for audio input: %d with volume = %d\n", __PRETTY_FUNCTION__, __LINE__,aInput, volume);
+   }
+
+
 }
 
 

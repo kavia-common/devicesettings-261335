@@ -125,7 +125,7 @@ extern "C" {
  */
 #define IARM_BUS_DSMGR_API_dsGetAudioCapabilities     "dsGetAudioCapabilities"
 #define IARM_BUS_DSMGR_API_dsGetMS12Capabilities     "dsGetMS12Capabilities"
-
+#define IARM_BUS_DSMGR_API_dsSetAudioMixerLevels          "dsSetAudioMixerLevels"
 /*
  * Declare RPC dsDisplay API names 
  */
@@ -1025,6 +1025,13 @@ typedef struct _dsTVAudioVideoLatencyParam_t
       int32_t audio_output_delay;
       int32_t video_latency;
 }dsTVAudioVideoLatencyParam_t;
+
+typedef struct _dsSetAudioMixerLevelsParam_t
+{
+    intptr_t handle;
+    dsAudioInput_t aInput;
+    int            volume;
+}dsSetAudioMixerLevelsParam_t;
 
 #ifdef __cplusplus
 }

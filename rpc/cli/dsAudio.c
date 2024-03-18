@@ -1845,5 +1845,27 @@ dsError_t dsGetHDMIARCPortId(int *portId)
         }
         return dsERR_GENERAL ;
 }
+
+dsError_t dsSetAudioMixerLevels(intptr_t handle, dsAudioInput_t m_input, int volume)
+{
+    _DEBUG_ENTER();
+
+    dsSetAudioMixerLevelsParam_t param;
+    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
+    param.handle = handle;
+    param.aInput = m_input;
+    param.volume = volume;
+    rpcRet = IARM_Bus_Call (IARM_BUS_DSMGR_NAME,
+                            (char *)IARM_BUS_DSMGR_API_dsSetAudioMixerLevels,
+                            (void *)&param,
+                            sizeof(param));
+
+    if (IARM_RESULT_SUCCESS == rpcRet)
+    {
+        return dsERR_NONE;
+    }
+    return dsERR_GENERAL;
+}
+
 /** @} */
 /** @} */

@@ -129,7 +129,7 @@ IARM_Result_t _dsSetAudioDelayOffset(void *arg);
 IARM_Result_t _dsGetAudioDelayOffset(void *arg);
 IARM_Result_t _dsGetSinkDeviceAtmosCapability(void *arg);
 IARM_Result_t _dsSetAudioAtmosOutputMode(void *arg);
-
+IARM_Result_t _dsSetAudioMixerLevels (void *arg);
 IARM_Result_t _dsSetAudioCompression(void *arg);
 IARM_Result_t _dsGetAudioCompression(void *arg);
 IARM_Result_t _dsSetDialogEnhancement(void *arg);
@@ -2122,12 +2122,12 @@ void AudioConfigInit()
               INT_INFO("dsSetStereoMode The HDMI ARC Port Audio Settings Mode is %d \r\n",_srv_HDMI_ARC_Audiomode);
            }
       }
-   }
+   }  
  }
- 
 
 #endif //DS_AUDIO_SETTINGS_PERSISTENCE
 }
+
 
 IARM_Result_t dsAudioMgr_init()
 {
@@ -2391,7 +2391,7 @@ IARM_Result_t _dsAudioPortInit(void *arg)
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetMS12AudioProfileList, _dsGetMS12AudioProfileList);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetMS12AudioProfile, _dsGetMS12AudioProfile);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetMS12AudioProfile, _dsSetMS12AudioProfile);
-
+        IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetAudioMixerLevels,  _dsSetAudioMixerLevels);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetAssociatedAudioMixing, _dsSetAssociatedAudioMixing);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsGetAssociatedAudioMixing, _dsGetAssociatedAudioMixing);
         IARM_Bus_RegisterCall(IARM_BUS_DSMGR_API_dsSetFaderControl, _dsSetFaderControl);
@@ -7020,6 +7020,54 @@ static void* persist_audioLevel_timer_threadFunc(void* arg) {
 
         pthread_exit(NULL);
         return NULL;
+}
+static dsError_t setAudioMixerLevels (intptr_t handle, dsAudioInput_t aInput, int volume) {
+    dsError_t eRet = dsERR_GENERAL;
+	
+    typedef dsError_t (*dsSetAudioMixerLevels_t)(intptr_t handle,dsAudioInput_t aInput, int volume);
+    static dsSetAudioMixerLevels_t dsSetAudioMixerLevelsFunc = 0;
+
+    if (dsSetAudioMixerLevelsFunc == 0) {
+       void *dllib = dlopen(RDK_DSHAL_NAME, RTLD_LAZY);
+       if (dllib) {
+            dsSetAudioMixerLevelsFunc = (dsSetAudioMixerLevels_t) dlsym(dllib, "dsSetAudioMixerLevels");
+            if(dsSetAudioMixerLevelsFunc) {
+                INT_INFO("%s:%d dsSetAudioMixerLevels (intptr_t,dsAudioInput_t,int) is not defined %s\r\n", __FUNCTION__, __LINE__, dlerror());
+            }
+            else {
+                INT_DEBUG("%s:%d dsSetAudioMixerLevels loaded\r\n", __FUNCTION__, __LINE__);
+            }
+            dlclose(dllib);
+        }
+        else {
+            INT_ERROR("%s:%d dsSetAudioMixerLevels API Opening failed %s\r\n",
+                   __FUNCTION__, __LINE__, dlerror());
+        }
+    }
+    handle = 0;
+    if (0 != dsSetAudioMixerLevelsFunc) {
+        eRet = dsSetAudioMixerLevelsFunc (handle,aInput, volume);
+        INT_INFO("[srv] %s: dsSetAudioMixerLevelsFunc eRet: %d \r\n", __FUNCTION__, eRet);
+    }
+    else {
+        INT_INFO("%s:  dsSetAudioMixerLevelsFunc = %p\n", __FUNCTION__, dsSetAudioMixerLevelsFunc);
+    }
+    return eRet;
+}
+
+
+IARM_Result_t _dsSetAudioMixerLevels (void *arg)
+{
+    _DEBUG_ENTER();
+    dsSetAudioMixerLevelsParam_t *param = (dsSetAudioMixerLevelsParam_t *) arg;
+    IARM_Result_t result = IARM_RESULT_INVALID_STATE;
+    IARM_BUS_Lock(lock);
+    if(setAudioMixerLevels(param->handle,param->aInput, param->volume) == dsERR_NONE){
+          INT_INFO("[srv] %s: _dsSetAudioMixerLevels with aInput: %d and volume %d\r\n", __FUNCTION__, param->aInput,param->volume);
+          result = IARM_RESULT_SUCCESS;
+    }
+    IARM_BUS_Unlock(lock);
+    return result;
 }
 
 #endif

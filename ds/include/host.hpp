@@ -103,6 +103,7 @@ public:
     std::string getDefaultAudioPortName();
     void getCurrentAudioFormat(dsAudioFormat_t &audioFormat);
     void getMS12ConfigDetails(std::string &configType);
+    void setAudioMixerLevels (dsAudioInput_t aInput, int volume);
 private:
 	Host();
 	virtual ~Host();
