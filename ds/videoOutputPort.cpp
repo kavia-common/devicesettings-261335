@@ -495,7 +495,7 @@ void VideoOutputPort::setPreferredColorDepth(const unsigned int colordepth, bool
     }
 }
 
-const unsigned int VideoOutputPort::getPreferredColorDepth(bool persist/* = true*/)
+unsigned int VideoOutputPort::getPreferredColorDepth(bool persist/* = true*/)
 {
     dsDisplayColorDepth_t colordepth = dsDISPLAY_COLORDEPTH_AUTO;
     dsError_t ret = dsVideoPortGetPreferredColorDepth (_handle,&colordepth, persist);
