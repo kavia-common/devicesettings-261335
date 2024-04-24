@@ -42,20 +42,6 @@ dsError_t dsGetHostPowerMode(int *currPower)
     return ret;
 }
 
-dsError_t dsGetPreferredSleepMode(dsSleepMode_t *pMode)
-{
-    dsError_t ret = dsERR_NONE;
-
-    return ret;
-}
-
-dsError_t dsSetPreferredSleepMode(dsSleepMode_t mode)
-{
-    dsError_t ret = dsERR_NONE;
-
-    return ret;
-}
-
 dsError_t dsGetCPUTemperature(float *cpuTemperature)
 {
     dsError_t ret = dsERR_NONE;
