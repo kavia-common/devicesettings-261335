@@ -56,7 +56,6 @@ static int m_isPlatInitialized = 0;
 static pthread_mutex_t dsLock = PTHREAD_MUTEX_INITIALIZER;
 static dsVideoZoom_t srv_dfc = dsVIDEO_ZOOM_FULL;
 static bool force_disable_hdr = true;
-bool enableHDRDVStatus = false;
 
 #define IARM_BUS_Lock(lock) pthread_mutex_lock(&dsLock)
 #define IARM_BUS_Unlock(lock) pthread_mutex_unlock(&dsLock)
@@ -80,7 +79,6 @@ static int _dsSendDisplayFrameRateStatusChangeEventCallBack(dsFramerateParam_t *
 
 void _dsFramerateStatusPostChangeCB(unsigned int inputStatus);
 void _dsFramerateStatusPreChangeCB(unsigned int inputStatus);
-static bool get_HDR_DV_RFC_config();
 
 IARM_Result_t dsVideoDeviceMgr_init()
 {
@@ -124,8 +122,6 @@ IARM_Result_t dsVideoDeviceMgr_init()
 		INT_INFO("Exception in getting force-disable-HDR setting at start up.\r\n");
 	}
 
-	enableHDRDVStatus = get_HDR_DV_RFC_config();
-	INT_INFO("HDR DV support status is: %s.\n", (true == enableHDRDVStatus? "enabled" : "disabled"));
 
 
     if (!m_isPlatInitialized) {
@@ -361,11 +357,6 @@ IARM_Result_t _dsGetHDRCapabilities(void *arg)
     dsGetHDRCapabilitiesParam_t *param = (dsGetHDRCapabilitiesParam_t *)arg;
     if((0 != func) && (false == force_disable_hdr)) {
         param->result = func(param->handle, &param->capabilities);
-        if((param->capabilities & dsHDRSTANDARD_DolbyVision) && (enableHDRDVStatus == false))
-        {
-            param->capabilities &= ~dsHDRSTANDARD_DolbyVision;
-            INT_INFO("dsGetHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
-        }
     }
     else {
         param->capabilities = dsHDRSTANDARD_NONE;
@@ -497,35 +488,6 @@ IARM_Result_t _dsForceDisableHDR(void *arg)
 
     IARM_BUS_Unlock(lock);
     return IARM_RESULT_SUCCESS;
-}
-
-#define RFC_BUFFER_SIZE 100
-static bool get_HDR_DV_RFC_config()
-{
-    bool is_enabled = false;
-    const char * cmd = "tr181Set -g Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.DolbyVision.Enable 2>&1 1>/dev/null";
-    /*Note: the above redirection is necessary because tr181 prints the value of parameter to stderr instead of stdout. */
-    INT_DEBUG("%s: getting RFC config using command \"%s\"\n", __FUNCTION__, cmd);
-    FILE * pipe = popen(cmd, "r");
-    if(pipe)
-    {
-        char buffer[RFC_BUFFER_SIZE];
-        if(NULL == fgets(buffer, RFC_BUFFER_SIZE, pipe))
-        {
-            INT_INFO("%s: could not parse output of command <%s>.\n", __FUNCTION__, cmd);
-        }
-        else
-        {
-            INT_DEBUG("%s: read output \"%s\"\n", __FUNCTION__, buffer);
-            if(0 == strncasecmp(buffer, "true", 4))
-            {
-                is_enabled = true;
-            }
-        }
-	pclose(pipe);  //CID:154209 - Forward Null
-    }
-    INT_INFO("%s: the feature is %s.\n", __FUNCTION__, (true == is_enabled? "enabled" : "disabled"));
-    return is_enabled;
 }
 
 IARM_Result_t _dsSetFRFMode(void *arg)

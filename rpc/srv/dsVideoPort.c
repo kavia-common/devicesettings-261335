@@ -71,7 +71,6 @@ static std::string _dsBBResolution(DEFAULT_SD_RESOLUTION);
 static std::string _dsRFResolution(DEFAULT_SD_RESOLUTION);
 static dsHdcpStatus_t _hdcpStatus = dsHDCP_STATUS_UNAUTHENTICATED;
 static bool force_disable_4K = false;
-extern bool enableHDRDVStatus;
 static const dsDisplayColorDepth_t DEFAULT_COLOR_DEPTH = dsDISPLAY_COLORDEPTH_AUTO;
 static dsDisplayColorDepth_t hdmiColorDept = DEFAULT_COLOR_DEPTH;
 #define NULL_HANDLE 0
@@ -1571,11 +1570,6 @@ IARM_Result_t _dsGetTVHDRCapabilities(void *arg)
     dsGetHDRCapabilitiesParam_t *param = (dsGetHDRCapabilitiesParam_t *)arg;
     if(0 != func) {
         param->result = func(param->handle, &param->capabilities);
-        if((param->capabilities & dsHDRSTANDARD_DolbyVision) && (enableHDRDVStatus == false))
-        {
-            param->capabilities &= ~dsHDRSTANDARD_DolbyVision;
-            INT_INFO("_dsGetTVHDRCapabilities() DolbyVision Disabled param->capabilities:%x\r\n",param->capabilities);
-        }
     }
     else {
         param->capabilities = dsHDRSTANDARD_NONE;
