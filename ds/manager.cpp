@@ -39,6 +39,7 @@
 #include "dsDisplay.h"
 #include "dsFPD.h"
 #include "dslogger.h"
+#include "exception.hpp"
 #include <mutex>
 #include <pthread.h>
 
@@ -70,6 +71,13 @@ Manager::~Manager() {
 	// TODO Auto-generated destructor stub
 }
 
+#define CHECK_RET_VAL(ret) {\
+	if (ret != dsERR_NONE) {\
+		cout << "**********Failed to Initialize device port*********" << endl;\
+		throw Exception(ret, "Error Initialising platform ports");\
+	}\
+	}
+
 /**
  * @addtogroup dssettingsmanagerapi
  * @{
@@ -98,19 +106,32 @@ void Manager::Initialize()
 {
 	{std::lock_guard<std::mutex> lock(gManagerInitMutex);
 	printf("Entering %s count %d with thread id %lu\n",__FUNCTION__,IsInitialized,pthread_self());
-	
-	if (0 == IsInitialized) {	
-	
-		dsDisplayInit();
-		dsAudioPortInit();
-		dsVideoPortInit();
-		dsVideoDeviceInit();
-		
-		AudioOutputPortConfig::getInstance().load();
-		VideoOutputPortConfig::getInstance().load();
-		VideoDeviceConfig::getInstance().load();
+	dsError_t ret = dsERR_NONE;
+	try {
+		if (0 == IsInitialized) {
+			/* Initialize display */
+			ret = dsDisplayInit();
+			CHECK_RET_VAL(ret);
+			/* Initialize AudioPort */
+			ret = dsAudioPortInit();
+			CHECK_RET_VAL(ret);
+			/* Initialize VIdeoPort */
+			ret = dsVideoPortInit();
+			CHECK_RET_VAL(ret);
+			/* Initialize VideoDevice */
+			ret = dsVideoDeviceInit();
+			CHECK_RET_VAL(ret);
+
+			AudioOutputPortConfig::getInstance().load();
+			VideoOutputPortConfig::getInstance().load();
+			VideoDeviceConfig::getInstance().load();
+		}
+		IsInitialized++;
 	}
-	IsInitialized++;
+	catch(const Exception &e) {
+		cout << "Caught exception during Initialization" << e.what() << endl;
+		throw e;
+	}
 	}
 	printf("Exiting %s with thread %lu\n",__FUNCTION__,pthread_self());
 }
