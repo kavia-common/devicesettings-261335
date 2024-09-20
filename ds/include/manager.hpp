@@ -166,8 +166,9 @@ class Manager {
 	Manager();
 	virtual ~Manager();
 public:
-	static void Initialize();
+	static void Initialize();  //!< This function is used for out-of-process ds-client initialization and handles both the initialization and loading processes.
 	static void DeInitialize();
+	static void load(); //!< This function is being used for loading configure in-process DSMgr.
 	static int IsInitialized;   //!< Indicates the application has initialized with devicettings modules.
 };
 
