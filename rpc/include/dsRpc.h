@@ -193,6 +193,7 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetCurrentOutputSettings "dsGetCurrentOutputSettings"
 #define IARM_BUS_DSMGR_API_dsSetBackgroundColor "dsSetBackgroundColor"
 #define IARM_BUS_DSMGR_API_dsSetForceHDRMode "dsSetForceHDRMode"
+#define IARM_BUS_DSMGR_API_dsSetAllmEnabled "dsSetAllmEnabled"
 /*
  * Declare RPC FP  API names 
  */
@@ -1041,6 +1042,13 @@ typedef struct _dsHdmiVersionParam_t
     dsHdmiInPort_t          iHdmiPort;
     dsHdmiMaxCapabilityVersion_t iCapVersion;
 }dsHdmiVersionParam_t;
+
+typedef struct _dsSetAllmEnabledParam_t
+{
+    dsError_t result;
+    intptr_t  handle;
+    bool     enabled;
+}dsSetAllmEnabledParam_t;
 
 #ifdef __cplusplus
 }
