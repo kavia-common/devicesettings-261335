@@ -50,48 +50,49 @@ int main(int argc, char *argv[])
 	
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
-
-    device::Manager::Initialize();
-    
-    if (argc != 2) {
-        printf("%s : <Text Message [3 Chars]>\n", argv[0]);
-        return 0;
-    }
-    char *Message = argv[1];
-
-	int bright = device::FrontPanelConfig::getInstance().getIndicator("Power").getBrightness();
-	printf("Power : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("Message").getBrightness();
-	printf("Message : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("Record").getBrightness();
-	printf("Record : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("RfByPass").getBrightness();
-	printf("RfByPass : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getTextDisplay("Text").getTextBrightness();
-	printf("Text : brightness is %d\n",bright);
-	
-	sleep(20);
-	
-	device::FrontPanelConfig::getInstance().getIndicator("Power").setBrightness(i);
-	device::FrontPanelConfig::getInstance().getIndicator("Message").setBrightness(i);
-	device::FrontPanelConfig::getInstance().getIndicator("Record").setBrightness(i);
-	device::FrontPanelConfig::getInstance().getIndicator("RfByPass").setBrightness(i);
-	device::FrontPanelConfig::getInstance().getTextDisplay("Text").setTextBrightness(i);
-
-	sleep(20);
-
-	bright = device::FrontPanelConfig::getInstance().getIndicator("Power").getBrightness();
-	printf("Power : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("Message").getBrightness();
-	printf("Message : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("Record").getBrightness();
-	printf("Record : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getIndicator("RfByPass").getBrightness();
-	printf("RfByPass : brightness is %d\n",bright);
-	bright = device::FrontPanelConfig::getInstance().getTextDisplay("Text").getTextBrightness();
-	printf("Text : brightness is %d\n",bright);
     
     try {
+
+           device::Manager::Initialize();
+   
+           if (argc != 2) {
+               printf("%s : <Text Message [3 Chars]>\n", argv[0]);
+               return 0;
+           }
+           char *Message = argv[1];
+   
+	       int bright = device::FrontPanelConfig::getInstance().getIndicator("Power").getBrightness();
+	       printf("Power : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("Message").getBrightness();
+	       printf("Message : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("Record").getBrightness();
+	       printf("Record : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("RfByPass").getBrightness();
+	       printf("RfByPass : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getTextDisplay("Text").getTextBrightness();
+	       printf("Text : brightness is %d\n",bright);
+       
+	       sleep(20);
+       
+	       device::FrontPanelConfig::getInstance().getIndicator("Power").setBrightness(i);
+	       device::FrontPanelConfig::getInstance().getIndicator("Message").setBrightness(i);
+	       device::FrontPanelConfig::getInstance().getIndicator("Record").setBrightness(i);
+	       device::FrontPanelConfig::getInstance().getIndicator("RfByPass").setBrightness(i);
+	       device::FrontPanelConfig::getInstance().getTextDisplay("Text").setTextBrightness(i);
+   
+	       sleep(20);
+   
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("Power").getBrightness();
+	       printf("Power : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("Message").getBrightness();
+	       printf("Message : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("Record").getBrightness();
+	       printf("Record : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getIndicator("RfByPass").getBrightness();
+	       printf("RfByPass : brightness is %d\n",bright);
+	       bright = device::FrontPanelConfig::getInstance().getTextDisplay("Text").getTextBrightness();
+	       printf("Text : brightness is %d\n",bright);
+
 		   printf("Sample Application: set text display------- %s\n",Message);
            device::FrontPanelConfig::getInstance().getTextDisplay("Text").setText(Message);
 		 	 

@@ -57,58 +57,61 @@ int main(int argc, char *argv[])
                                     IARM_BUS_DSMGR_EVENT_HDCP_STATUS, 
                                     _HDCPHandler);
 	
-	device::Manager::Initialize();
     
-	
-	device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+	try{
+        device::Manager::Initialize();
+		device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+		if (vPort.isDisplayConnected()) {
+			
+			hdpcStatus = vPort.getHDCPStatus();
+			printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
 
-    if (vPort.isDisplayConnected()) {
-        
-		hdpcStatus = vPort.getHDCPStatus();
-		printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
-		
-		while(1)
-		{
-			printf("\n >>>>>>>> Perform a HDMI Hot Plug to get a HDCP status \r\n");
-			if(iCallback)
+			while(1)
 			{
-				printf("\n >>>>>>>> Got a HDCP status .. \r\n");
-				break;
-			}	
-			sleep(30);
-		}
-		
-		hdpcStatus = vPort.getHDCPStatus();
-		printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
-		
-		switch (hdpcStatus)
-		{            
-			case dsHDCP_STATUS_AUTHENTICATED:
-			    {
-					printf("\n >>>>>>>> HDCP Authenticated  \r\n");
-				}
-				break;
-			case dsHDCP_STATUS_AUTHENTICATIONFAILURE:
+				printf("\n >>>>>>>> Perform a HDMI Hot Plug to get a HDCP status \r\n");
+				if(iCallback)
 				{
-					printf("\n >>>>>>>> HDCP Failure  \r\n");
-			
-				}
-			 break;
-			
-			case dsHDCP_STATUS_UNAUTHENTICATED:
-			    {
-					printf("\n >>>>>>>> HDCP Authentication not Initiated  \r\n");
+					printf("\n >>>>>>>> Got a HDCP status .. \r\n");
+					break;
 				}	
-				break;
-		}
-		printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
-	}
-    else 
-	{ 
-        printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
-    }
+				sleep(30);
+			}
 
-    device::Manager::DeInitialize();
+			hdpcStatus = vPort.getHDCPStatus();
+			printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
+
+			switch (hdpcStatus)
+			{            
+				case dsHDCP_STATUS_AUTHENTICATED:
+				    {
+						printf("\n >>>>>>>> HDCP Authenticated  \r\n");
+					}
+					break;
+				case dsHDCP_STATUS_AUTHENTICATIONFAILURE:
+					{
+						printf("\n >>>>>>>> HDCP Failure  \r\n");
+
+					}
+				 break;
+
+				case dsHDCP_STATUS_UNAUTHENTICATED:
+				    {
+						printf("\n >>>>>>>> HDCP Authentication not Initiated  \r\n");
+					}	
+					break;
+			}
+			printf("\n >>>>>>>> hdpcStatus : %d\n",hdpcStatus);
+		}
+    	else 
+		{ 
+    	    printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
+    	}
+        device::Manager::DeInitialize();
+	}
+	catch(...){
+		printf("Exception caught\n");
+	}
+
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

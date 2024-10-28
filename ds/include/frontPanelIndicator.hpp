@@ -31,7 +31,6 @@
 
 #include "dsConstant.hpp"
 #include "list.hpp"
-#include "frontPanelIndicator.hpp"
 #include "dsTypes.h"
 #include "dsFPD.h"
 #include <string>

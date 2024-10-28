@@ -52,7 +52,7 @@ namespace {
 
     };
 
-    inline const bool isValid(int id) {
+    inline bool isValid(int id) {
         return dsVideoPortPixelResolution_isValid(id);
     }
 }

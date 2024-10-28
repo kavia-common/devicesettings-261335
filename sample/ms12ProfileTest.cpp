@@ -52,20 +52,17 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-
-    if (argc != 4) {
-        printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Profile Name to configure>\r\n", argv[0]);
-        return 0;
-    }
-
-    char *portType = argv[1];
-    char *portId = argv[2];
-    std::string profileSet = argv[3];
-    std::vector<std::string> list;
-
     try {
+        device::Manager::Initialize();
+        if (argc != 4) {
+            printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Profile Name to configure>\r\n", argv[0]);
+            return 0;
+        }
+
+        char *portType = argv[1];
+        char *portId = argv[2];
+        std::string profileSet = argv[3];
+        std::vector<std::string> list;
 		printf("Sample Application: Get Audio profile List \r\n");
 		device::AudioOutputPort aPort = device::Host::getInstance().getAudioOutputPort(std::string(portType).append(portId));
 		list = aPort.getMS12AudioProfileList();
@@ -77,12 +74,13 @@ int main(int argc, char *argv[])
 		printf("Configure new profile : %s\n",profileSet.c_str());
 		aPort.setMS12AudioProfile(profileSet);
 		printf("(Check) Configured profile after set: %s\n",aPort.getMS12AudioProfile().c_str());
+
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

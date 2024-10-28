@@ -52,38 +52,37 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-
-    if ((argc < 4) || (argc > 5)) {
-        printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Mode- 0 - Off, 1 - On, 2 - Auto> <Level 0-10 (required for On mode)>\r\n", argv[0]);
-	if((atoi((const char *)argv[3]) == 1) && (argc != 5)) {
-	    printf("%s: Level required for Mode = 1 - On \r\n",argv[0]);
-	    return 0;
-	}
-        return 0;
-    }
-
-    char *portType = argv[1];
-    char *portId = argv[2];
-    dsVolumeLeveller_t leveller;
-    leveller.mode = atoi((const char *)argv[3]);
-    leveller.level = 0;
-    if(leveller.mode == 1) {
-        leveller.level = atoi((const char *)argv[4]);
-    }
-
     try {
+        device::Manager::Initialize();
+
+        if ((argc < 4) || (argc > 5)) {
+            printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Mode- 0 - Off, 1 - On, 2 - Auto> <Level 0-10 (required for On mode)>\r\n", argv[0]);
+	    if((atoi((const char *)argv[3]) == 1) && (argc != 5)) {
+	        printf("%s: Level required for Mode = 1 - On \r\n",argv[0]);
+	        return 0;
+	    }
+            return 0;
+        }
+
+        char *portType = argv[1];
+        char *portId = argv[2];
+        dsVolumeLeveller_t leveller;
+        leveller.mode = atoi((const char *)argv[3]);
+        leveller.level = 0;
+        if(leveller.mode == 1) {
+            leveller.level = atoi((const char *)argv[4]);
+        }
 		printf("Sample Application: set Volume leveller\r\n");
 		device::AudioOutputPort aPort = device::Host::getInstance().getAudioOutputPort(std::string(portType).append(portId));
 		aPort.setVolumeLeveller(leveller);
 		printf("Sample Application: set volume leveller\r\n");
+
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

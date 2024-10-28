@@ -312,8 +312,12 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
     errno_t rc = -1;
     dsVideoPortResolution_t *edidResn = NULL;
     dsVideoPortResolution_t *presolution = NULL;
-    dsDisplayEDID_t edidData;
+    dsDisplayEDID_t *edidData = (dsDisplayEDID_t*)malloc(sizeof(dsDisplayEDID_t));
     dsVideoPortType_t _VPortType = _GetDisplayPortType(handle);
+    if (edid == NULL) {
+        free(edidData);
+    	return; // Handle malloc failure
+    }
     int numOfSupportedResolution = 0;
 
     if(_VPortType == dsVIDEOPORT_TYPE_HDMI)
@@ -322,9 +326,9 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
         size_t iCount = dsUTL_DIM(kResolutions);
         
         /*Initialize the struct*/
-        memset(&edidData,0,sizeof(edidData));
+        memset(edidData,0,sizeof(*edidData));
         /*Copy the content */
-        rc = memcpy_s(&edidData,sizeof(edidData),edid,sizeof(edidData));
+        rc = memcpy_s(edidData,sizeof(*edidData),edid,sizeof(*edidData));
         if(rc!=EOK)
         {
                 ERR_CHK(rc);
@@ -334,9 +338,9 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
         for (size_t i = 0; i < iCount; i++)
         {
             presolution = &kResolutions[i];
-            for (size_t j = 0; j < edidData.numOfSupportedResolution; j++)
+            for (size_t j = 0; j < edidData->numOfSupportedResolution; j++)
             {    
-                edidResn = &(edidData.suppResolutionList[j]);
+                edidResn = &(edidData->suppResolutionList[j]);
                 
                 if (0 == (strcmp(presolution->name,edidResn->name)))
                 {
@@ -352,6 +356,8 @@ static void filterEDIDResolution(intptr_t handle, dsDisplayEDID_t *edid)
     {
         INT_INFO("EDID for Non HDMI Port\r\n");            
     }
+
+    free(edidData);
 }
 
 static void dumpEDIDInformation( dsDisplayEDID_t *edid)

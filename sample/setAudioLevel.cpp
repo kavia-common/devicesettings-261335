@@ -54,17 +54,25 @@ int main(int argc, char *argv[])
     }
     try
     {
+        device::Manager::Initialize();
+
+        if (argc != 2)
+        {
+            printf("%s <Volume Level >", argv[0]);
+            device::Manager::DeInitialize();
+            return 0;
+        }
         device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
         float volume = atof((const char *)argv[1]);
-	printf("Sample Application: set Audio level :%f \r\n",volume);
+	    printf("Sample Application: set Audio level :%f \r\n",volume);
 
-	vPort.getAudioOutputPort().setLevel(volume);
+	    vPort.getAudioOutputPort().setLevel(volume);
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
     IARM_Bus_Disconnect();
     IARM_Bus_Term();
     return 0;

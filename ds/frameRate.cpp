@@ -58,7 +58,7 @@ namespace {
 			"59.94",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsVideoPortFrameRate_isValid(id);
 	}
 

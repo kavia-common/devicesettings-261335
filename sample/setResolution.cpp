@@ -72,13 +72,13 @@ int main(int argc, char *argv[])
                                     IARM_BUS_DSMGR_EVENT_RES_POSTCHANGE, 
                                     _DisplResolutionHandler);
 	 
-	device::Manager::Initialize();
 
 	try {
-		
+		 device::Manager::Initialize();
 		 device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort(std::string(portType).append(portId));
 		 printf("Resolution Read is %s : \r\n",vPort.getResolution().getName().c_str());
          vPort.setResolution(resolution);
+		 device::Manager::DeInitialize();
 	}
 	catch (const std::exception e) {
 		printf("Exception caught\r\n");
@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
 	}	
 
 
-    device::Manager::DeInitialize();
+    
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

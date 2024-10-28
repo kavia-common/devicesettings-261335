@@ -52,7 +52,12 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
+    try{
+        device::Manager::Initialize();
+    }
+    catch (const std::exception e) {
+        printf("Exception caught\r\n");
+    }
 
 
     if (argc != 4) {
@@ -74,7 +79,12 @@ int main(int argc, char *argv[])
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
+    try{
+        device::Manager::DeInitialize();
+    }
+    catch(...) {
+    	printf("Exception Caught during [%s]\r\n", argv[0]);
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

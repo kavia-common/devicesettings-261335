@@ -54,22 +54,20 @@ int main(int argc, char *argv[])
 
     IARM_Bus_Init("SampleDSClient");
     IARM_Bus_Connect();
-
-    device::Manager::Initialize();
      
     try
     {
+        device::Manager::Initialize();
         printf("Sample Application: set Color Started\n");
         device::FrontPanelIndicator::getInstance(pIndicatorName).setColor(RGBValue,1);
         printf("Sample Application: set Color completed\n");
+        device::Manager::DeInitialize();
    }
 
     catch (...) 
     {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
-
-    device::Manager::DeInitialize();
     
     IARM_Bus_Disconnect();
     IARM_Bus_Term();

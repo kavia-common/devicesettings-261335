@@ -171,7 +171,7 @@ static dsError_t isHdmiARCPort (int iPort, bool* isArcEnabled) {
         INT_INFO("%s: dsIsHdmiARCPort port %d isArcEnabled:%d\r\n", __FUNCTION__, iPort, *isArcEnabled);
     }
     else {
-        INT_INFO("%s: dsIsHdmiARCPort  dsIsHdmiARCPortFunc = %p\n", dsIsHdmiARCPortFunc);
+        INT_INFO("%s: dsIsHdmiARCPort  dsIsHdmiARCPortFunc = %p\n", __FUNCTION__, dsIsHdmiARCPortFunc);
     }
     return eRet;
 }
@@ -194,7 +194,7 @@ static dsError_t getEDIDBytesInfo (dsHdmiInPort_t iHdmiPort, unsigned char *edid
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsGetEDIDBytesInfo  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetEDIDBytesInfo  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__,__LINE__, RDK_DSHAL_NAME, dlerror());
             eRet = dsERR_GENERAL;
         }
@@ -260,7 +260,7 @@ static dsError_t setEdidVersion (dsHdmiInPort_t iHdmiPort, tv_hdmi_edid_version_
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsSetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsSetEdidVersion  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -314,7 +314,7 @@ static dsError_t getEdidVersion (dsHdmiInPort_t iHdmiPort, int *iEdidVersion) {
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsGetEdidVersion  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetEdidVersion  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -348,7 +348,7 @@ static dsError_t getAllmStatus (dsHdmiInPort_t iHdmiPort, bool *allmStatus) {
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsGetAllmStatus  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetAllmStatus  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -379,7 +379,7 @@ static dsError_t getSupportedGameFeaturesList (dsSupportedGameFeatureList_t *fLi
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsGetSupportedGameFeaturesList  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsGetSupportedGameFeaturesList  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -411,7 +411,7 @@ static dsError_t getAVLatency_hal (int *audio_latency, int *video_latency)
             dlclose(dllib);
         }
         else {
-            INT_INFO("%s:%d dsGetAVLatency  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_INFO("%s:%d dsGetAVLatency  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }
@@ -1139,7 +1139,7 @@ static dsError_t setEdid2AllmSupport (dsHdmiInPort_t iHdmiPort, bool allmSupport
             dlclose(dllib);
         }
         else {
-            INT_ERROR("%s:%d dsSetEdid2AllmSupport  Opening RDK_DSHAL_NAME [%] failed %s\r\n",
+            INT_ERROR("%s:%d dsSetEdid2AllmSupport  Opening RDK_DSHAL_NAME [%s] failed %s\r\n",
                    __FUNCTION__, __LINE__, RDK_DSHAL_NAME, dlerror());
         }
     }

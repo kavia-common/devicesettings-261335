@@ -51,35 +51,41 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
+    try{
+        device::Manager::Initialize();
+        
+	    device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
     
-	device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
-
-    if (vPort.isDisplayConnected()) {
-        
-		printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
-        
-		printf("\t Display has AspectRatio [%s]\r\n", vPort.getDisplay().getAspectRatio().getName().c_str());
-        
-		printf("\t Display has EDID [week=%d, year=%d, pcode=0x%x, pserial=0x%x]\r\n",
-                vPort.getDisplay().getManufacturerWeek(),
-                vPort.getDisplay().getManufacturerYear(),
-                vPort.getDisplay().getProductCode(),
-		        vPort.getDisplay().getSerialNumber());
-		
-		printf("\t Display Connected Device is [%s]\r\n", vPort.getDisplay().getConnectedDeviceType() ? "HDMI" : "DVI");
-		vPort.getDisplay().getPhysicallAddress(physicalAddressA,physicalAddressB,physicalAddressC,physicalAddressD);
-		printf("Physical Addres is %d.%d.%d.%d \r\n", physicalAddressA,physicalAddressB,physicalAddressC,physicalAddressD);
-	
-
-
-	}
-    else 
-	{ 
-        printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
+        if (vPort.isDisplayConnected()) {
+            
+	    	printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
+            
+	    	printf("\t Display has AspectRatio [%s]\r\n", vPort.getDisplay().getAspectRatio().getName().c_str());
+            
+	    	printf("\t Display has EDID [week=%d, year=%d, pcode=0x%x, pserial=0x%x]\r\n",
+                    vPort.getDisplay().getManufacturerWeek(),
+                    vPort.getDisplay().getManufacturerYear(),
+                    vPort.getDisplay().getProductCode(),
+	    	        vPort.getDisplay().getSerialNumber());
+    
+	    	printf("\t Display Connected Device is [%s]\r\n", vPort.getDisplay().getConnectedDeviceType() ? "HDMI" : "DVI");
+	    	vPort.getDisplay().getPhysicallAddress(physicalAddressA,physicalAddressB,physicalAddressC,physicalAddressD);
+	    	printf("Physical Addres is %d.%d.%d.%d \r\n", physicalAddressA,physicalAddressB,physicalAddressC,physicalAddressD);
+    
+    
+    
+	    }
+        else 
+	    { 
+            printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
+        }
+    
+        device::Manager::DeInitialize();
     }
-
-    device::Manager::DeInitialize();
+    catch(...)
+    {
+        printf("Exception caught\n");
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

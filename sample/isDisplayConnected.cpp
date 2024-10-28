@@ -49,11 +49,16 @@ int main(int argc, char *argv[])
 	IARM_Bus_Connect();
 
 
-    device::Manager::Initialize();
+    try{
+        device::Manager::Initialize();
+        device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+        printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
+        device::Manager::DeInitialize();
+    }
+    catch(...){
+        printf("Exception caught\n");
+    }
     
-    device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
-    printf("\t Display [%s] connected\r\n", vPort.isDisplayConnected() ? "is" : "is NOT");
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

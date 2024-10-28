@@ -50,13 +50,10 @@ int main(int argc, char *argv[])
     
 
     IARM_Bus_Init("SampleDSClient");
-    IARM_Bus_Connect();
-
-    device::Manager::Initialize();
-    
+    IARM_Bus_Connect();    
 
     try {
-        
+        device::Manager::Initialize();
 		printf("Sample Application: set FrontPanel brightness\n");
         device::FrontPanelIndicator::getInstance(pIndicatorName).setBrightness(indicatorBrightness);
 		printf("Sample Application: set FrontPanel completed\n");

@@ -48,33 +48,43 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
+    try{
+        device::Manager::Initialize();
 
-    device::Manager::Initialize();
+        printf("Enter the HDMI Pref mode :\n 0 -> dsHDCP_VERSION_1X \n 1 -> dsHDCP_VERSION_2X \n 2 -> dsHDCP_VERSION_MAX\n");
+        int i;
+        int ret;
+        ret = scanf("%d",&i);
+        if(ret != 1)
+        {
+            printf("Invalid input. Exiting\n");
+            exit(0);
+        }
 
-    printf("Enter the HDMI Pref mode :\n 0 -> dsHDCP_VERSION_1X \n 1 -> dsHDCP_VERSION_2X \n 2 -> dsHDCP_VERSION_MAX\n");
-    int i;
-    scanf("%d",&i);
+        dsHdcpProtocolVersion_t hdcp;
 
-    dsHdcpProtocolVersion_t hdcp;
-
-    switch(i) {
-      case 0:
-          hdcp=dsHDCP_VERSION_1X;
-          break;
-      case 1:
-          hdcp=dsHDCP_VERSION_2X;
-          break;
-      case 2:
-          hdcp=dsHDCP_VERSION_MAX;
-          break;
-      default:
-          printf("Invalid option. Exiting \n");
-          exit(0);
-          break;
+        switch(i) {
+          case 0:
+              hdcp=dsHDCP_VERSION_1X;
+              break;
+          case 1:
+              hdcp=dsHDCP_VERSION_2X;
+              break;
+          case 2:
+              hdcp=dsHDCP_VERSION_MAX;
+              break;
+          default:
+              printf("Invalid option. Exiting \n");
+              exit(0);
+              break;
+        }
+        device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+        vPort.SetHdmiPreference(hdcp);
+        device::Manager::DeInitialize();
     }
-    device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
-    vPort.SetHdmiPreference(hdcp);
-    device::Manager::DeInitialize();
+    catch(...){
+        printf("Exception caught\n");
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

@@ -72,7 +72,7 @@ namespace {
 			"Text",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsFPDTextDisplay_isValid(id);
 	}
 }

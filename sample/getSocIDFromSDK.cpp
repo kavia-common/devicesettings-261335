@@ -45,12 +45,18 @@ int main(int argc, char *argv[])
 
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
-	device::Manager::Initialize();
+	try{
+		device::Manager::Initialize();
 
-	socID = device::Host::getInstance().getSocIDFromSDK();
-	printf("SOC ID: %s\n",socID.c_str());
+		socID = device::Host::getInstance().getSocIDFromSDK();
+		printf("SOC ID: %s\n",socID.c_str());
 
-    device::Manager::DeInitialize();
+    	device::Manager::DeInitialize();
+	}
+	catch(...)
+	{
+		printf("Exception caught\n");
+	}
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
     return 0;

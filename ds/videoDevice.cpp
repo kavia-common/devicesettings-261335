@@ -60,7 +60,7 @@ namespace {
 			"Decoder 0",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return true;
 	}
 }
@@ -316,12 +316,8 @@ int VideoDevice::setDisplayframerate(const char *framerate) const
 {
         dsError_t ret;
         char buf[20] = {0};
-	errno_t rc = -1;
-	rc = strcpy_s(buf,sizeof(buf), framerate);
-	if(rc!=EOK)
-	{
-		ERR_CHK(rc);
-	}
+	    strncpy(buf, framerate, sizeof(buf)-1);
+
         ret = dsSetDisplayframerate(_handle, buf);
         return 0;
 }
@@ -331,12 +327,8 @@ int VideoDevice::getCurrentDisframerate(char *framerate) const
         dsError_t ret;
         char getframerate[20];
         ret = dsGetCurrentDisplayframerate(_handle, getframerate);
-        errno_t rc = -1;
-	rc = strcpy_s(framerate ,sizeof(getframerate) ,getframerate);
-	if(rc!=EOK)
-        {
-                ERR_CHK(rc);
-        }
+	    strncpy(framerate, getframerate, 20);
+
      	return 0;
 }
 

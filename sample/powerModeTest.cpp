@@ -100,11 +100,17 @@ int main(int argc, char *argv[])
 		}
 	}
 	catch (...) {
-		device::Manager::DeInitialize();
-		IARM_Bus_Disconnect();
-		IARM_Bus_Term();
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
+
+    try{
+        device::Manager::DeInitialize();
+    }
+    catch (const std::exception e) {
+        printf("Exception caught\r\n");
+    }
+	IARM_Bus_Disconnect();
+	IARM_Bus_Term();
 	
     return 0;
 }

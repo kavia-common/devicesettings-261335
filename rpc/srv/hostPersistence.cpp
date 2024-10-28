@@ -332,14 +332,14 @@ void HostPersistence::loadFromFile (const string &fileName, std::map <std::strin
         while (!feof(filePtr))
         {
             /* RDKSEC-811 Coverity fix - CHECKED_RETURN */
-            if (fscanf (filePtr, "%s\t%s\n", key, keyValue) <= 0 )
+            if (fscanf (filePtr, "%1023s\t%1023s\n", key, keyValue) <= 0 )
             {
-	        cout << "fscanf failed !\n";
+                cout << "fscanf failed !\n";
             }
             else
             {
                 /* Check the TypeOfInput variable and then call the appropriate insert function */
-		map.insert ({key, keyValue });
+                map.insert ({key, keyValue });
             }
         }
         fclose (filePtr);

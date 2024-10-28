@@ -63,19 +63,18 @@ int main(int argc, char *argv[])
     IARM_Bus_Init("dsTestAudioMode");
     IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
     try {
+        device::Manager::Initialize();
 		printf("Sample Application: set Audio Mode %s with persist value %d \r\n",mode,isPersist);
 		device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort(std::string(portType).append(portId));
 		vPort.getAudioOutputPort().setStereoMode(mode,isPersist);
 		printf("Sample Application: set Audio Mode is completed\r\n");
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

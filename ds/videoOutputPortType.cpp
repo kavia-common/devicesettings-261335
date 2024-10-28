@@ -70,7 +70,7 @@ namespace {
 			"SCART",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsVideoPortType_isValid(id);
 	}
 

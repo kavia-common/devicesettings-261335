@@ -52,34 +52,33 @@ int main(int argc, char *argv[])
     IARM_Bus_Init("SampleDSClient");
     IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-
-    if (argc != 4) {
-        printf("%s : <Ducking action 0-start 1-stop>  <type 0-absolute  1-relative> <level 0-100>\r\n", argv[0]);
-        return 0;
-    }
-
-    unsigned char action =  (unsigned char) atoi((const char *)argv[1]);
-    unsigned char  type = (unsigned char) atoi((const char *)argv[2]);
-    unsigned char  level = (unsigned char) atoi((const char *)argv[3]);
-
     try {
-	printf("Sample Application: set Audio Ducking\r\n");
-	device::List<device::AudioOutputPort> aPorts = device::Host::getInstance().getAudioOutputPorts();
+
+        device::Manager::Initialize();
+        if (argc != 4) {
+            printf("%s : <Ducking action 0-start 1-stop>  <type 0-absolute  1-relative> <level 0-100>\r\n", argv[0]);
+            return 0;
+        }
+
+        unsigned char action =  (unsigned char) atoi((const char *)argv[1]);
+        unsigned char  type = (unsigned char) atoi((const char *)argv[2]);
+        unsigned char  level = (unsigned char) atoi((const char *)argv[3]);
+
+	    printf("Sample Application: set Audio Ducking\r\n");
+	    device::List<device::AudioOutputPort> aPorts = device::Host::getInstance().getAudioOutputPorts();
         for (size_t i = 0; i < aPorts.size(); i++)
         {
             printf("setting ducking for port: %s\n",aPorts.at(i).getName().c_str());
 	    aPorts.at(i).setAudioDucking((dsAudioDuckingAction_t)action,(dsAudioDuckingType_t)type,level);
 
         }
-	printf("Sample Application: set Audio Ducking is completed\r\n");
+	    printf("Sample Application: set Audio Ducking is completed\r\n");
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
     IARM_Bus_Disconnect();
     IARM_Bus_Term();
 

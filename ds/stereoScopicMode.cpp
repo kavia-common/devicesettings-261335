@@ -49,7 +49,7 @@ namespace {
 			"TOP_AND_BOTTOM"
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsVideoPortStereoScopicMode_isValid(id);
 	}
 }

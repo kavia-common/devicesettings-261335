@@ -50,20 +50,19 @@ int main(int argc, char *argv[])
    
 	IARM_Bus_Init("SetAudioEnable");
 	IARM_Bus_Connect();
-
-    device::Manager::Initialize();
-
-
-    if (argc != 4) {
-        printf("%s : <Port Type - HDMI, SPDIF > <Port Number-0, 1, 2...> <Enable-1 or Disable-0>\r\n", argv[0]);
-        return 0;
-    }
-
-    char *portType = argv[1];
-    char *portId = argv[2];
-    bool toEnable = (bool) atoi((const char *)argv[3]);
-
+    
     try {
+        device::Manager::Initialize();
+
+        if (argc != 4) {
+            printf("%s : <Port Type - HDMI, SPDIF > <Port Number-0, 1, 2...> <Enable-1 or Disable-0>\r\n", argv[0]);
+            return 0;
+        }
+
+        char *portType = argv[1];
+        char *portId = argv[2];
+        bool toEnable = (bool) atoi((const char *)argv[3]);
+
 		
 		device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort(std::string(portType).append(portId));
 
@@ -81,12 +80,12 @@ int main(int argc, char *argv[])
          printf("\t Audio Port Status - [%s]\r\n",vPort.getAudioOutputPort().isEnabled()? "On" : "Off");
 
 		printf("Sample Application: set Audio Mute is completed\r\n");
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

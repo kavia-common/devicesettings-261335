@@ -122,26 +122,33 @@ dsError_t dsGetEDID(intptr_t handle, dsDisplayEDID_t *edid)
 
 	_DEBUG_ENTER();
 
-    dsDisplayGetEDIDParam_t param;
+	dsDisplayGetEDIDParam_t *param = (dsDisplayGetEDIDParam_t *)malloc(sizeof(dsDisplayGetEDIDParam_t));
 
-    memset(&param,0,sizeof(dsDisplayGetEDIDParam_t));
-    param.handle = handle;
+	if (param == NULL) {
+        return dsERR_RESOURCE_NOT_AVAILABLE; // Handle malloc failure
+    }
+
+    memset(param,0,sizeof(dsDisplayGetEDIDParam_t));
+    param->handle = handle;
     
 	
    rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
 							(char *)IARM_BUS_DSMGR_API_dsGetEDID,
-							(void *)&param,
-							sizeof(param));
+							(void *)param,
+							sizeof(*param));
         errno_t rc = -1;
-        rc = memcpy_s(edid,sizeof(dsDisplayEDID_t), &param.edid, sizeof(param.edid));
+        rc = memcpy_s(edid,sizeof(dsDisplayEDID_t), &param->edid, sizeof(param->edid));
         if(rc!=EOK)
         {
                 ERR_CHK(rc);
         }
 	if (IARM_RESULT_SUCCESS == rpcRet)
 	{
+          	 free(param);
 		 return dsERR_NONE;
 	}
+
+	free(param);
 
 	return dsERR_GENERAL ;
 }

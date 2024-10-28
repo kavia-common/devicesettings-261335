@@ -46,9 +46,13 @@ int main(int argc, char *argv[])
    
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
+    try{
+        device::Manager::Initialize();
+    }
+    catch(...){
+        printf("Exception caught\n");
+    }
 
-    device::Manager::Initialize();
-  
     device::List<device::VideoOutputPort> vPorts = device::Host::getInstance().getVideoOutputPorts();
     for (size_t i = 0; i < vPorts.size(); i++) {
         device::VideoOutputPort &vPort = vPorts.at(i);
@@ -73,7 +77,12 @@ int main(int argc, char *argv[])
 		}
 
 		printf("\t Content Protected- [%s]\r\n",    vPort.isContentProtected() ? "Yes" : "No");
-        printf("\t Support Dynamic Configuration- [%s]\r\n",    vPort.isDynamicResolutionSupported() ? "Yes" : "No");
+        try{
+            printf("\t Support Dynamic Configuration- [%s]\r\n",    vPort.isDynamicResolutionSupported() ? "Yes" : "No");
+        }
+        catch(...){
+            printf("\t\t error in getting dynamic resolution support \r\n");
+        }
         printf("\t Port Type- [%s]\r\n",   vPort.getType().getName().c_str());
         printf("\t\tDTCP Support- [%s]\r\n",    vPort.getType().isDTCPSupported() ? "Yes" : "No");
         printf("\t\tHDCP Support- [%s]\r\n",    vPort.getType().isHDCPSupported() ? "Yes" : "No");
@@ -82,7 +91,12 @@ int main(int argc, char *argv[])
         printf(" ==========================================\r\n\r\n");
    	}
 
-    device::Manager::DeInitialize();
+    try{
+        device::Manager::DeInitialize();
+    }
+    catch(...){
+        printf("Exception caught\n");
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

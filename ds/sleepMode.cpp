@@ -48,7 +48,7 @@ namespace {
 			"DEEP_SLEEP",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsSleepMode_isValid(id);
 	}
 }

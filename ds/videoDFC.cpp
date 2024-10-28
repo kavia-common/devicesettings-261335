@@ -58,7 +58,7 @@ namespace {
 			"Widescreen 4x3",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsVideoPortDFC_isValid(id);
 	}
 

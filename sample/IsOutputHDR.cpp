@@ -49,11 +49,15 @@ int main(int argc, char *argv[])
 	IARM_Bus_Connect();
 
 
-    device::Manager::Initialize();
-    
-    device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
-    printf("\t Output is :%s \r\n", vPort.IsOutputHDR() ? "HDR" : "NOT HDR");
-    device::Manager::DeInitialize();
+    try{
+        device::Manager::Initialize();
+        device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+        printf("\t Output is :%s \r\n", vPort.IsOutputHDR() ? "HDR" : "NOT HDR");
+        device::Manager::DeInitialize();
+    }
+    catch(...){
+        printf("Exception caught\n");
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

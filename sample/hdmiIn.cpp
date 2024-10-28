@@ -56,9 +56,8 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-	device::Manager::Initialize();
-
 	try {
+         device::Manager::Initialize();
 		 int numInputs = device::HdmiInput::getInstance().getNumberOfInputs();
 		 printf("Device has %d HDMI inputs \r\n", numInputs);
          int selectedPort = atoi(portId);
@@ -72,6 +71,8 @@ int main(int argc, char *argv[])
          else {
              printf("Wrong input port number %d\r\n", selectedPort);
          }
+
+         device::Manager::DeInitialize();
 	}
 	catch (const std::exception e) {
 		printf("Exception caught\r\n");
@@ -82,8 +83,6 @@ int main(int argc, char *argv[])
 		sleep(2);
 	}	
 
-
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

@@ -171,24 +171,27 @@ List<VideoResolution>  VideoOutputPortConfig::getSupportedResolutions(bool isIgn
 		device::VideoOutputPort vPort = VideoOutputPortConfig::getInstance().getPort(strVideoPort.c_str());
 		if (vPort.isDisplayConnected())
 		{
-			dsDisplayEDID_t edid;
+			dsDisplayEDID_t *edid = (dsDisplayEDID_t*)malloc(sizeof(dsDisplayEDID_t));
+                  	if (edid == NULL) {
+       		 		throw Exception(dsERR_RESOURCE_NOT_AVAILABLE);
+    			}
 			
 			/*Initialize the struct*/
-			memset(&edid, 0, sizeof(edid));
+			memset(edid, 0, sizeof(*edid));
 
-			edid.numOfSupportedResolution = 0;
+			edid->numOfSupportedResolution = 0;
 			dsGetDisplay((dsVideoPortType_t)vPort.getType().getId(), vPort.getIndex(), &_handle);
-			dsError = dsGetEDID(_handle, &edid);
+			dsError = dsGetEDID(_handle, edid);
 			if(dsError != dsERR_NONE)
 			{
-				cout <<" dsGetEDID failed so setting edid.numOfSupportedResolution to 0"<< endl;
-				edid.numOfSupportedResolution = 0;
+				cout <<" dsGetEDID failed so setting edid->numOfSupportedResolution to 0"<< endl;
+				edid->numOfSupportedResolution = 0;
 			}
 	
-			cout <<" EDID Num of Resolution ......."<< edid.numOfSupportedResolution << endl;	
-			for (size_t i = 0; i < edid.numOfSupportedResolution; i++)
+			cout <<" EDID Num of Resolution ......."<< edid->numOfSupportedResolution << endl;	
+			for (size_t i = 0; i < edid->numOfSupportedResolution; i++)
 			{
-				dsVideoPortResolution_t *resolution = &edid.suppResolutionList[i];
+				dsVideoPortResolution_t *resolution = &edid->suppResolutionList[i];
 				isDynamicList = 1;
 
 				tmpsupportedResolutions.push_back(
@@ -201,6 +204,8 @@ List<VideoResolution>  VideoOutputPortConfig::getSupportedResolutions(bool isIgn
 							resolution->frameRate,
 							resolution->interlaced));
 			}
+
+			free(edid);
 		}
 	    }catch (...)
 		{

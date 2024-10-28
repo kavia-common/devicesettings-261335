@@ -54,7 +54,7 @@ namespace {
 			"HEADPHONE",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsAudioType_isValid(id);
 	}
 }

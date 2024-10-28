@@ -92,22 +92,25 @@ int main(int argc, char *argv[])
                                     IARM_BUS_DSMGR_EVENT_TIME_FORMAT_CHANGE, 
                                     _EventHandler);
 
-    device::Manager::Initialize();
+    
     
     try {
+          device::Manager::Initialize();
 		
     	  printf("Before setting  - Time zone read from DS is  %d \r\n",device::FrontPanelConfig::getInstance().getTextDisplay("Text").getCurrentTimeFormat());
 		  device::FrontPanelConfig::getInstance().getTextDisplay("Text").setTimeFormat(timzone);
           printf("After setting - Time zone read from DS is now %d \r\n",device::FrontPanelConfig::getInstance().getTextDisplay("Text").getCurrentTimeFormat());
+
+          sleep(5);
+    
+          device::Manager::DeInitialize();
 
 		}
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    sleep(5);
     
-    device::Manager::DeInitialize();
 
 
 	IARM_Bus_Disconnect();

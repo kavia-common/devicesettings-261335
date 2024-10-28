@@ -48,27 +48,28 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-	
-
-    if (argc != 2) {
-        printf("%s : <Zoom Settings  - Full, Platform, None>\r\n", argv[0]);
-        return 0;
-    }
-
-    const char *zoomSetting = argv[1];
 
 	try {
+        device::Manager::Initialize(); 
+
+         if (argc != 2) {
+            printf("%s : <Zoom Settings  - Full, Platform, None>\r\n", argv[0]);
+            return 0;
+        }
+
+        const char *zoomSetting = argv[1];
+
         device::VideoDevice decoder = device::Host::getInstance().getVideoDevices().at(0);
 
         decoder.setDFC(zoomSetting);
         printf("ZoomSettings - set to [%s]\r\n", decoder.getDFC().getName().c_str());
+
+        device::Manager::DeInitialize();
 	}
 	catch (const std::exception e) {
 		printf("Exception caught\r\n");
 	}
 
-    device::Manager::DeInitialize();
     return 0;
 }
 

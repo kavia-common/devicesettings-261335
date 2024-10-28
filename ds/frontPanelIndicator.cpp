@@ -87,7 +87,7 @@ namespace {
 			dsFPD_COLOR_WHITE,
 	};
 
-	inline const bool isColorValid(int id) {
+	inline bool isColorValid(int id) {
 		return ((id >= 0) && (id < dsUTL_DIM(_colorNames)));
 	}
 
@@ -101,7 +101,7 @@ namespace {
 	};
 
 
-	inline const bool isIndicatorValid(int id) {
+	inline bool isIndicatorValid(int id) {
 		return dsFPDIndicator_isValid(id);
 	}
 }

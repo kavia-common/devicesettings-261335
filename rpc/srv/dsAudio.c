@@ -903,7 +903,11 @@ void AudioConfigInit()
                         std::string _IEQMode("0");
                         int m_IEQMode = 0;
                         handle = 0;
-                        dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle);
+                        dsError_t ret = dsERR_NONE;
+                        ret = dsGetAudioPort(dsAUDIOPORT_TYPE_SPEAKER,0,&handle);
+                        if (ret != dsERR_NONE) {
+                            INT_ERROR("dsGetAudioPort failed for SPEAKER0\n");
+                        }
                         try {
                             _IEQMode = device::HostPersistence::getInstance().getProperty("audio.IntelligentEQ");
                             m_IEQMode = atoi(_IEQMode.c_str());
@@ -2621,11 +2625,6 @@ IARM_Result_t _dsSetStereoAuto(void *arg)
     IARM_Result_t result = IARM_RESULT_INVALID_STATE;
     dsAudioSetStereoAutoParam_t *param = (dsAudioSetStereoAutoParam_t *)arg;
 
-    if(param == NULL)
-    {
-	INT_DEBUG("Param is  null\r\n");
-    }
-
     dsAudioPortType_t _APortType = _GetAudioPortType(param->handle);
 
     if (param->toPersist) {
@@ -2667,7 +2666,7 @@ IARM_Result_t _dsSetStereoAuto(void *arg)
             }
         }
 
-        if (func != 0 && param != NULL)
+        if (func != 0)
         {
             if (func(param->handle, param->autoMode) == dsERR_NONE)
             {
@@ -2962,6 +2961,7 @@ IARM_Result_t _dsSetAudioLevel(void *arg)
             }
             else {
                 INT_INFO("dsSetAudioLevel_t(int, float ) is not defined\r\n");
+                IARM_BUS_Unlock(lock);
                 return IARM_RESULT_INVALID_STATE;
             }
             dlclose(dllib);
@@ -2988,6 +2988,7 @@ IARM_Result_t _dsSetAudioLevel(void *arg)
                     }
                     else {
                         INT_INFO("dsGetAudioLevel_t(int, float *) is not defined\r\n");
+                        IARM_BUS_Unlock(lock);
                         return IARM_RESULT_INVALID_STATE;
                     }
                     dlclose(dllib);
@@ -5003,7 +5004,6 @@ IARM_Result_t _dsGetMS12AudioProfile(void *arg)
 #warning   "RDK_DSHAL_NAME is not defined"
 #define RDK_DSHAL_NAME "RDK_DSHAL_NAME is not defined"
 #endif
-    errno_t rc = -1;
     _DEBUG_ENTER();
     IARM_Result_t result = IARM_RESULT_INVALID_STATE;
     IARM_BUS_Lock(lock);
@@ -5033,11 +5033,7 @@ IARM_Result_t _dsGetMS12AudioProfile(void *arg)
     {
         if (func(param->handle, m_profile) == dsERR_NONE)
         {
-            rc = strcpy_s(param->profile,sizeof(param->profile), m_profile);
-	    if(rc!=EOK)
-	    {
-		    ERR_CHK(rc);
-	    }
+            strncpy(param->profile, m_profile, MAX_PROFILE_STRING_LEN);
             result = IARM_RESULT_SUCCESS;
         }
     }
@@ -5088,11 +5084,12 @@ IARM_Result_t _dsSetMS12AudioProfile(void *arg)
 #endif
             result = IARM_RESULT_SUCCESS;
         }
-    }
-    if(strcmp(param->profile,"Off")) {
-       /* override the user changed MS12 Audio Profile settings if its not OFF profile */
-       INT_INFO("%s: override user changed MS12 Audio Profile settings : %s\n", __func__, param->profile);
-       _dsMS12ProfileSettingOverride(param->handle);
+
+        if(strcmp(param->profile,"Off")) {
+        /* override the user changed MS12 Audio Profile settings if its not OFF profile */
+        INT_INFO("%s: override user changed MS12 Audio Profile settings : %s\n", __func__, param->profile);
+        _dsMS12ProfileSettingOverride(param->handle);
+        }
     }
     IARM_BUS_Unlock(lock);
     return result;
@@ -5370,7 +5367,6 @@ IARM_Result_t _dsGetPrimaryLanguage(void *arg)
 #warning   "RDK_DSHAL_NAME is not defined"
 #define RDK_DSHAL_NAME "RDK_DSHAL_NAME is not defined"
 #endif
-    errno_t rc = -1;
     _DEBUG_ENTER();
     IARM_Result_t result = IARM_RESULT_INVALID_STATE;
     IARM_BUS_Lock(lock);
@@ -5400,11 +5396,8 @@ IARM_Result_t _dsGetPrimaryLanguage(void *arg)
     {
         if (func(param->handle, primaryLanguage) == dsERR_NONE)
         {
-            rc = strcpy_s(param->primaryLanguage,sizeof(param->primaryLanguage), primaryLanguage);
-            if(rc!=EOK)
-            {
-                    ERR_CHK(rc);
-            }
+            strncpy(param->primaryLanguage, primaryLanguage, MAX_LANGUAGE_LEN);
+            
             result = IARM_RESULT_SUCCESS;
         }
     }
@@ -5478,7 +5471,6 @@ IARM_Result_t _dsGetSecondaryLanguage(void *arg)
 #warning   "RDK_DSHAL_NAME is not defined"
 #define RDK_DSHAL_NAME "RDK_DSHAL_NAME is not defined"
 #endif
-    errno_t rc = -1;
     _DEBUG_ENTER();
     IARM_Result_t result = IARM_RESULT_INVALID_STATE;
     IARM_BUS_Lock(lock);
@@ -5508,11 +5500,7 @@ IARM_Result_t _dsGetSecondaryLanguage(void *arg)
     {
         if (func(param->handle, secondaryLanguage) == dsERR_NONE)
         {
-            rc = strcpy_s(param->secondaryLanguage,sizeof(param->secondaryLanguage), secondaryLanguage);
-            if(rc!=EOK)
-            {
-                    ERR_CHK(rc);
-            }
+            strncpy(param->secondaryLanguage, secondaryLanguage, MAX_LANGUAGE_LEN);
             result = IARM_RESULT_SUCCESS;
         }
     }

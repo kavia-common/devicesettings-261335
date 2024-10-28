@@ -330,26 +330,29 @@ const VideoOutputPort::Display &VideoOutputPort::getDisplay()
 {
 	if (isDisplayConnected()) {
 		dsVideoAspectRatio_t aspect;
-		dsDisplayEDID_t edid;
-                memset(&edid, 0, sizeof(edid));
+		dsDisplayEDID_t *edid = (dsDisplayEDID_t*)malloc(sizeof(dsDisplayEDID_t));
+          	if (edid == NULL) {
+                  	throw Exception(dsERR_RESOURCE_NOT_AVAILABLE);
+    		}
+        	memset(edid, 0, sizeof(*edid));
 		dsError_t dsError = dsERR_NONE;
 		if (_display._handle != 0) {
 			dsGetDisplayAspectRatio(_display._handle, &aspect);
 			_display._aspectRatio = aspect;
-			dsError = dsGetEDID(_display._handle, &edid);
+			dsError = dsGetEDID(_display._handle, edid);
 			if(dsError == dsERR_NONE)
 			{
-			 _display._productCode = edid.productCode;
-			 _display._serialNumber = edid.serialNumber;
-			 _display._manufacturerYear = edid.manufactureYear;
-			 _display._manufacturerWeek = edid.manufactureWeek;
-			 _display._hdmiDeviceType = edid.hdmiDeviceType;
+			 _display._productCode = edid->productCode;
+			 _display._serialNumber = edid->serialNumber;
+			 _display._manufacturerYear = edid->manufactureYear;
+			 _display._manufacturerWeek = edid->manufactureWeek;
+			 _display._hdmiDeviceType = edid->hdmiDeviceType;
 			 /* The EDID  physical Address */
-			_display._physicalAddressA = edid.physicalAddressA;
-			_display._physicalAddressB = edid.physicalAddressB;
-			_display._physicalAddressC = edid.physicalAddressC;
-			_display._physicalAddressD = edid.physicalAddressD;
-			_display._isDeviceRepeater = edid.isRepeater;
+			_display._physicalAddressA = edid->physicalAddressA;
+			_display._physicalAddressB = edid->physicalAddressB;
+			_display._physicalAddressC = edid->physicalAddressC;
+			_display._physicalAddressD = edid->physicalAddressD;
+			_display._isDeviceRepeater = edid->isRepeater;
 
 
 			}
@@ -357,9 +360,14 @@ const VideoOutputPort::Display &VideoOutputPort::getDisplay()
 			{
 				printf("VideoOutputPort::Display::dsGetEDID has dsError: %d\r\n", dsError);
 			}
+            free(edid);
 			return _display;
 		}
 		else {
+            if(edid)
+            {
+                free(edid);
+            }
 			throw Exception(dsERR_INVALID_PARAM);
 		}
 	}
@@ -471,12 +479,8 @@ void VideoOutputPort::setResolution(const std::string &resolutionName, bool pers
 	resolution.interlaced 		= (bool)					newResolution.isInterlaced();
 	resolution.pixelResolution 	= (dsVideoResolution_t)	newResolution.getPixelResolution().getId();
 	resolution.stereoScopicMode = (dsVideoStereoScopicMode_t)newResolution.getStereoscopicMode().getId();
-        errno_t rc = -1;
-        rc = strcpy_s(resolution.name,sizeof(resolution.name),resolutionName.c_str());
-        if(rc!=EOK)
-        {
-                ERR_CHK(rc);
-        }
+        strncpy(resolution.name,resolutionName.c_str(),sizeof(resolution.name));
+
        dsError_t ret = dsVideoPortSetResolution(_handle, &resolution, persist);
 
 	if (ret != dsERR_NONE) {

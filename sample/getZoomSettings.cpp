@@ -45,18 +45,17 @@ int main(int argc, char *argv[])
    
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
-	device::Manager::Initialize();
-
-
-	try {
+	
+    try {
+        device::Manager::Initialize();
         device::VideoDevice decoder = device::Host::getInstance().getVideoDevices().at(0);
         printf("ZoomSettings - [%s]\r\n", decoder.getDFC().getName().c_str());
-	}
+        device::Manager::DeInitialize();
+    }
 	catch (const std::exception e) {
 		printf("Exception caught\r\n");
 	}
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

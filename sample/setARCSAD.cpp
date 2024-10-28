@@ -52,30 +52,30 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-
-    if ((argc < 2) || (argc > 16)) {
-        printf("%s : <SAD1, SAD2, ...max upto 15 SADs> \r\n", argv[0]);
-        return 0;
-    }
-
-    std::vector<int> sad_list;
-    for(int i=0; i<(argc-1); i++) {
-        sad_list.push_back(atoi((const char *)argv[i+1]));
-    }
-
     try {
+
+        device::Manager::Initialize();
+
+        if ((argc < 2) || (argc > 16)) {
+            printf("%s : <SAD1, SAD2, ...max upto 15 SADs> \r\n", argv[0]);
+            return 0;
+        }
+
+        std::vector<int> sad_list;
+        for(int i=0; i<(argc-1); i++) {
+            sad_list.push_back(atoi((const char *)argv[i+1]));
+        }
 		printf("Sample Application: set Short Audio Descriptor\r\n");
 		device::AudioOutputPort aPort = device::Host::getInstance().getAudioOutputPort("HDMI_ARC0");
 		aPort.setSAD(sad_list);
 		printf("Sample Application: set called\r\n");
+
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

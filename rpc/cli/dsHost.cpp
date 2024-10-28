@@ -139,7 +139,6 @@ dsError_t dsGetVersion(uint32_t *versionNumber)
 
 dsError_t dsGetSocIDFromSDK(char *socID)
 {
-    errno_t rc = -1;
     _DEBUG_ENTER();
 
     dsGetSocIDFromSDKParam_t param;
@@ -157,11 +156,7 @@ dsError_t dsGetSocIDFromSDK(char *socID)
    {
       return dsERR_GENERAL ;
    }
-   rc = strcpy_s(socID,sizeof(param.socID),param.socID);
-   if(rc!=EOK)
-   {
-           ERR_CHK(rc);
-   }
+   strncpy(socID, param.socID, DS_DEVICEID_LEN_MAX);
    return dsERR_NONE;
 
 }
@@ -204,7 +199,6 @@ dsError_t dsGetHostEDID( unsigned char *edid, int *length)
 
 dsError_t dsGetMS12ConfigType(const char *ms12ConfigType)
 {
-   errno_t rc = -1;
    IARM_Result_t rpcRet = IARM_RESULT_SUCCESS;
    dsError_t ret = dsERR_NONE;
    _DEBUG_ENTER();
@@ -218,12 +212,8 @@ dsError_t dsGetMS12ConfigType(const char *ms12ConfigType)
    if (IARM_RESULT_SUCCESS == rpcRet)
    {
        if (param.result == dsERR_NONE) {
-	  rc = strcpy_s((char*)ms12ConfigType, MS12_CONFIG_BUF_SIZE, param.configType);
-          if(rc!=EOK)
-          {
-              ret = dsERR_GENERAL;
-              ERR_CHK(rc);
-          }
+	        strncpy((char*)ms12ConfigType, param.configType, MS12_CONFIG_BUF_SIZE);
+
        } else {
             printf("%s: Fecthing the MS12 config failed\n", __FUNCTION__);
             ret = dsERR_GENERAL;

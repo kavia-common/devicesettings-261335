@@ -49,7 +49,7 @@ namespace {
 			"HEAVY",
 	};
 
-	inline const bool isValid(int id) {
+	inline bool isValid(int id) {
 		return dsAudioCompression_isValid(id);
 	}
 

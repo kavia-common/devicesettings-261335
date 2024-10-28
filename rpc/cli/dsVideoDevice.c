@@ -286,12 +286,8 @@ dsError_t dsSetDisplayframerate(intptr_t handle, char *framerate)
 {
         dsFramerateParam_t param = {0};
         param.handle = handle;
-        errno_t rc = -1;
-	rc = strcpy_s(param.framerate ,sizeof(param.framerate), framerate);
-	if(rc!=EOK)
-	{
-		ERR_CHK(rc);
-	}
+	    strncpy(param.framerate, framerate, 19);
+
         IARM_Result_t rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
                         (char *) IARM_BUS_DSMGR_API_dsSetDisplayframerate,
                         (void *) &param,
@@ -317,12 +313,8 @@ dsError_t dsGetCurrentDisplayframerate(intptr_t handle, char *framerate)
 
         if (IARM_RESULT_SUCCESS == rpcRet)
         {
-		errno_t rc = -1;
-		rc = strcpy_s(framerate ,sizeof(param.framerate), param.framerate);
-		if(rc!=EOK)
-		{
-			ERR_CHK(rc);
-		}
+		strncpy(framerate, param.framerate, 20);
+		
       		return dsERR_NONE;
         }
         return dsERR_GENERAL ;

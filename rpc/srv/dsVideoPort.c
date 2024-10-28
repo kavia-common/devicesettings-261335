@@ -736,7 +736,6 @@ IARM_Result_t _dsEnableVideoPort(void *arg)
 
 IARM_Result_t _dsGetResolution(void *arg)
 {
-    errno_t rc = -1;
     _DEBUG_ENTER();
    
 	IARM_BUS_Lock(lock);
@@ -801,11 +800,8 @@ IARM_Result_t _dsGetResolution(void *arg)
                         _Resolution = _dsRFResolution;
                 }
         }
-        rc = strcpy_s(resolution->name,sizeof(resolution->name),_Resolution.c_str());
-        if(rc!=EOK)
-        {
-                ERR_CHK(rc);
-        }
+        strncpy(resolution->name, _Resolution.c_str(), sizeof(resolution->name));
+        resolution->name[sizeof(resolution->name)-1] = '\0';
      	INT_INFO("%s _VPortType:%d  resolution::%s \n",__FUNCTION__,_VPortType,resolution->name);
 	IARM_BUS_Unlock(lock);
 	
@@ -951,7 +947,7 @@ dsError_t handleDsGetPreferredColorDepth(intptr_t handle, dsDisplayColorDepth_t 
         ret = func(handle, colorDepth);
     }
     else {
-        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n",__FUNCTION__,__LINE__, func);
         ret = dsERR_GENERAL;
     }
     return ret;
@@ -1060,7 +1056,7 @@ dsError_t handleDsSetPreferredColorDepth(intptr_t handle,dsDisplayColorDepth_t c
         ret = func(handle, colorDepth);
     }
     else {
-        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n",__FUNCTION__,__LINE__,  func);
         ret = dsERR_GENERAL;
     }
     return ret;
@@ -1170,7 +1166,7 @@ dsError_t handleDsColorDepthCapabilities(intptr_t handle, unsigned int *colorDep
         ret = func(handle, colorDepthCapability);
     }
     else {
-        INT_INFO("%s:%d not able to load funtion func:%p\r\n", func);
+        INT_INFO("%s:%d not able to load funtion func:%p\r\n",__FUNCTION__,__LINE__,  func);
         ret = dsERR_GENERAL;
     }
     return ret;

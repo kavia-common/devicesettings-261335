@@ -52,29 +52,27 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-
-    if (argc != 4) {
-        printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Level 0-16>\r\n", argv[0]);
-        return 0;
-    }
-
-    char *portType = argv[1];
-    char *portId = argv[2];
-    int level = atoi((const char *)argv[3]);
-
     try {
+
+        device::Manager::Initialize();
+        if (argc != 4) {
+            printf("%s : <Port Type - HDMI, SPEAKER> <Port Number-0, 1, 2...> <Level 0-16>\r\n", argv[0]);
+            return 0;
+        }
+
+        char *portType = argv[1];
+        char *portId = argv[2];
+        int level = atoi((const char *)argv[3]);
 		printf("Sample Application: set Dialog Enhancement \r\n");
 		device::AudioOutputPort aPort = device::Host::getInstance().getAudioOutputPort(std::string(portType).append(portId));
 		aPort.setDialogEnhancement(level);
 		printf("Sample Application: set Dialog Enhancement complete\r\n");
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

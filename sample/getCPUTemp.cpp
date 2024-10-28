@@ -44,11 +44,17 @@ int main(int argc, char *argv[])
 
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
-	device::Manager::Initialize();
+	try{
+		device::Manager::Initialize();
 
-	printf("Current CPU temperature  is: %+7.2fC\n",device::Host::getInstance().getCPUTemperature());
-    
-    device::Manager::DeInitialize();
+		printf("Current CPU temperature  is: %+7.2fC\n",device::Host::getInstance().getCPUTemperature());
+	
+    	device::Manager::DeInitialize();
+	}
+	catch(...)
+	{
+		printf("Exception caught\n");
+	}
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
     return 0;

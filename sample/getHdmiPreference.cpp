@@ -49,26 +49,30 @@ int main(int argc, char *argv[])
 	IARM_Bus_Init("SampleDSClient");
 	IARM_Bus_Connect();
 
+    try{
+        device::Manager::Initialize();
 
-    device::Manager::Initialize();
-    
-    device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
+        device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
 
-    switch(vPort.GetHdmiPreference()) {
-        case dsHDCP_VERSION_1X:
-            printf("HDMI Preference is dsHDCP_VERSION_1X \n");
-            break;
-        case dsHDCP_VERSION_2X:
-            printf("HDMI Preference is dsHDCP_VERSION_2X \n");
-            break;
-        case dsHDCP_VERSION_MAX:
-            printf("HDMI Preference is dsHDCP_VERSION_MAX \n");
-            break;
-        default:
-            printf("GetHdmiPreference returned error value \n");
-            break;
+        switch(vPort.GetHdmiPreference()) {
+            case dsHDCP_VERSION_1X:
+                printf("HDMI Preference is dsHDCP_VERSION_1X \n");
+                break;
+            case dsHDCP_VERSION_2X:
+                printf("HDMI Preference is dsHDCP_VERSION_2X \n");
+                break;
+            case dsHDCP_VERSION_MAX:
+                printf("HDMI Preference is dsHDCP_VERSION_MAX \n");
+                break;
+            default:
+                printf("GetHdmiPreference returned error value \n");
+                break;
+        }
+        device::Manager::DeInitialize();
     }
-    device::Manager::DeInitialize();
+    catch(...){
+        printf("Exception caught\n");
+    }
 	IARM_Bus_Disconnect();
 	IARM_Bus_Term();
 

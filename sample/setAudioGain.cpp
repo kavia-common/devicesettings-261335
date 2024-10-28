@@ -45,26 +45,26 @@ int main(int argc, char *argv[])
     IARM_Bus_Init("SampleDSClient");
     IARM_Bus_Connect();
 
-    device::Manager::Initialize();
-
-    if (argc != 2)
-    {
-        printf("%s <Gain >", argv[0]);
-        return 0;
-    }
     try
     {
+        device::Manager::Initialize();
+
+        if (argc != 2)
+        {
+            printf("%s <Gain >", argv[0]);
+            return 0;
+        }
         device::VideoOutputPort vPort = device::Host::getInstance().getVideoOutputPort("HDMI0");
         float gain = atof((const char *)argv[1]);
-	printf("Sample Application: set Audio gain :%f \r\n",gain);
+	    printf("Sample Application: set Audio gain :%f \r\n",gain);
 
-	vPort.getAudioOutputPort().setGain(gain);
+	    vPort.getAudioOutputPort().setGain(gain);
+        device::Manager::DeInitialize();
     }
     catch (...) {
     	printf("Exception Caught during [%s]\r\n", argv[0]);
     }
 
-    device::Manager::DeInitialize();
     IARM_Bus_Disconnect();
     IARM_Bus_Term();
     return 0;
