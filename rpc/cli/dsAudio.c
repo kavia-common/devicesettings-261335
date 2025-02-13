@@ -1419,7 +1419,7 @@ dsError_t  dsSetMS12AudioProfileSetttingsOverride(intptr_t handle,const char* pr
         strncpy (param.profileSettingsName, profileSettingsName ,sizeof(param.profileSettingsName)-1);
 
         memset( param.profileSettingValue, 0, sizeof(param.profileSettingValue) );
-        strncpy (param.profileSettingValue ,profileSettingValue ,sizeof(param.profileSettingValue)-1);\
+        strncpy (param.profileSettingValue ,profileSettingValue ,sizeof(param.profileSettingValue)-1);
          
         rpcRet = IARM_Bus_Call(IARM_BUS_DSMGR_NAME,
                                                         (char *)IARM_BUS_DSMGR_API_dsSetMS12SetttingsOverride,

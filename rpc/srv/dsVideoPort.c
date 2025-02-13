@@ -1654,7 +1654,7 @@ static void persistResolution(dsVideoPortSetResolutionParam_t *param)
 			}
 			
 			INT_INFO("Set Resolution on HDMI Port!!!!!!..\r\n");
-			_dsHDMIResolution = resolutionName;
+			_dsHDMIResolution = std::move(resolutionName);
 
 			if (false == IsCompatibleResolution(resolution.pixelResolution,getPixelResolution(_dsCompResolution)))
 			{
