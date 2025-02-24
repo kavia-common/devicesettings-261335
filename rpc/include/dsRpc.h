@@ -132,6 +132,9 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetDisplayAspectRatio		"dsGetDisplayAspectRatio"
 #define IARM_BUS_DSMGR_API_dsGetEDID					"dsGetEDID"
 #define IARM_BUS_DSMGR_API_dsGetEDIDBytes               "dsGetEDIDBytes"
+#define IARM_BUS_DSMGR_API_dsSetAllmEnabled "dsSetAllmEnabled"
+#define IARM_BUS_DSMGR_API_dsSetAVIContentType "dsSetAVIContentType"
+#define IARM_BUS_DSMGR_API_dsSetAVIScanInformation "dsSetAVIScanInformation"
 #define IARM_BUS_DSMGR_API_dsDisplayTerm				"dsDisplayTerm"
 
 
@@ -191,7 +194,6 @@ extern "C" {
 #define IARM_BUS_DSMGR_API_dsGetCurrentOutputSettings "dsGetCurrentOutputSettings"
 #define IARM_BUS_DSMGR_API_dsSetBackgroundColor "dsSetBackgroundColor"
 #define IARM_BUS_DSMGR_API_dsSetForceHDRMode "dsSetForceHDRMode"
-#define IARM_BUS_DSMGR_API_dsSetAllmEnabled "dsSetAllmEnabled"
 /*
  * Declare RPC FP  API names 
  */
@@ -608,6 +610,27 @@ typedef struct _dsDisplayGetEDIDParam_t {
 	intptr_t handle;
     dsDisplayEDID_t edid;
 } dsDisplayGetEDIDParam_t;
+
+typedef struct _dsDisplaySetAVIContentTypeParam_t
+{
+    dsError_t result;
+    intptr_t  handle;
+    dsAviContentType_t contentType;
+}dsDisplaySetAVIContentTypeParam_t;
+
+typedef struct _dsDisplaySetAVIScanInfoParam_t
+{
+    dsError_t result;
+    intptr_t  handle;
+    dsAVIScanInformation_t scanInfo;
+}dsDisplaySetAVIScanInfoParam_t;
+
+typedef struct _dsDisplaySetAllmEnabledParam_t
+{
+    dsError_t result;
+    intptr_t  handle;
+    bool     enabled;
+}dsDisplaySetAllmEnabledParam_t;
 
 typedef struct _dsSupportedResolutionParam_t {
     dsError_t result;
@@ -1041,12 +1064,6 @@ typedef struct _dsHdmiVersionParam_t
     dsHdmiMaxCapabilityVersion_t iCapVersion;
 }dsHdmiVersionParam_t;
 
-typedef struct _dsSetAllmEnabledParam_t
-{
-    dsError_t result;
-    intptr_t  handle;
-    bool     enabled;
-}dsSetAllmEnabledParam_t;
 
 #ifdef __cplusplus
 }
